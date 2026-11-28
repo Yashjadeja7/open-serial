@@ -1,0 +1,166 @@
+# 3. Readers: apps, the Library, sharing, accounts and sync
+
+---
+
+## 1. What every reader app must do
+
+A **basic reader app** MUST:
+
+1. Open a novel from any link a reader gives it ([core 12.2](1-core.md#122-links-apps-must-handle)).
+2. Read every 1.x file, ignoring what it doesn't understand ([versions](README.md#built-to-last-versions-and-extensions)).
+3. Show chapters in order, with Serial Markdown shown correctly and safely ([text](2-text.md)).
+4. Let readers **follow** novels and see them together in a **Library** (§3).
+5. Remember each reader's place in each novel.
+6. **Export** and **import** the Library at any time (§5).
+7. Follow the checking, moving and taking-down rules ([core 12.3, §13](1-core.md#123-checking-for-updates)).
+8. Work **without an account**. Accounts only add sync (§6).
+
+Everything else is optional, but an app that offers a feature MUST follow that feature's rules. The [app-maker guide](../docs/app-makers.md) walks through building one.
+
+---
+
+## 2. Words readers see
+
+- **2.1** Apps MUST NOT show the words "RSS", "feed", "JSON", "spec", "schema" or "URL". Use **Follow**, **Library**, **Chapter**, **Unlock**, **Link**, **Share**.
+- **2.2** Use the word that fits the novel's `kind`: chapters, articles or documents.
+
+---
+
+## 3. Following and the Library
+
+- **3.1** Novel pages have a big **Follow** button; author profiles have **Follow author**.
+- **3.2** The Library home has three sections, covering every followed novel:
+  1. **Continue reading:** started novels, most recently read first.
+  2. **New chapters:** entries new since the reader last looked (notices appear as news).
+  3. **Unlocked:** chapters the reader unlocked, or that just turned free.
+- **3.3** Following an author means hearing about new novels in their profile ("Tamsin Vale started a new novel"). It doesn't auto-follow them.
+- **3.4** Reading position is `{ entry, position }`, where `position` runs from 0 (start) to 1 (end) through that entry. A fraction works whatever the font or screen size.
+
+---
+
+## 4. Offline, read-aloud and accessibility
+
+- **4.1** Apps SHOULD offer offline reading. What a reader **owns** must stay readable ([monetization §8](5-monetization.md#8-what-happens-when)).
+- **4.2** Read-aloud SHOULD read the text and picture descriptions, and skip author notes unless asked.
+- **4.3** Apps SHOULD follow the device's text size, contrast and reduced-motion settings, and give screen readers `cover_alt`, `avatar_alt` and picture descriptions.
+- **4.4** Right-to-left novels (`direction: "rtl"`, or a right-to-left `language` such as `ar`, `he`, `fa`, `ur`) MUST be laid out right to left.
+
+---
+
+## 5. Library export and import
+
+The Library is a `library.json` file ([schema](../schema/library.schema.json), [example](../examples/library-export.json)). Each follow has:
+
+| Field | Meaning |
+|---|---|
+| `novel` | The novel's **public** address: the follow's permanent key |
+| `previous` | Old public addresses, if the novel moved |
+| `private`, `private_updated` | **Secret.** The reader's private copy, if they've bought anything, and when that address last changed |
+| `read_through` | Every chapter numbered up to this is finished. Keeps long novels small. |
+| `read` | Ids of other finished entries (extras, or chapters read out of order) |
+| `progress` | `{ entry, position, updated }` |
+| `followed`, `unfollowed`, `updated` | Timestamps used for merging (§8) |
+
+Followed authors are listed in `authors` (`profile`, `followed`, `unfollowed`, `updated`).
+
+- **5.1** Export MUST always be available, one or two taps away.
+- **5.2** The export contains private addresses, so apps MUST warn readers to keep it as safe as a password.
+- **5.3** Import MUST merge with the existing Library (§8), never silently replace it.
+
+*Why this is part of the standard:* readers can only leave an app if their Library comes with them.
+
+---
+
+## 6. Accounts: one login across apps (optional)
+
+Readers who want their Library on several devices or apps can use an **account provider**. Anyone can run one: like email, readers pick a provider and can switch.
+
+- **6.1** Sign-in uses **OpenID Connect**, the open standard behind "Sign in with…" buttons.
+- **6.2** A provider publishes `https://<provider>/.well-known/openserial.json` ([schema](../schema/provider.schema.json)) giving its `issuer` (sign-in), `library` (sync) and `reviews` addresses. The `library` and `reviews` addresses MUST be on the issuer's own host.
+- **6.3** Apps let readers pick a provider or type its address, then sign in at `issuer`, asking for `openid profile openserial:library`. Private addresses are only included with the extra scope `openserial:library-private` (§7.3).
+- **6.4 Tokens stay where they belong.** An app's provider token MUST only be sent to that provider. Providers MUST reject tokens issued for a different audience.
+- **6.5 Signing in to author hosts.** To buy or comment, the reader signs in to the **author's host** directly, through the host's own connect page ([monetization §7](5-monetization.md#7-the-connect-flow)), where the host may offer "sign in with your reader account". The host then gives the app its own token, valid only for that host.
+  *Why:* a library token sent to every author host would let any host read the reader's whole Library, including private addresses for other authors.
+- **6.6 Switching providers:** export from the old one, import into the new one. Private addresses travel in the Library, so bought chapters keep working. To keep buying from an author under the new account, the reader re-links at the author's host ([monetization 7.6](5-monetization.md#7-the-connect-flow)).
+
+---
+
+## 7. Library sync
+
+| Request | Meaning |
+|---|---|
+| `GET {library}` | Returns the Library and an `ETag` (a version tag) |
+| `PUT {library}` with `If-Match: <ETag>` | Replaces it, only if nothing changed since; returns the new `ETag` |
+| `412 Precondition Failed` | Another device changed it: GET, merge (§8), try again |
+
+- **7.1** Apps sync when they open, after finishing a chapter, and at most once a minute while reading.
+- **7.2** Providers MUST accept Libraries up to at least 5 MB. With `read_through`, a follow usually takes well under 1 KB, so that's thousands of novels.
+- **7.3 Private addresses are bearer secrets:** anyone holding one can read what was bought. Providers MUST encrypt them when stored, MUST only return them to apps granted `openserial:library-private`, and SHOULD let readers turn off syncing them. Apps without that scope send and receive follows without `private`, and providers keep the stored address.
+
+---
+
+## 8. Merging two Libraries
+
+When two copies disagree (two devices offline, or an import), apps MUST merge like this. Reference: [`tools/lib/library-merge.js`](../tools/lib/library-merge.js), tests in `tests/library-merge.test.js`.
+
+- **8.1 Matching.** Follows match if they share an address: `novel`, or one listed in `previous`. The merged follow keeps the **newest** address: the one whose `previous` lists the other; otherwise the one from the copy with the later `updated`. All other addresses go into `previous`.
+- **8.2 Finished chapters:** the higher `read_through`, and both `read` lists combined.
+- **8.3 Position:** the `progress` with the later `progress.updated`.
+- **8.4 Following:** the reader is following unless the latest `unfollowed` is after the latest `followed`.
+- **8.5 Private address:** the one with the later `private_updated`; if only one copy has one, keep it. It is never decided by `updated`.
+  *Why:* a newer paid link must never be lost because another device changed reading progress later.
+- **8.6 Everything else:** from the copy with the later `updated`.
+- **8.7 Ties** (equal timestamps) go to the value that sorts later as text, so the result never depends on which copy came first.
+- **8.8** Unfollow records older than 90 days MAY be deleted, **unless they hold a private address**.
+- **8.9** Followed authors merge the same way, matched by `profile`.
+
+The result is the same in either order and doesn't change if merged again (tested, including ties and conflicting moves).
+**Known limit:** marking a chapter *unread* doesn't sync, because finished-on-either-device wins.
+
+---
+
+## 9. Privacy
+
+- **9.1** A reader's public profile (display name, picture) is their account's standard OpenID Connect profile. They choose what to share.
+- **9.2** The Library is private. It MUST NOT be shown publicly or used for advertising without the reader's clear permission.
+- **9.3** Apps MUST NOT send reading activity to third parties (analytics or advertising companies) without clear permission.
+- **9.4** Supporter levels come from each author's host ([monetization §5](5-monetization.md#5-supporter-levels)). Platform-wide levels or badges are an app or provider feature.
+
+---
+
+## 10. Sharing
+
+Reference: [`tools/lib/share.js`](../tools/lib/share.js), tests in `tests/share.test.js`.
+
+### 10.1 Share links
+
+A share link is the novel's **public web page** (`page`, or the public novel file if there's no page), plus an optional chapter and paragraph after `#`:
+
+```
+https://saltlantern.example/                                   the novel
+https://saltlantern.example/#entry=second-path                 a chapter
+https://saltlantern.example/#entry=second-path&paragraph=12    a paragraph
+```
+
+- **10.1.1** Apps MUST open share links: find the novel from the page, then open the chapter and scroll to the paragraph. Unknown or broken `#` parts are ignored.
+- **10.1.2** A share link MUST NEVER contain a private address. Sharing from a private copy uses the public page.
+- **10.1.3** Share links work for people without a reader app too: they're the author's normal web page.
+- **10.1.4** Sharing a locked chapter shares its page. The person receiving it sees the chapter is locked and how to get it (including as a gift).
+
+### 10.2 Quotes
+
+Apps MAY let readers share a quote with its share link. Quotes from **locked** chapters MUST be at most 300 characters.
+
+### 10.3 Follow links
+
+Authors can put a Follow button on their own website using:
+
+```html
+<a href="web+openserial:https://saltlantern.example/novel.json">Follow</a>
+```
+
+Reader apps SHOULD register to handle `web+openserial:` links (browsers support this for web apps, and phone apps can claim it). Apps MUST only accept `https` (or `http` for localhost) addresses after the prefix. The author's page SHOULD also offer a plain "Copy link" fallback.
+
+### 10.4 Reading lists
+
+A reader can publish a list of novels ("Quiet coastal ghost stories") as a small file ([schema](../schema/list.schema.json), [example](../examples/reading-list.json)): a title, description, and items with each novel's **public** address and an optional note. Apps MAY offer "Follow all" or "Add to Library". A reading list MUST NOT contain private addresses or reading progress.

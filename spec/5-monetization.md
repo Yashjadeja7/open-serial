@@ -1,0 +1,266 @@
+# 5. Monetization: how creators earn
+
+## 1. Principles
+
+1. **Money goes to creators.** Payments go straight to the author, minus a clearly stated fee, using split payments: the payment service divides each payment between the author and the platform.
+2. **Reader apps never touch money and never decide what's locked.** They show what the novel file says and open the author's host to pay.
+3. **Fees are visible** to readers and authors (§11).
+4. **What you buy, you keep** (§8).
+5. **No forced business model.** Fully free, fully paid, or any mix.
+
+---
+
+## 2. Every way to earn
+
+| Route | In the format | Example |
+|---|---|---|
+| **One chapter at a time** | A locked entry's own `price`, in real money and/or coins | "Chapter 4: ₹10 or 10 coins" |
+| **Early-access subscription** | Offer `type: "subscription"` with a `period` | "Privilege: all advance chapters, ₹99/month" |
+| **Subscription tiers** | Offers with `tier`; locked entries with `tier` | "Tier 1: 5 chapters ahead. Tier 2: 15 ahead and narration" |
+| **Time pass** | `type: "pass"` with a `duration` (no renewal) | "Day pass: ₹19" |
+| **Free after waiting** | `type: "wait"` with an `interval` | "One advance chapter free every 23 hours" |
+| **Bundle** | `type: "bundle"` for a `volume` or a list of `entries` | "All of Part One: ₹30" |
+| **Whole book** | `type: "book"`: everything, including future chapters | "The whole story: ₹299" |
+| **Pay what you want** | `flexible: true` on any offer: the price is the minimum | |
+| **Tip** | `type: "tip"` (always flexible, unlocks nothing) | "Buy the author a tea" |
+| **Paid narration** | `includes: ["audio"]`; locked audio in the entry ([core 11.2](1-core.md#11-extras-on-an-entry)) | |
+| **Gifts** | `giftable: true` on an offer | "Gift Part One to a friend" |
+| **Sales** | `was` and `until` on a price | "₹24 (was ₹30) until 31 Dec" |
+| **Becomes free later** | `free_on` on a locked entry | Early access that ends |
+| **Membership across all books** | Author-wide offers in `author.json` (§2.4) | "Join: all my novels, ₹299/month" |
+| **Elsewhere** | `links` of type `support` or `shop` | Membership pages, merchandise, print books |
+| **Translations** | The translator's own novel file, with a revenue split (§12) | |
+| **Free** | No `offers`, no locked entries | |
+
+Example offers (from the [example novel](../examples/the-salt-lantern/novel.json)):
+
+```json
+"connect": { "page": "https://saltlantern.example/unlock", "token": "https://saltlantern.example/unlock/token" },
+"offers": [
+  { "id": "privilege", "type": "subscription", "tier": 1, "title": "Privilege", "period": "month", "giftable": true,
+    "price": [ { "amount": 9900, "currency": "INR" }, { "amount": 299, "currency": "USD" }, { "amount": 99, "currency": "coins", "issuer": "https://wallet.example" } ] },
+  { "id": "privilege-plus", "type": "subscription", "tier": 2, "title": "Privilege Plus", "period": "month", "includes": ["text", "audio"], "price": [ … ] },
+  { "id": "day-pass", "type": "pass", "title": "Day pass", "duration": "P1D", "price": [ … ] },
+  { "id": "wait-free", "type": "wait", "title": "Free every 23 hours", "interval": "PT23H" },
+  { "id": "part-one-bundle", "type": "bundle", "title": "All of Part One", "volume": "part-one", "price": [ { "amount": 2400, "currency": "INR", "was": 3000, "until": "2026-12-31T23:59:59+05:30" } ] },
+  { "id": "whole-book", "type": "book", "title": "The whole story", "price": [ … ] },
+  { "id": "tip", "type": "tip", "title": "Buy Tamsin a cup of tea", "flexible": true, "price": [ … ] }
+]
+```
+
+### 2.1 Offer rules
+
+- **2.1.1** Offer ids are unique. Every offer except `wait` has a `price`. A `wait` offer has none.
+- **2.1.2** `subscription` needs `period` (`week`, `month`, `year`). `pass` needs `duration` and `wait` needs `interval`, both written in the standard time format (`P1D` = 1 day, `PT23H` = 23 hours, `P7D` = 7 days).
+- **2.1.3** **Scope.** `entries` or `volume` limit an offer to those entries. With neither, it covers the **whole novel, including future entries**. Bundles MUST have one.
+- **2.1.4** **Tiers.** A locked entry's `tier` (default 1) is the lowest subscription or pass tier that unlocks it. An offer without a `tier` covers every tier.
+- **2.1.5** `includes` lists what an offer unlocks: `text` (default) and/or `audio`.
+- **2.1.6** Apps ignore offers whose `type` or `period` they don't know.
+
+### 2.2 Ads
+
+Apps MUST NOT put ads inside or between the paragraphs of a chapter. What an app shows around the reading view is its own business.
+
+### 2.3 Every locked entry must be obtainable
+
+A locked entry MUST have its own `price` or be covered by at least one offer that unlocks it. The validator reports `E_LOCKED_UNREACHABLE` otherwise.
+
+### 2.4 Author-wide offers
+
+`author.json` MAY have its own `connect` and `offers`, covering **every novel that profile verifies** ([core 8.2](1-core.md#8-author-profiles-one-author-many-books)): a membership across all the author's books. Author offers can't be limited to entries or volumes. They only make sense when one host serves all of that author's novels, because that host keeps the purchase records.
+
+---
+
+## 3. Combining routes
+
+One locked chapter is usually obtainable several ways at once. Apps SHOULD show all of them on the locked chapter, for example:
+
+> **Chapter 4 · The Drowned Bell** 🔒
+> ₹10 · or 10 coins · included in **Privilege** (₹99/month) · **Day pass** ₹19 · **free in 23 h** · in **All of Part One** · in **The whole story** · free for everyone on 3 Jan
+
+The reference function [`unlockOptions(novel, entry)`](../tools/lib/offers.js) lists every route for an entry (tested in `tests/monetization.test.js`). A route applies if:
+
+| Route | Applies when |
+|---|---|
+| The entry's own price | The entry has `price` |
+| Subscription or pass | Its scope covers the entry, and its `tier` (if any) is at least the entry's `tier` |
+| Bundle | Its `volume` or `entries` include the entry |
+| Book | Its scope covers the entry (no scope means everything, including future entries) |
+| Wait | Its scope covers the entry |
+| Author-wide offer | The novel is verified to that author |
+| `free_on` | Always shown, as a date |
+| Tip | Never: a tip unlocks nothing |
+
+The host decides what to charge when a reader already owns part of a bundle (for example a lower price), and shows it on its own page.
+
+---
+
+## 4. Prices
+
+```json
+"price": [
+  { "amount": 1000, "currency": "INR" },
+  { "amount": 25, "currency": "USD" },
+  { "amount": 30, "currency": "EUR", "region": "DE" },
+  { "amount": 10, "currency": "coins", "issuer": "https://wallet.example" }
+]
+```
+
+- **4.1** A price lists ways to pay. Real money uses a 3-letter currency code, and `amount` is a whole number in the **smallest unit**: `1000` INR = ₹10.00, `25` USD = $0.25. Whole numbers avoid the rounding mistakes computers make with decimals.
+- **4.2** **Coins** are `"currency": "coins"` plus the `issuer`: the wallet that issues them. "10 coins" is only meaningful for one wallet, so the issuer is required.
+- **4.3** `region` (a 2-letter country code) allows different prices per country, for example EUR in Germany and France. The same currency, issuer and region may appear only once.
+- **4.4** `was` + `until` mark a sale: `amount` is the sale price, `was` the usual price (must be higher), `until` when it ends.
+- **4.5** Amounts are what the reader pays, tax included. How tax is shown is still a legal question ([README](README.md#decisions-still-needed)).
+- **4.6** Apps show, in order of preference: the reader's currency and country; their currency; coins from their wallet; the first real-money price. (Reference: `pickPrice`.)
+- **4.7 Small payments.** Card and bank fees make very small charges (like ₹10) expensive or impossible. Hosts SHOULD offer bundles, passes or subscriptions next to single chapters, and MAY set a minimum purchase. Coins solve this too, but need a wallet (§10).
+
+---
+
+## 5. Supporter levels
+
+A reader's private copy MAY include their standing with this author:
+
+```json
+"reader": { "level": 2, "label": "Lantern Bearer", "since": "…", "subscription": { "offer": "privilege", "until": "…" } }
+```
+
+The host decides how levels are earned and named. Apps show them on the reader's view and next to their comments, and use `subscription.until` for renewal reminders. Levels are per author because only the author's host knows what a reader actually supported.
+
+---
+
+## 6. Private copies
+
+After a reader buys anything, the author's host gives them a **private copy** at a secret address, for example `https://saltlantern.example/r/k7Qx2mPz9wLsT4vB8nYc/novel.json`. This address is the reader's **personal link**.
+
+A private copy is an **overlay**: a small file that adds this reader's access on top of the public copy.
+
+```json
+{ "spec": "1.0", "kind": "novel", "self": "https://saltlantern.example/r/k7Qx…/novel.json",
+  "public": "https://saltlantern.example/novel.json", "private": true,
+  "reader": { "level": 2, "label": "Lantern Bearer", … },
+  "entries": [ { "id": "drowned-bell", …, "access": "locked", "content": "004-the-drowned-bell.md",
+                 "extras": { "narration": { "url": "audio/004.mp3", "access": "locked", … } } } ] }
+```
+
+([example](../examples/the-salt-lantern/private/novel.reader-copy.json))
+
+- **6.1** It lists only the entries this reader has access to beyond the public copy (bought or subscribed locked entries, with their `content` and paid audio links), plus drafts for beta readers.
+- **6.2** Apps read the **public** copy for the chapter list, details, offers, `connect`, comments and authors. They take only `entries` (matched by id) and `reader` from the private copy. Anything else in a private copy is ignored.
+- **6.3 Hijack protection.** The private copy's address MUST be on the **same host as its public copy**, and apps MUST check this before trusting it, including when a reader pastes a personal link. Every private entry MUST exist in the public copy, unless it's a draft.
+  *Why:* otherwise a fake personal link could point at a popular novel and replace its payment page with an attacker's.
+- **6.4** The secret part of the address MUST be long and random (at least 128 bits, about 22 random letters and digits). It works like a password.
+- **6.5** One private address per reader per novel. New purchases add to the same copy.
+- **6.6** Locked text and paid audio MUST only ever be sent through a private address, after payment is confirmed, never in any public file, even hidden.
+- **6.7** Apps MUST NOT show, share or send a private address anywhere except the reader's own Library, export and (with permission) sync.
+- **6.8** Private copies change per reader, so they need a host with a server that builds them from purchase records. Free novels stay plain static files.
+
+*Why overlays?* Each new free chapter changes only the public file, never thousands of private copies, and apps need almost no extra code.
+
+---
+
+## 7. The connect flow
+
+How a reader app sends a reader to the author's host to buy, sign in, restore access or redeem a gift, and gets the result back safely. It follows the standard OAuth pattern with PKCE (a protection against stolen codes), so developers already know it.
+
+```
+ Reader app                          Author's host                   Payment service
+    │ 1. open connect page (browser)   │                                  │
+    │ ────────────────────────────────►│ 2. shows which app is asking     │
+    │                                  │ 3. reader signs in and/or pays ──►│
+    │                                  │◄──────────── payment confirmed ───│
+    │ 4. back to the app, with a code  │                                  │
+    │◄──────────────────────────────── │                                  │
+    │ 5. swap the code (POST)          │                                  │
+    │ ────────────────────────────────►│                                  │
+    │ 6. { "private": … } or a token   │                                  │
+    │◄──────────────────────────────── │                                  │
+```
+
+**Step 1.** The app opens the **system browser** (never a hidden web view) at:
+
+```
+{connect.page}?action=unlock|signin|restore|gift
+              &novel=<public novel address>
+              &entry=<id> or &offer=<id>          (for unlock and gift)
+              &client_id=<address of the app's client info>
+              &return_to=<an address listed in that client info>
+              &state=<random value>
+              &code_challenge=<PKCE challenge>&code_challenge_method=S256
+```
+
+**Client info.** `client_id` is the address of a small file the app publishes ([schema](../schema/client.schema.json), [example](../examples/reader-app/client.json)) with its name and every `return_to` address it uses. The host fetches it, shows the app's name, and refuses any `return_to` not listed there.
+
+**Steps 2–3.** The host MUST show which app is asking and where the reader will be sent back ("Example Reader wants access to your purchases"), and MUST get the reader's explicit OK for `restore` and `signin`. For `unlock` and `gift`, it shows the price and fee (§11) and takes payment. The reader MAY sign in (for example with their reader account) so future purchases join the same private copy.
+
+**Step 4.** The host redirects to `return_to?state=…&code=…`, or `&error=cancelled|failed`.
+
+**Step 5.** The app sends `POST {connect.token}` with `code`, `client_id`, `return_to`, `code_verifier`, and, if it already has one, the reader's current personal link as `private`.
+
+**Step 6.** The host replies with JSON:
+- `unlock` or `restore`: `{ "private": "<personal link>" }`
+- `signin`: `{ "access_token": "…", "expires_in": 3600 }`, a token valid **only at this host** (for comments and similar)
+- `gift`: `{ "gift_link": "<link>" }` for the buyer to send
+
+Rules:
+- **7.1** The app checks `state`. The host checks `code_verifier` against `code_challenge`, and that `client_id` and `return_to` match step 1 exactly.
+- **7.2** Codes are single-use and expire within 10 minutes.
+- **7.3** A personal link is only ever returned in the step 6 response, never in a redirect address (those end up in browser history and logs).
+- **7.4** If step 5 includes a valid personal link for this novel, the host adds the new purchase to it. A reader who bought without signing in, on two devices, then still has one copy.
+- **7.5 Without an app** (buying on the author's website), the host MAY show the personal link with a Copy button and a warning to keep it private. Apps accept pasted personal links, after the check in 6.3.
+- **7.6 Restore and re-link.** `action=restore` (no payment) gives a signed-in reader their personal link again: after a new phone, a revoked link, or a new account provider. For buyers who never signed in, hosts SHOULD offer recovery through the purchase receipt or a recovery code shown at purchase.
+- **7.7 Gift links** are single-use: the first person to redeem one gets the access, through the same flow (without paying).
+
+---
+
+## 8. What happens when…
+
+**What you own.** A reader **owns** an entry they bought outright: on its own, in a bundle, as the whole book, or as a gift. Entries available through a subscription, pass or wait offer are **borrowed**: available while it lasts.
+
+| Situation | What happens |
+|---|---|
+| Price goes up or down | Owners keep access. New price for new buyers. |
+| An owned chapter is edited | Owners get the new version free. |
+| A locked chapter reaches `free_on` | It becomes free for everyone. No refunds: early access was what was bought. |
+| Subscription or pass ends | Borrowed entries leave the private copy (unless they've turned free). Owned entries stay. |
+| An owned chapter is deleted | The host SHOULD keep it in owners' private copies, or refund them. |
+| Refund or chargeback | That purchase's entries leave the private copy. |
+| Novel moves host | Purchase records SHOULD move too, and old personal links SHOULD redirect (301) to the new ones. |
+| Author takes the novel down, or the host shuts down | Apps MUST keep owned chapters the reader already downloaded readable offline. |
+| An entry leaves the private copy while the host is still running | Apps remove their offline copy of it, unless the reader owns it. |
+| Personal link leaks | §9. |
+
+*Why:* readers pay more freely when they know a purchase can't vanish.
+
+---
+
+## 9. Leaks and tracing
+
+Piracy can't be fully stopped. The model: **old chapters spread freely** as marketing, and **money comes from early access** tied to personal links.
+
+- **9.1 Revocation.** If a personal link leaks (for example, hundreds of devices fetching it), the host stops answering it with **`401`, `403` or `410`**. Apps then say plainly "Your access link stopped working", offer **Restore** (7.6), and use the public copy meanwhile. A `404` is treated as a temporary problem ([core 12.3.3](1-core.md#123-checking-for-updates)).
+- **9.2 Tracing marks.** A host MAY make each reader's copy of a locked chapter very slightly different, so a leaked copy can be traced to its personal link. The text rule ([text 2.4](2-text.md#2-files)) keeps the marks intact. Guidance:
+  - Use differences that survive copy-paste and retyping: equivalent wording, punctuation choices (`—` vs `–`), contractions (`do not` / `don't`), optional commas. Choose them from a secret plus the personal link's secret part, and record the choices.
+  - Don't rely only on invisible characters: they're easy to strip and confuse screen readers.
+  - Never change meaning.
+
+---
+
+## 10. Coins and a shared wallet (later)
+
+Coins need a **wallet**: readers prepay into a balance and spend it across authors. Holding readers' money may bring financial regulation (for example RBI rules on prepaid payment instruments in India), so running a wallet waits for legal advice.
+
+The format already supports coins (§4.2). A wallet is simply another way to pay on the author's connect page. The account provider file reserves a `wallet` field for later. Novel files never need to change.
+
+---
+
+## 11. Fees and transparency
+
+- **11.1** The connect page MUST show the total before the reader pays.
+- **11.2** It SHOULD show how much reaches the author ("₹8.50 of ₹10 goes to Tamsin").
+- **11.3** Platforms SHOULD publish their fee in one place, in plain words.
+
+---
+
+## 12. Sharing revenue
+
+Splitting money between co-authors, a translator and the original author, or a narrator is set up in the host's payment service (split payments support several recipients). `authors[].role` shows readers who did what. Official translations SHOULD have an agreement between author and translator; the format records the relationship, not the contract.

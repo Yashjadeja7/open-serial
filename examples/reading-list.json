@@ -1,0 +1,13 @@
+{
+  "spec": "1.0",
+  "kind": "list",
+  "self": "https://lists.readers.example/marshwalker/coastal-ghosts.json",
+  "title": "Quiet coastal ghost stories",
+  "description": "Short, eerie, and best read on a windy night.",
+  "by": "marshwalker",
+  "updated": "2026-11-28T20:00:00+05:30",
+  "items": [
+    { "novel": "https://saltlantern.example/novel.json", "title": "The Salt Lantern", "note": "Start here. Chapter 2 is the one that hooked me." },
+    { "novel": "https://tamsinvale.example/glass-orchard/novel.json", "title": "The Glass Orchard", "note": "One chapter, five minutes, will stay with you." }
+  ]
+}

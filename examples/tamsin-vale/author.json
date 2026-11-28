@@ -1,0 +1,58 @@
+{
+  "spec": "1.0",
+  "kind": "author",
+  "self": "https://tamsinvale.example/author.json",
+  "name": "Tamsin Vale",
+  "bio": "Writes quiet ghost stories about coastal towns. Lives somewhere with too much wind.",
+  "avatar": "avatar.svg",
+  "avatar_alt": "A small lighthouse drawn in white on a dark blue circle.",
+  "page": "https://tamsinvale.example/",
+  "location": "Goa, India",
+  "languages": [
+    "en"
+  ],
+  "links": [
+    {
+      "type": "newsletter",
+      "title": "Newsletter",
+      "url": "https://tamsinvale.example/newsletter"
+    },
+    {
+      "type": "community",
+      "title": "Saltmere reader community",
+      "url": "https://community.example/saltmere"
+    },
+    {
+      "type": "social",
+      "title": "Tamsin on social media",
+      "url": "https://social.example/@tamsinvale"
+    }
+  ],
+  "novels": [
+    "https://tamsinvale.example/tide-choir/novel.json",
+    "https://saltlantern.example/novel.json",
+    "https://tamsinvale.example/glass-orchard/novel.json"
+  ],
+  "series": [
+    {
+      "id": "saltmere",
+      "title": "Saltmere",
+      "summary": "Ghost stories from a marsh town that burns salt to keep its drowned asleep.",
+      "novels": [
+        "https://saltlantern.example/novel.json",
+        "https://tamsinvale.example/tide-choir/novel.json"
+      ]
+    }
+  ],
+  "comments": {
+    "page": "https://tamsinvale.example/guestbook"
+  },
+  "keys": [
+    {
+      "id": "main",
+      "type": "ed25519",
+      "public_key": "icNHRSKhmU7MgP3YxnVxJjsWdh3zPnJIc0_YKMdDDO8",
+      "created": "2026-11-01T00:00:00Z"
+    }
+  ]
+}

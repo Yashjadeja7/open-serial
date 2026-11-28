@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openserial.example/schema/1/provider.schema.json",
+  "title": "Open Serial account provider info (v1.0)",
+  "description": "Published by a reader account provider at /.well-known/openserial.json. Tells apps where readers sign in, where the Library syncs, and where public reviews live. See spec/3-readers.md.",
+  "type": "object",
+  "required": [
+    "spec",
+    "kind",
+    "name",
+    "issuer",
+    "library"
+  ],
+  "properties": {
+    "spec": {
+      "$ref": "novel.schema.json#/$defs/specVersion"
+    },
+    "kind": {
+      "const": "account-provider"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "issuer": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://",
+      "description": "The OpenID Connect issuer address used for sign-in."
+    },
+    "library": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://",
+      "description": "Library sync address. MUST be on the same origin as issuer."
+    },
+    "reviews": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://",
+      "description": "Public list of reviews written by this provider's readers (spec/4-community.md)."
+    },
+    "wallet": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://",
+      "description": "Reserved for a future shared wallet. Not defined in 1.0."
+    }
+  }
+}

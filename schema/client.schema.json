@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openserial.example/schema/1/client.schema.json",
+  "title": "Open Serial client info (v1.0)",
+  "description": "Published by a reader app at the address it uses as client_id. Tells author hosts the app's name and where they may send readers back to. See spec/5-monetization.md §6.",
+  "type": "object",
+  "required": ["spec", "kind", "client_id", "name", "return_to"],
+  "properties": {
+    "spec": { "$ref": "novel.schema.json#/$defs/specVersion" },
+    "kind": { "const": "client" },
+    "client_id": { "type": "string", "format": "uri", "pattern": "^https://", "description": "Must equal the address this file is served from." },
+    "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "logo": { "type": "string", "format": "uri", "pattern": "^https://" },
+    "website": { "type": "string", "format": "uri", "pattern": "^https://" },
+    "return_to": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "format": "uri" },
+      "description": "Every address the app may be sent back to after sign-in or unlock. Hosts reject any other."
+    }
+  }
+}

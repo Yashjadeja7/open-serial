@@ -1,25 +1,84 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://openserial.example/schema/0.1/glossary.schema.json",
-  "title": "Open Serial glossary file (v0.1)",
+  "$id": "https://openserial.example/schema/1/glossary.schema.json",
+  "title": "Open Serial glossary file (v1.0)",
   "description": "An optional list of characters, places and terms for one novel.",
   "type": "object",
-  "required": ["spec", "kind", "terms"],
+  "required": [
+    "spec",
+    "kind",
+    "terms"
+  ],
   "properties": {
-    "spec": { "const": "0.1" },
-    "kind": { "const": "glossary" },
+    "spec": {
+      "$ref": "novel.schema.json#/$defs/specVersion"
+    },
+    "kind": {
+      "const": "glossary"
+    },
     "terms": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "name", "type", "description"],
+        "required": [
+          "id",
+          "name",
+          "type",
+          "description"
+        ],
         "properties": {
-          "id": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,64}$" },
-          "name": { "type": "string", "minLength": 1 },
-          "type": { "enum": ["character", "place", "thing", "group", "term"] },
-          "description": { "type": "string", "minLength": 1 },
-          "aliases": { "type": "array", "items": { "type": "string" } },
-          "first_appears": { "type": "string", "description": "The id of the entry where this first appears. Apps can hide it until the reader gets there, to avoid spoilers." }
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,64}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "$ref": "novel.schema.json#/$defs/word",
+            "description": "Known: character, place, thing, group, term. Unknown: treat as term."
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "first_appears": {
+            "type": "string",
+            "description": "id of the entry where this first appears. Apps hide it until the reader gets there, to avoid spoilers."
+          },
+          "image": {
+            "type": "string",
+            "format": "uri-reference",
+            "description": "A picture, e.g. character art."
+          },
+          "image_alt": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "article": {
+            "type": "string",
+            "format": "uri-reference",
+            "description": "Link to a longer, wiki-style page about this term, written in Serial Markdown."
+          },
+          "related": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "ids of other terms."
+          }
+        },
+        "dependentRequired": {
+          "image": [
+            "image_alt"
+          ]
         }
       }
     }

@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openserial.example/schema/1/author.schema.json",
+  "title": "Open Serial author profile (v1.0)",
+  "description": "A public profile for one author (or translator, narrator...), listing all their novels and series. A novel and a profile that point at each other prove the author really owns the novel. See spec/1-core.md.",
+  "type": "object",
+  "required": [
+    "spec",
+    "kind",
+    "self",
+    "name",
+    "novels"
+  ],
+  "properties": {
+    "spec": {
+      "$ref": "novel.schema.json#/$defs/specVersion"
+    },
+    "kind": {
+      "const": "author"
+    },
+    "self": {
+      "$ref": "#/$defs/url"
+    },
+    "moved_to": {
+      "$ref": "#/$defs/url"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "bio": {
+      "type": "string",
+      "maxLength": 5000
+    },
+    "avatar": {
+      "type": "string",
+      "format": "uri-reference"
+    },
+    "avatar_alt": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "page": {
+      "$ref": "#/$defs/url"
+    },
+    "location": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "links": {
+      "$ref": "novel.schema.json#/$defs/links"
+    },
+    "novels": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/url"
+      },
+      "description": "The public 'self' addresses of this person's novel files, newest first."
+    },
+    "series": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "novels"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,64}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "novels": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/url"
+            },
+            "description": "In reading order."
+          }
+        }
+      }
+    },
+    "comments": {
+      "$ref": "novel.schema.json#/$defs/comments"
+    },
+    "keys": {
+      "type": "array",
+      "description": "Public signing keys. Files signed with one of these are proven to come from this author, wherever the copy was found (spec/6-permanence.md).",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "public_key",
+          "created"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,64}$"
+          },
+          "type": {
+            "$ref": "novel.schema.json#/$defs/word",
+            "description": "Known: ed25519. Unknown: the key cannot be checked (not invalid)."
+          },
+          "public_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "For ed25519: 32 bytes, base64url without padding."
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revoked": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Once set, no signature by this key is trusted again, whatever its date (spec/6-permanence.md 4.3)."
+          }
+        },
+        "if": {
+          "properties": {
+            "type": {
+              "const": "ed25519"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "public_key": {
+              "pattern": "^[A-Za-z0-9_-]{43}$"
+            }
+          }
+        }
+      }
+    },
+    "extensions": {
+      "$ref": "novel.schema.json#/properties/extensions"
+    },
+    "connect": {
+      "$ref": "novel.schema.json#/$defs/connect"
+    },
+    "offers": {
+      "type": "array",
+      "items": {
+        "$ref": "novel.schema.json#/$defs/offer"
+      },
+      "description": "Author-wide offers that cover every novel this profile verifies (spec/5-monetization.md §2)."
+    }
+  },
+  "$defs": {
+    "url": {
+      "$ref": "novel.schema.json#/$defs/url"
+    }
+  }
+}

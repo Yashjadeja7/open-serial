@@ -1,42 +1,152 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://openserial.example/schema/0.1/library.schema.json",
-  "title": "Open Serial library export (v0.1)",
-  "description": "A reader's Library: everything they follow plus where they are in each novel. Any reader app can import it.",
+  "$id": "https://openserial.example/schema/1/library.schema.json",
+  "title": "Open Serial library (v1.0)",
+  "description": "A reader's Library: the novels and authors they follow and where they are. Used for export/import and for syncing between apps. See spec/3-readers.md.",
   "type": "object",
-  "required": ["spec", "kind", "exported", "follows"],
+  "required": [
+    "spec",
+    "kind",
+    "exported",
+    "follows"
+  ],
   "properties": {
-    "spec": { "const": "0.1" },
-    "kind": { "const": "library" },
-    "exported": { "type": "string", "format": "date-time" },
+    "spec": {
+      "$ref": "novel.schema.json#/$defs/specVersion"
+    },
+    "kind": {
+      "const": "library"
+    },
+    "exported": {
+      "$ref": "#/$defs/datetime"
+    },
     "app": {
       "type": "object",
       "properties": {
-        "name": { "type": "string" },
-        "url": { "type": "string", "format": "uri" }
+        "name": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        }
       }
     },
     "follows": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["self"],
+        "required": [
+          "novel",
+          "updated"
+        ],
         "properties": {
-          "self": { "type": "string", "format": "uri", "pattern": "^https?://", "description": "Address of the novel file. For paid readers this may be their private copy." },
-          "title": { "type": "string", "description": "Copy of the title, so the list is readable before anything loads." },
-          "followed": { "type": "string", "format": "date-time" },
-          "read": { "type": "array", "items": { "type": "string" }, "description": "ids of finished entries." },
+          "novel": {
+            "$ref": "#/$defs/url",
+            "description": "The public address of the novel file. The follow's permanent key."
+          },
+          "private": {
+            "$ref": "#/$defs/url",
+            "description": "SECRET. The reader's private copy, if they have unlocked anything."
+          },
+          "private_updated": {
+            "$ref": "#/$defs/datetime",
+            "description": "When the private address last changed. Used when merging, separately from updated."
+          },
+          "previous": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/url"
+            },
+            "description": "Old public addresses, if the novel moved. Lets synced apps match up the same follow."
+          },
+          "title": {
+            "type": "string"
+          },
+          "followed": {
+            "$ref": "#/$defs/datetime"
+          },
+          "unfollowed": {
+            "$ref": "#/$defs/datetime",
+            "description": "Set when the reader unfollows, so other synced apps learn about it."
+          },
+          "updated": {
+            "$ref": "#/$defs/datetime",
+            "description": "When anything in this follow last changed."
+          },
+          "read": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true,
+            "description": "ids of finished entries that are not covered by read_through."
+          },
+          "read_through": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Every chapter numbered up to and including this is finished. Keeps Libraries small for long novels."
+          },
           "progress": {
             "type": "object",
-            "required": ["entry", "position"],
+            "required": [
+              "entry",
+              "position",
+              "updated"
+            ],
             "properties": {
-              "entry": { "type": "string", "description": "id of the entry being read now." },
-              "position": { "type": "number", "minimum": 0, "maximum": 1, "description": "How far through that entry: 0 = start, 1 = end." },
-              "updated": { "type": "string", "format": "date-time" }
+              "entry": {
+                "type": "string"
+              },
+              "position": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "updated": {
+                "$ref": "#/$defs/datetime"
+              }
             }
           }
         }
       }
+    },
+    "authors": {
+      "type": "array",
+      "description": "Authors the reader follows, so new novels by them show up.",
+      "items": {
+        "type": "object",
+        "required": [
+          "profile",
+          "updated"
+        ],
+        "properties": {
+          "profile": {
+            "$ref": "#/$defs/url"
+          },
+          "name": {
+            "type": "string"
+          },
+          "followed": {
+            "$ref": "#/$defs/datetime"
+          },
+          "unfollowed": {
+            "$ref": "#/$defs/datetime"
+          },
+          "updated": {
+            "$ref": "#/$defs/datetime"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "url": {
+      "$ref": "novel.schema.json#/$defs/url"
+    },
+    "datetime": {
+      "type": "string",
+      "format": "date-time"
     }
   }
 }

@@ -1,0 +1,176 @@
+# Edge cases
+
+Unusual situations, what should happen, which rule says so, and which test checks it. Run all tests with `npm test` (test files are in [`tests/`](../tests/)). **"Spec only"** means the behaviour needs a running app or server; those rows are the test plan for the first reader app and host.
+
+## Chapters and novels
+
+| Case | What should happen | Rule | Tested by |
+|---|---|---|---|
+| Author inserts a missed chapter | Numbers shift, ids don't; nobody loses their place | core 3.2.1 | schemas (decimal numbers), rules `E_DUP_ID` |
+| Same id twice (even across archives) | Error | core 3.2.1 | rules `E_DUP_ID` |
+| Two chapters with one number | Warning; ordered by date | core 3.2.2 | rules `W_DUP_NUMBER` |
+| Chapter deleted while being read | Reader moves to the next chapter | core 3.2.4 | Spec only |
+| Author announcement | `notice`: no number, not counted, always free | core 3.3 | schemas (3 cases) |
+| Announced novel with no chapters | Valid | core 2.1 | schemas, example `tide-choir` |
+| Typo fix vs rewritten ending | Revision number rises; "Revised" only if `major` | core 3.4 | rules `W_REVISION_NO_DATE` |
+| Scheduled chapter's text public too early | Error | core 3.5.2 | rules `E_SCHEDULED_LEAK` |
+| Early-access text in a private copy before release to all | Allowed | core 3.5.1 | rules (private copies exempt) |
+| Draft in a public file / beta copy | Error / allowed | core 3.6 | schemas (2 cases) |
+| Unknown volume | Error | core §4 | rules `E_UNKNOWN_VOLUME` |
+| Mood for a scene that doesn't exist | Error | core 11.3 | rules `E_MOOD_SCENE` |
+| Music without license | Error | core 11.4 | schemas |
+| Date without timezone | Error | core 1.2 | schemas (2 cases) |
+| Over-long title, too many tags | Error | core 1.7 | schemas |
+| Plain-http address (except localhost) | Error | core 1.3 | schemas (3 cases) |
+| Backslash in any link | Error | core 1.4 | schemas |
+
+## Versions and future values
+
+| Case | What should happen | Rule | Tested by |
+|---|---|---|---|
+| Unknown field | Ignored; file valid | V3 | schemas |
+| Newer 1.x version / version 2.0 | Read / "please update" | V1, V4 | schemas (3 cases) |
+| New value in an open list (rating, rel, offer type, glossary type, key type) | Valid; validator warns | V2, V6 | schemas (7 cases), rules `W_UNKNOWN_VALUE` |
+| Unknown rating / access / offer type | Treated as adult / locked / not shown | README table | monetization (unknown offers unlock nothing); rest Spec only |
+| Unknown file kind | Skipped with a warning | V3 | validator `W_UNKNOWN_KIND` |
+| Future signature algorithm | "Can't check", not "invalid" | permanence 4.6 | integrity |
+| Extension | Allowed if named by a web address | V5 | schemas (2 cases) |
+
+## Long novels and scale
+
+| Case | What should happen | Rule | Tested by |
+|---|---|---|---|
+| 5,000 chapters | Main file and archives under 100 KB each; checked in seconds | core §5 | scale |
+| 5,000 chapters in one file | Warning | core 5.1 | scale, rules `W_MAIN_TOO_BIG` |
+| Publishing 200 more chapters | One new archive; old archives unchanged | core 5.4 | scale |
+| Archive count, range or owner wrong; total wrong; archive missing | Error | core 5.3 | rules (5 codes) |
+| Chapter over 1 MB | Fast; writer warned | core 13.1.3 | scale, rules `W_TEXT_TOO_BIG` |
+| Library with 5,000 + 5,000 follows | Merged in seconds, under 2 MB | readers 7.2 | scale |
+| Reader 1,350 chapters into a novel | Follow under 1 KB (`read_through`) | readers §5 | library-merge |
+| Glossary with 10,000 terms | Fast | core §10 | scale |
+| Thousands of readers checking | Static files, caching, 15-minute minimum, back-off | core 12.3 | Spec only |
+
+## Chapter text
+
+| Case | What should happen | Rule | Tested by |
+|---|---|---|---|
+| HTML or `<script>` | Shown as text, never run | text 8.1 | vectors |
+| Picture from another site, `//`, `data:` | Text | text 5.3 | vectors (3 cases) |
+| Picture link with backslashes (`/\evil.example`) | Text (would leave the host) | text 5.3 | vectors (3 cases) |
+| Picture without description | Text; writer error | text 5.2 | vectors, lint |
+| Quote marks hidden in a picture link | Escaped | text 8.1 | vectors |
+| GIF | Allowed (paused for reduced motion) | text 5.4–5.5 | vectors (motion: Spec only) |
+| Unpaired, spaced or overlapping markers | Rules in text 6.2 | text 6.2 | vectors (7 cases), lint |
+| Hostile text: 60,000 markers, deep nesting, 2-million-character line | Fast, no crash | text 6.3 | scale (3 tests), vectors |
+| Windows/old Mac line endings, byte-order mark | Same as normal | text 2.1 | vectors (3 cases) |
+| Hindi, Arabic, Japanese, emoji | Work | text 2.1 | vectors (4 cases) |
+| Scene break at start/end/twice; `***` or `---` | Ignored; accepted (writer error) | text 3.5–3.6 | vectors, lint |
+| Front-matter, invisible characters | Writer error / warning | text 2.2, 8.4 | lint |
+| Links in story / in author notes | Text / work if `https` | text §7 | vectors |
+
+## Authors, translations, related novels
+
+| Case | What should happen | Rule | Tested by |
+|---|---|---|---|
+| One author, three novels on two domains | All verified | core 8.2 | rules, validator |
+| Only one side points at the other | Not verified | core 8.2 | rules (3 tests) |
+| Series includes an unlisted novel; novel listed twice | Error | core 8.1 | rules (2 codes) |
+| Translation or related novel pointing at itself; same language | Error / warning | core §7 | rules (3 codes) |
+| Fan translation (one-way link) | Shown as unofficial | core 7.1.3 | Spec only |
+| Right-to-left novel | Laid out right to left | readers 4.4 | schemas (layout: Spec only) |
+| Glossary term pointing at a missing chapter; picture without description | Error | core §10 | rules, schemas |
+
+## Moving, disappearing, copies and signatures
+
+| Case | What should happen | Rule | Tested by |
+|---|---|---|---|
+| `moved_to` points at itself | Error | core 13.2 | rules `E_MOVED_TO_SELF` |
+| Move confirmed by pinned key or author profile | Follow switches, progress kept | core 13.2.1 | Spec only (merge part: library-merge) |
+| Unconfirmed move (old host hacked) | Reader is asked | core 13.2.1 | Spec only |
+| Redirect from the old address | Read, but follow only updated when confirmed | core 13.2.2 | Spec only |
+| Move loop or more than 5 moves | Stop | core 13.2.3 | Spec only |
+| Old host refuses or disappears | Re-find through the author profile (same id + key) | core 13.4 | Spec only |
+| Copied file claiming another novel's `self` | Fetched address used | core 2.2.1 | Spec only |
+| Host down (404), rate limits (429/503) | Back off; 30 days, then copies | core 12.3 | Spec only |
+| Novel taken down | Not shown; owned chapters stay | core 13.3 | Spec only |
+| Tampered novel file / chapter / archive | Signature or hash fails | permanence 3–4 | integrity (3 tests) |
+| Mirror copy | Verifies like the original | permanence 5.1.2 | integrity |
+| Domain takeover with a new key | Rejected (pinned key) | permanence 4.2 | integrity |
+| Mirror re-signs with its own profile | Rejected (pinned key) | permanence 4.2 | integrity |
+| Revoked key; signer not an author | Rejected | permanence 4.2–4.3 | integrity (2 tests) |
+| Planned key change (profile signed by old key) | New key pinned | permanence 4.3 | Spec only |
+| Mirror serves an older signed version | Rejected | permanence 4.4 | integrity (`updated` required); comparison Spec only |
+| Key rotation with the seal tool; edited archive | New key used; archive `updated` bumped | permanence 4.5, core 5.5 | integrity (2 tests) |
+| Seed file saved as UTF-16 or with BOM | Works | permanence 4.5 | integrity |
+| Copies without permission | Error | permanence 5.1.1 | schemas |
+
+## Readers, sharing, Library and sync
+
+| Case | What should happen | Rule | Tested by |
+|---|---|---|---|
+| Two devices read different chapters offline | Both marked read; newest position wins | readers 8.2–8.3 | library-merge |
+| New personal link on one device, newer progress on the other | Both kept | readers 8.5 | library-merge |
+| Unfollow / re-follow | Follows the latest action | readers 8.4 | library-merge (2 tests) |
+| Old unfollow holding a personal link | Never cleaned up | readers 8.8 | library-merge |
+| Equal timestamps | Same result in either order | readers 8.7 | library-merge |
+| Moves seen differently on two devices (X→Y, X→Z) | One follow, nothing dropped | readers 8.1 | library-merge |
+| Same novel twice in one Library | Error | readers §5 | rules `E_DUP_FOLLOW` |
+| Mark as unread | Doesn't sync (known limit) | readers §8 | Spec only |
+| Sync conflict | `412`, merge, retry | readers §7 | Spec only |
+| App without private scope | Personal links not sent; provider keeps them | readers 7.3 | Spec only |
+| Share a chapter / paragraph | Public page + `#entry=…&paragraph=…` | readers 10.1 | share |
+| Share from a private copy | Never includes the personal link | readers 10.1.2 | share |
+| Odd `#` parts in a share link | Ignored | readers 10.1.1 | share |
+| Follow link with `javascript:` | Refused | readers 10.3 | share |
+| Long quote from a locked chapter | Max 300 characters | readers 10.2 | share |
+| Reading list | Valid; no private links | readers 10.4 | share, schemas |
+| No account | Everything works locally | readers 1.8 | Spec only |
+
+## Money
+
+| Case | What should happen | Rule | Tested by |
+|---|---|---|---|
+| Chapter 4 obtainable seven ways | All listed | monetization §3 | monetization |
+| One chapter with money or coins | Valid; reader's currency or wallet shown | monetization §4 | monetization |
+| Subscription-only chapter (no single price) | Valid | monetization 2.3 | monetization, schemas |
+| Locked chapter nobody can buy | Error | monetization 2.3 | monetization, rules `E_LOCKED_UNREACHABLE` |
+| Tier 1 vs tier 2 chapters | Tier 1 covers only tier 1 | monetization 2.1.4 | monetization (2 tests) |
+| Bundles by volume or by list; whole book covers future chapters | Correct coverage | monetization 2.1.3 | monetization (2 tests) |
+| Pass, wait-for-free, pay-what-you-want | Valid | monetization §2 | monetization |
+| Author-wide membership | Covers verified novels | monetization 2.4 | monetization |
+| Sale price higher than usual | Warning | monetization 4.4 | monetization |
+| Regional prices | Reader's country preferred | monetization 4.3 | monetization (2 tests) |
+| Coins without wallet, wallet on money, sale without end, bad durations, missing prices, tier 0 | Error | monetization §2, §4 | monetization (10 cases) |
+| Same wallet twice vs two wallets | Error / fine | monetization 4.3 | monetization |
+| Unknown offer type or period | Unlocks nothing | monetization 2.1.6 | monetization |
+| Paid audio with a public link | Error | core 11.2 | schemas |
+| Locked text in a public file | Error | monetization 6.6 | schemas |
+| Fake personal link on another host | Rejected | monetization 6.3 | rules, validator |
+| Private copy inventing chapters / carrying payment details | Error / ignored | monetization 6.2–6.3 | rules (2 tests) |
+| Unknown subscription offer | Error | monetization §5 | rules |
+| Stolen unlock code; unlisted return address | Blocked (state + PKCE + client info) | monetization 7.1 | Spec only |
+| Website tricking a signed-in reader into "restore" | Blocked (consent screen, listed return address) | monetization 7.1, steps 2–3 | Spec only |
+| Two anonymous purchases on two devices | One private copy | monetization 7.4 | Spec only |
+| Price change, edit, refund, subscription end, host shutdown | See the table | monetization §8 | Spec only |
+| Leaked personal link | 401/403/410; app offers Restore | monetization 9.1 | Spec only |
+| Gift link used twice | Second use refused | monetization 7.7 | Spec only |
+
+## Community
+
+| Case | What should happen | Rule | Tested by |
+|---|---|---|---|
+| Deleted comment with replies | "Comment removed", replies kept | community 2.3 | schemas (2 cases) |
+| Paragraph comment after a revision | Shown at the end | community 2.4 | Spec only |
+| Spoilers | Hidden until tapped | community 2.5.2, 3.2.6 | Spec only |
+| Review of 0, 6 or 4.5 stars | Error | community 3.2.1 | schemas (3 cases) |
+| Novel without comments | App must not add its own | community 2.2 | Spec only |
+| Provider token sent to an author host | Never; hosts give their own tokens | readers 6.4–6.5 | Spec only |
+| Fake reviews | Weighted by verification and provider trust (known limit) | community 3.3 | Spec only |
+
+## Publishing checks
+
+| Case | What should happen | Tested by |
+|---|---|---|
+| Linked chapter or picture missing; broken JSON | Error | rules (validator) |
+| Signed novel without `updated` | Error | integrity |
+| All examples | Pass; 3 verified; 1 signed | rules, integrity |

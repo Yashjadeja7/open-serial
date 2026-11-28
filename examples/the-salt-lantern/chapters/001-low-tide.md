@@ -10,6 +10,8 @@ It was not nothing. It was the rim of a bell, green with age, poking out of the 
 
 **SALTMERE — CAST FOR ST. AGATHA'S — 1824**
 
+![A green bronze bell, half-buried in grey mud, with old letters around its rim.](images/bell.svg)
+
 Maren sat back on her heels. There was no St. Agatha's in Saltmere. There was the chapel by the harbour, and the meeting hall, and that was all. There had never been anything else. Grandmother Ilse would have said so.
 
 Behind her, far away, the sea made a sound like a breath being drawn in.

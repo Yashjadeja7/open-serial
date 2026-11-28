@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openserial.example/schema/1/reviews.schema.json",
+  "title": "Open Serial reviews list (v1.0)",
+  "description": "Public reviews written by readers, published by their account provider (not by the author). See spec/4-community.md.",
+  "type": "object",
+  "required": [
+    "spec",
+    "kind",
+    "items"
+  ],
+  "properties": {
+    "spec": {
+      "$ref": "novel.schema.json#/$defs/specVersion"
+    },
+    "kind": {
+      "const": "reviews"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "novel",
+          "reviewer",
+          "rating",
+          "published"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "A permanent address for this review."
+          },
+          "novel": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^(https://|http://(localhost|127\\.0\\.0\\.1)([:/]|$))",
+            "description": "The public address of the novel file."
+          },
+          "novel_id": {
+            "type": "string",
+            "pattern": "^urn:uuid:",
+            "description": "The novel permanent id, so reviews stay together if the novel moves."
+          },
+          "reviewer": {
+            "type": "object",
+            "required": [
+              "name",
+              "id"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Stable, public reviewer id at this provider. Not their email."
+              },
+              "avatar": {
+                "type": "string",
+                "format": "uri"
+              }
+            }
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "spoiler": {
+            "type": "boolean"
+          },
+          "read_up_to": {
+            "type": "string",
+            "description": "id of the last entry the reviewer had read."
+          },
+          "verified_reader": {
+            "type": "boolean",
+            "description": "The provider has seen this reader actually read the novel. Providers decide how."
+          },
+          "published": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "edited": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "next": {
+      "type": "string"
+    }
+  }
+}

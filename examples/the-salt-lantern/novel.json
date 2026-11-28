@@ -1,6 +1,7 @@
 {
-  "spec": "0.1",
+  "spec": "1.0",
   "kind": "novel",
+  "id": "urn:uuid:5a1e7a4e-2c1b-4d6e-9f3a-8b0c1d2e3f40",
   "self": "https://saltlantern.example/novel.json",
   "page": "https://saltlantern.example/",
   "title": "The Salt Lantern",
@@ -8,64 +9,218 @@
   "summary": "In the marsh town of Saltmere, the lighthouse burns salt instead of oil, and its beam shows one safe path home. When sixteen-year-old Maren digs a drowned church bell out of the mud, a second path appears, leading somewhere the town has spent two hundred years forgetting.",
   "language": "en",
   "authors": [
-    { "name": "Tamsin Vale", "url": "https://saltlantern.example/about" }
+    {
+      "name": "Tamsin Vale",
+      "url": "https://tamsinvale.example/",
+      "profile": "https://tamsinvale.example/author.json",
+      "role": "author"
+    }
   ],
   "cover": "cover.svg",
-  "tags": ["fantasy", "mystery", "coastal", "ghosts"],
+  "cover_alt": "A white lighthouse on a dark marsh at night, sending out two beams of light: one gold, one pale.",
+  "tags": [
+    "fantasy",
+    "mystery",
+    "coastal",
+    "ghosts"
+  ],
   "status": "ongoing",
+  "rating": "teen",
+  "warnings": [
+    "death",
+    "peril"
+  ],
   "rights": "© 2026 Tamsin Vale. Licensed CC BY 4.0 as an example for the Open Serial project.",
   "glossary": "glossary.json",
-  "unlock": "https://saltlantern.example/unlock",
-  "updated": "2026-11-22T18:00:00+05:30",
-  "entries": [
+  "comments": {
+    "page": "https://saltlantern.example/discuss",
+    "api": "https://saltlantern.example/api/comments"
+  },
+  "push": "https://hub.example/",
+  "translations": [
     {
-      "id": "low-tide",
+      "language": "hi",
+      "url": "https://saltlantern.example/hi/novel.json",
+      "title": "नमक की लालटेन"
+    }
+  ],
+  "related": [
+    {
+      "rel": "sequel",
+      "url": "https://tamsinvale.example/tide-choir/novel.json",
+      "title": "The Tide Choir"
+    }
+  ],
+  "links": [
+    {
+      "type": "wiki",
+      "title": "Saltmere fan wiki",
+      "url": "https://wiki.example/saltmere"
+    },
+    {
+      "type": "community",
+      "title": "Saltmere reader community",
+      "url": "https://community.example/saltmere"
+    }
+  ],
+  "copies": {
+    "allowed": true,
+    "mirrors": [
+      "https://mirror.example/saltlantern/novel.json"
+    ]
+  },
+  "volumes": [
+    {
+      "id": "part-one",
       "number": 1,
-      "title": "Low Tide",
-      "published": "2026-11-01T18:00:00+05:30",
-      "access": "free",
-      "content": "chapters/001-low-tide.md",
-      "word_count": 441,
-      "extras": {
-        "narration": {
-          "url": "audio/001-low-tide.mp3",
-          "type": "audio/mpeg",
-          "duration_seconds": 214,
-          "by": "Tamsin Vale"
+      "title": "Part One: The Second Path"
+    }
+  ],
+  "connect": {
+    "page": "https://saltlantern.example/unlock",
+    "token": "https://saltlantern.example/unlock/token"
+  },
+  "offers": [
+    {
+      "id": "privilege",
+      "type": "subscription",
+      "tier": 1,
+      "title": "Privilege",
+      "description": "Read every advance chapter while you are subscribed.",
+      "period": "month",
+      "giftable": true,
+      "price": [
+        {
+          "amount": 9900,
+          "currency": "INR"
         },
-        "moods": [
-          { "mood": "mysterious" }
-        ]
-      }
+        {
+          "amount": 299,
+          "currency": "USD"
+        },
+        {
+          "amount": 99,
+          "currency": "coins",
+          "issuer": "https://wallet.example"
+        }
+      ]
     },
     {
-      "id": "second-path",
-      "number": 2,
-      "title": "The Second Path",
-      "published": "2026-11-08T18:00:00+05:30",
-      "access": "free",
-      "content": "chapters/002-the-second-path.md",
-      "word_count": 471,
-      "extras": {
-        "moods": [
-          { "scene": 1, "mood": "calm" },
-          { "scene": 2, "mood": "tense" },
-          {
-            "scene": 3,
-            "mood": "eerie",
-            "music": {
-              "url": "music/under-the-marsh.mp3",
-              "title": "Under the Marsh",
-              "artist": "Tamsin Vale",
-              "license": "CC BY 4.0"
-            }
-          }
-        ]
-      }
+      "id": "privilege-plus",
+      "type": "subscription",
+      "tier": 2,
+      "title": "Privilege Plus",
+      "description": "Everything in Privilege, plus the furthest-ahead chapters and the narration.",
+      "period": "month",
+      "includes": [
+        "text",
+        "audio"
+      ],
+      "price": [
+        {
+          "amount": 19900,
+          "currency": "INR"
+        },
+        {
+          "amount": 599,
+          "currency": "USD"
+        }
+      ]
     },
+    {
+      "id": "day-pass",
+      "type": "pass",
+      "title": "Day pass",
+      "description": "Read all advance chapters for 24 hours.",
+      "duration": "P1D",
+      "price": [
+        {
+          "amount": 1900,
+          "currency": "INR"
+        },
+        {
+          "amount": 49,
+          "currency": "USD"
+        }
+      ]
+    },
+    {
+      "id": "wait-free",
+      "type": "wait",
+      "title": "Free every 23 hours",
+      "description": "Unlock one advance chapter for free every 23 hours.",
+      "interval": "PT23H"
+    },
+    {
+      "id": "part-one-bundle",
+      "type": "bundle",
+      "title": "All of Part One",
+      "volume": "part-one",
+      "giftable": true,
+      "price": [
+        {
+          "amount": 2400,
+          "currency": "INR",
+          "was": 3000,
+          "until": "2026-12-31T23:59:59+05:30"
+        },
+        {
+          "amount": 99,
+          "currency": "USD"
+        }
+      ]
+    },
+    {
+      "id": "whole-book",
+      "type": "book",
+      "title": "The whole story",
+      "description": "Every chapter, including all future ones.",
+      "giftable": true,
+      "price": [
+        {
+          "amount": 29900,
+          "currency": "INR"
+        },
+        {
+          "amount": 799,
+          "currency": "USD"
+        }
+      ]
+    },
+    {
+      "id": "tip",
+      "type": "tip",
+      "title": "Buy Tamsin a cup of tea",
+      "flexible": true,
+      "price": [
+        {
+          "amount": 2000,
+          "currency": "INR"
+        },
+        {
+          "amount": 100,
+          "currency": "USD"
+        }
+      ]
+    }
+  ],
+  "updated": "2026-11-23T10:00:00+05:30",
+  "total_entries": 6,
+  "archives": [
+    {
+      "url": "archive-001.json",
+      "from": 1,
+      "to": 2,
+      "count": 2,
+      "updated": "2026-11-08T18:00:00+05:30",
+      "hash": "sha256-d21I7b5Pz0Wx9vQOWBPOZVJqKPOgHD6cFvvEYRNbsgw="
+    }
+  ],
+  "entries": [
     {
       "id": "what-ilse-kept",
       "number": 3,
+      "volume": "part-one",
       "title": "What Ilse Kept",
       "published": "2026-11-15T18:00:00+05:30",
       "access": "free",
@@ -81,18 +236,79 @@
             "by": "Tamsin Vale",
             "position": "after"
           }
+        ],
+        "notes": [
+          {
+            "text": "Thank you for reading! The keeper's log was the **first** thing I wrote for this story, before I even knew who Maren was. Come and talk theories in the [Saltmere reader community](https://community.example/saltmere).",
+            "position": "after"
+          }
         ]
-      }
+      },
+      "updated": "2026-11-16T09:00:00+05:30",
+      "revision": {
+        "number": 2,
+        "note": "Fixed two typos."
+      },
+      "content_hash": "sha256-RZ2d0C98lv+bTn/ibTtl9i+dRedvB31sO0ew58vMM3Y="
+    },
+    {
+      "id": "ilse-at-22",
+      "type": "extra",
+      "number": 3.5,
+      "label": "Side Story",
+      "volume": "part-one",
+      "title": "Ilse at Twenty-Two",
+      "published": "2026-11-18T18:00:00+05:30",
+      "access": "free",
+      "content": "chapters/003b-ilse-at-twenty-two.md",
+      "word_count": 182,
+      "content_hash": "sha256-NE/ZLanFND1q/UgkBSkKNyhTaxJ5JMzWcAp/FblaLmI="
     },
     {
       "id": "drowned-bell",
       "number": 4,
+      "volume": "part-one",
       "title": "The Drowned Bell",
       "published": "2026-11-22T18:00:00+05:30",
       "access": "locked",
-      "price": { "amount": 5, "unit": "coin" },
+      "price": [
+        {
+          "amount": 1000,
+          "currency": "INR"
+        },
+        {
+          "amount": 25,
+          "currency": "USD"
+        },
+        {
+          "amount": 10,
+          "currency": "coins",
+          "issuer": "https://wallet.example"
+        }
+      ],
+      "tier": 1,
       "free_on": "2027-01-03T18:00:00+05:30",
-      "word_count": 370
+      "word_count": 370,
+      "comments": {
+        "api": "https://saltlantern.example/api/comments"
+      },
+      "extras": {
+        "narration": {
+          "type": "audio/mpeg",
+          "access": "locked",
+          "duration_seconds": 190,
+          "by": "Tamsin Vale"
+        }
+      }
+    },
+    {
+      "id": "schedule",
+      "type": "notice",
+      "title": "New chapters every Sunday",
+      "published": "2026-11-23T10:00:00+05:30",
+      "access": "free",
+      "content": "notices/schedule.md",
+      "content_hash": "sha256-eXVJNgfbBROsfVw3mMIXPAbvucSYdi51wHigqf9X9O4="
     }
   ]
 }

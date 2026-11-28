@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openserial.example/schema/1/comments.schema.json",
+  "title": "Open Serial comments page (v1.0)",
+  "description": "One page of comments, returned by a novel's comments 'api' address. See spec/4-community.md.",
+  "type": "object",
+  "required": [
+    "spec",
+    "kind",
+    "items"
+  ],
+  "properties": {
+    "spec": {
+      "$ref": "novel.schema.json#/$defs/specVersion"
+    },
+    "kind": {
+      "const": "comments"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "author",
+          "published"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "entry": {
+            "type": "string",
+            "description": "Which entry it's about. Missing = about the whole novel."
+          },
+          "paragraph": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Optional: which paragraph of the entry."
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The entry revision the paragraph number refers to."
+          },
+          "parent": {
+            "type": "string",
+            "description": "id of the comment this replies to."
+          },
+          "author": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "avatar": {
+                "type": "string",
+                "format": "uri"
+              },
+              "level": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "is_author": {
+                "type": "boolean"
+              }
+            }
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "spoiler": {
+            "type": "boolean"
+          },
+          "published": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "edited": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deleted": {
+            "type": "boolean"
+          },
+          "likes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "replies": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "if": {
+          "required": [
+            "deleted"
+          ],
+          "properties": {
+            "deleted": {
+              "const": true
+            }
+          }
+        },
+        "then": {
+          "not": {
+            "required": [
+              "text"
+            ]
+          }
+        },
+        "else": {
+          "required": [
+            "text"
+          ]
+        }
+      }
+    },
+    "next": {
+      "type": "string",
+      "description": "Pass as ?after= to get the next page. Missing = last page."
+    }
+  }
+}

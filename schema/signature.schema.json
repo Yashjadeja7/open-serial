@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openserial.example/schema/1/signature.schema.json",
+  "title": "Open Serial signature file (v1.0)",
+  "description": "Sits next to a signed file, at the same address plus '.sig'. Proves the file's exact bytes were signed by a key in the author's profile. See spec/6-permanence.md.",
+  "type": "object",
+  "required": [
+    "spec",
+    "kind",
+    "key",
+    "algorithm",
+    "signature",
+    "signed"
+  ],
+  "properties": {
+    "spec": {
+      "$ref": "novel.schema.json#/$defs/specVersion"
+    },
+    "kind": {
+      "const": "signature"
+    },
+    "key": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://[^#]+#[A-Za-z0-9._-]{1,64}$",
+      "description": "Author profile address + '#' + key id."
+    },
+    "algorithm": {
+      "$ref": "novel.schema.json#/$defs/word",
+      "description": "Known: ed25519. Unknown: cannot be checked (not invalid)."
+    },
+    "signature": {
+      "type": "string",
+      "minLength": 1
+    },
+    "signed": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "if": {
+    "properties": {
+      "algorithm": {
+        "const": "ed25519"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "signature": {
+        "pattern": "^[A-Za-z0-9_-]{86}$"
+      }
+    }
+  }
+}

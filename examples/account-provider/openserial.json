@@ -1,0 +1,8 @@
+{
+  "spec": "1.0",
+  "kind": "account-provider",
+  "name": "Example Reader Accounts",
+  "issuer": "https://accounts.readers.example",
+  "library": "https://accounts.readers.example/api/library",
+  "reviews": "https://accounts.readers.example/api/reviews"
+}

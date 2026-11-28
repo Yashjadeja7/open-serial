@@ -1,0 +1,31 @@
+{
+  "spec": "1.0",
+  "kind": "novel",
+  "id": "urn:uuid:9c0ffee0-1a2b-4c3d-8e4f-5a6b7c8d9e01",
+  "self": "https://tamsinvale.example/glass-orchard/novel.json",
+  "page": "https://tamsinvale.example/glass-orchard/",
+  "title": "The Glass Orchard",
+  "summary": "A one-chapter story about an orchard where the apples ring like bells.",
+  "language": "en",
+  "authors": [
+    {
+      "name": "Tamsin Vale",
+      "profile": "https://tamsinvale.example/author.json"
+    }
+  ],
+  "status": "completed",
+  "rating": "all",
+  "rights": "© 2026 Tamsin Vale. Licensed CC BY 4.0 as an example for the Open Serial project.",
+  "updated": "2026-10-10T12:00:00+05:30",
+  "entries": [
+    {
+      "id": "the-glass-orchard",
+      "number": 1,
+      "title": "The Glass Orchard",
+      "published": "2026-10-10T12:00:00+05:30",
+      "access": "free",
+      "content": "chapters/001.md",
+      "word_count": 120
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "spec": "1.0",
+  "kind": "novel",
+  "id": "urn:uuid:7de5c401-0b1c-4d2e-a3f4-b5c6d7e8f902",
+  "self": "https://tamsinvale.example/tide-choir/novel.json",
+  "page": "https://tamsinvale.example/tide-choir/",
+  "title": "The Tide Choir",
+  "subtitle": "Saltmere, Book Two",
+  "summary": "Coming in 2027. The drowned have learned to sing.",
+  "language": "en",
+  "authors": [
+    {
+      "name": "Tamsin Vale",
+      "profile": "https://tamsinvale.example/author.json"
+    }
+  ],
+  "status": "ongoing",
+  "rights": "© 2026 Tamsin Vale. All rights reserved.",
+  "updated": "2026-11-20T12:00:00+05:30",
+  "entries": [],
+  "related": [
+    {
+      "rel": "prequel",
+      "url": "https://saltlantern.example/novel.json",
+      "title": "The Salt Lantern"
+    }
+  ]
+}

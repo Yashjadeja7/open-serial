@@ -1,0 +1,11 @@
+{
+  "spec": "1.0",
+  "kind": "client",
+  "client_id": "https://reader.example/openserial-client.json",
+  "name": "Example Reader",
+  "website": "https://reader.example/",
+  "return_to": [
+    "https://reader.example/unlocked",
+    "examplereader://unlocked"
+  ]
+}

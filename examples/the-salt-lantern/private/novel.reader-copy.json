@@ -1,101 +1,59 @@
 {
-  "spec": "0.1",
+  "spec": "1.0",
   "kind": "novel",
-  "self": "https://saltlantern.example/r/k7Qx2mPz9wLs/novel.json",
+  "id": "urn:uuid:5a1e7a4e-2c1b-4d6e-9f3a-8b0c1d2e3f40",
+  "self": "https://saltlantern.example/r/k7Qx2mPz9wLsT4vB8nYc/novel.json",
   "public": "https://saltlantern.example/novel.json",
   "private": true,
-  "page": "https://saltlantern.example/",
-  "title": "The Salt Lantern",
-  "subtitle": "A Saltmere Story",
-  "summary": "In the marsh town of Saltmere, the lighthouse burns salt instead of oil, and its beam shows one safe path home. When sixteen-year-old Maren digs a drowned church bell out of the mud, a second path appears, leading somewhere the town has spent two hundred years forgetting.",
-  "language": "en",
-  "authors": [
-    { "name": "Tamsin Vale", "url": "https://saltlantern.example/about" }
-  ],
-  "cover": "https://saltlantern.example/cover.svg",
-  "tags": ["fantasy", "mystery", "coastal", "ghosts"],
-  "status": "ongoing",
-  "rights": "© 2026 Tamsin Vale. Licensed CC BY 4.0 as an example for the Open Serial project.",
-  "glossary": "https://saltlantern.example/glossary.json",
-  "unlock": "https://saltlantern.example/unlock",
-  "updated": "2026-11-22T18:00:00+05:30",
+  "reader": {
+    "level": 2,
+    "label": "Lantern Bearer",
+    "since": "2026-11-02T21:15:00+05:30",
+    "subscription": {
+      "offer": "privilege",
+      "until": "2026-12-22T18:00:00+05:30"
+    }
+  },
+  "updated": "2026-11-23T10:00:00+05:30",
   "entries": [
-    {
-      "id": "low-tide",
-      "number": 1,
-      "title": "Low Tide",
-      "published": "2026-11-01T18:00:00+05:30",
-      "access": "free",
-      "content": "https://saltlantern.example/chapters/001-low-tide.md",
-      "word_count": 441,
-      "extras": {
-        "narration": {
-          "url": "https://saltlantern.example/audio/001-low-tide.mp3",
-          "type": "audio/mpeg",
-          "duration_seconds": 214,
-          "by": "Tamsin Vale"
-        },
-        "moods": [
-          { "mood": "mysterious" }
-        ]
-      }
-    },
-    {
-      "id": "second-path",
-      "number": 2,
-      "title": "The Second Path",
-      "published": "2026-11-08T18:00:00+05:30",
-      "access": "free",
-      "content": "https://saltlantern.example/chapters/002-the-second-path.md",
-      "word_count": 471,
-      "extras": {
-        "moods": [
-          { "scene": 1, "mood": "calm" },
-          { "scene": 2, "mood": "tense" },
-          {
-            "scene": 3,
-            "mood": "eerie",
-            "music": {
-              "url": "https://saltlantern.example/music/under-the-marsh.mp3",
-              "title": "Under the Marsh",
-              "artist": "Tamsin Vale",
-              "license": "CC BY 4.0"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "what-ilse-kept",
-      "number": 3,
-      "title": "What Ilse Kept",
-      "published": "2026-11-15T18:00:00+05:30",
-      "access": "free",
-      "content": "https://saltlantern.example/chapters/003-what-ilse-kept.md",
-      "word_count": 399,
-      "extras": {
-        "voice_notes": [
-          {
-            "url": "https://saltlantern.example/audio/003-author-note.mp3",
-            "type": "audio/mpeg",
-            "duration_seconds": 48,
-            "title": "Why the lantern burns salt",
-            "by": "Tamsin Vale",
-            "position": "after"
-          }
-        ]
-      }
-    },
     {
       "id": "drowned-bell",
       "number": 4,
+      "volume": "part-one",
       "title": "The Drowned Bell",
       "published": "2026-11-22T18:00:00+05:30",
       "access": "locked",
-      "price": { "amount": 5, "unit": "coin" },
+      "price": [
+        {
+          "amount": 1000,
+          "currency": "INR"
+        },
+        {
+          "amount": 25,
+          "currency": "USD"
+        },
+        {
+          "amount": 10,
+          "currency": "coins",
+          "issuer": "https://wallet.example"
+        }
+      ],
+      "tier": 1,
       "free_on": "2027-01-03T18:00:00+05:30",
-      "content": "004-the-drowned-bell.md",
-      "word_count": 370
+      "word_count": 370,
+      "comments": {
+        "api": "https://saltlantern.example/api/comments"
+      },
+      "extras": {
+        "narration": {
+          "url": "audio/004-the-drowned-bell.mp3",
+          "type": "audio/mpeg",
+          "access": "locked",
+          "duration_seconds": 190,
+          "by": "Tamsin Vale"
+        }
+      },
+      "content": "004-the-drowned-bell.md"
     }
   ]
 }

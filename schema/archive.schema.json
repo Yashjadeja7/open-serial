@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openserial.example/schema/1/archive.schema.json",
+  "title": "Open Serial archive file (v1.0)",
+  "description": "Holds older entries of a long novel, so the main novel file stays small. See spec/1-core.md, 'Long novels'.",
+  "type": "object",
+  "required": [
+    "spec",
+    "kind",
+    "novel",
+    "entries"
+  ],
+  "properties": {
+    "spec": {
+      "$ref": "novel.schema.json#/$defs/specVersion"
+    },
+    "kind": {
+      "const": "archive"
+    },
+    "novel": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^(https://|http://(localhost|127\\.0\\.0\\.1)([:/]|$))",
+      "description": "The 'self' address of the novel file this archive belongs to."
+    },
+    "private": {
+      "type": "boolean"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "novel.schema.json#/$defs/entry"
+      }
+    }
+  },
+  "if": {
+    "required": [
+      "private"
+    ],
+    "properties": {
+      "private": {
+        "const": true
+      }
+    }
+  },
+  "then": {},
+  "else": {
+    "properties": {
+      "entries": {
+        "items": {
+          "$ref": "novel.schema.json#/$defs/publicEntryRule"
+        }
+      }
+    }
+  }
+}

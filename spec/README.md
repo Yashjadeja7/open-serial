@@ -1,0 +1,112 @@
+# Open Serial 1.0 *(release candidate)*
+
+> **Status:** Release Candidate 1, 2026-11-29. The design is complete and the file formats are fully tested (318 automated tests). Behaviour that needs a running app or server (about 40 items, marked "Spec only" in [edge cases](edge-cases.md)) will be tested in the first reader app and author host. After that, and once no breaking changes have been needed, this becomes **1.0 final**.
+> **Working name:** "Open Serial" is a placeholder.
+
+## What this is
+
+Open Serial is an **open file format and set of rules for serialized writing**, starting with web novels. It is a new format, not built on any older one.
+
+It works like podcasts in one way: **the author hosts the files, and any app can read them.** Readers follow novels from whatever app they like and keep one Library across all of them. Authors own their page, keep their rights, get paid directly, and can move whenever they want, taking their readers with them.
+
+## The documents
+
+| # | Document | What it covers |
+|---|---|---|
+| 1 | [Core](1-core.md) | The novel file, chapters, volumes, revisions, long novels, translations, author profiles, links, finding novels, hosting, moving |
+| 2 | [Chapter text](2-text.md) | Serial Markdown: the small formatting language for chapters and author notes |
+| 3 | [Readers](3-readers.md) | What reader apps do, the Library, sharing, accounts and sync |
+| 4 | [Community](4-community.md) | Comments and reviews |
+| 5 | [Monetization](5-monetization.md) | Every way creators earn, how routes combine, private copies, the connect flow |
+| 6 | [Permanence](6-permanence.md) | Signatures, key pinning, permanent copies, peer-to-peer sharing |
+| | [Edge cases](edge-cases.md) | Unusual situations, what should happen, and the test that checks each one |
+| | [Terms](terms.md) | Plain-words explanations of every technical term |
+
+Practical guides: [for app makers](../docs/app-makers.md) and [for authors](../docs/authors.md).
+
+## How to read the rules
+
+**MUST** / **MUST NOT** = a hard rule. **SHOULD** / **SHOULD NOT** = strongly recommended. **MAY** = optional.
+
+Rules are numbered (for example **core 5.3**) so tests, bug reports and apps can point at them. "Why" notes explain the reasoning.
+
+## Roles
+
+| Role | What they do | Follows |
+|---|---|---|
+| **Publisher** (author or host) | Puts novel files online | Core, Chapter text |
+| **Reader app** | Shows novels, keeps the Library | Core, Chapter text, Readers |
+| **Account provider** *(optional)* | One sign-in and Library sync across apps | Readers §6–8 |
+| **Paid host** *(optional)* | Sells and delivers locked chapters | Monetization |
+| **Mirror** *(optional)* | Keeps permanent copies when authors allow it | Permanence |
+
+One person or company can play several roles. No role needs anyone's permission: there is no central server and no registration.
+
+## Files
+
+| File | `kind` | Schema |
+|---|---|---|
+| `novel.json`: a novel's table of contents | `novel` (also `book`, `articles`, `documents`) | [novel](../schema/novel.schema.json) |
+| `archive-NNN.json`: older entries of a long novel | `archive` | [archive](../schema/archive.schema.json) |
+| `glossary.json`: characters, places, terms | `glossary` | [glossary](../schema/glossary.schema.json) |
+| `author.json`: an author's profile, novels, series, keys | `author` | [author](../schema/author.schema.json) |
+| `*.md`: chapter text | none | [2-text](2-text.md) |
+| `*.sig`: proof a file came from its author | `signature` | [signature](../schema/signature.schema.json) |
+| `library.json`: a reader's Library | `library` | [library](../schema/library.schema.json) |
+| A shareable reading list | `list` | [list](../schema/list.schema.json) |
+| `/.well-known/openserial.json`: an account provider | `account-provider` | [provider](../schema/provider.schema.json) |
+| A reader app's client info | `client` | [client](../schema/client.schema.json) |
+| Comments and reviews (API responses) | `comments`, `reviews` | [comments](../schema/comments.schema.json), [reviews](../schema/reviews.schema.json) |
+
+Every JSON file starts with `"spec"` (version) and `"kind"` (file type).
+
+---
+
+## Built to last: versions and extensions
+
+- **V1.** Every file says `"spec": "1.x"`. An app built for 1.0 MUST read every 1.x file.
+- **V2.** Minor versions (1.1, 1.2 and so on) only **add**: new optional fields, new file kinds, new values in open lists. They never remove anything, change a meaning, or make something required. A 1.0 file is valid forever.
+- **V3.** Apps MUST ignore fields they don't understand, and MUST treat unknown **values** as shown below. Unknown file kinds are skipped.
+- **V4.** Breaking changes need 2.0. 1.x apps then say "please update" instead of misreading the file.
+- **V5. Extensions.** Anyone can add features in an `extensions` object, keyed by a web address that names and documents the extension: `"extensions": { "https://fanart.example/ext/v1": { … } }`. Apps that don't know an extension ignore it. Popular extensions can later join a 1.x version.
+- **V6.** The published schemas accept unknown values, so files from later versions still pass. The validator **warns** about them, because today they're usually typos.
+
+### What to do with unknown values
+
+| Field | Unknown value means | Why |
+|---|---|---|
+| `access` | Locked, with no way to unlock | Never show something as free by mistake |
+| `rating` | `adult` (hidden unless the reader opted in) | Safe for younger readers |
+| entry `type` | Don't show the entry | It may not be a story chapter |
+| offer `type`, subscription `period` | Don't show the offer | Never sell something the app can't describe |
+| signature `algorithm`, key `type` | "Can't check", which is not the same as "invalid" | Newer cryptography mustn't look like tampering |
+| `status` | Show no status | |
+| author `role` | Show the name without a role | |
+| `rel` | Ignore that related link | |
+| link `type` | `other` | |
+| `position` (notes) | `after` | |
+| glossary `type` | `term` | |
+| `direction` | Work it out from `language` | |
+| `mood`, `warnings` | Show the word as-is (moods: no music) | Free-text by design |
+| `kind` (whole file) | Skip the file | |
+
+---
+
+## Decisions still needed
+
+None of these change the file format.
+
+| # | Decision | Who |
+|---|---|---|
+| 1 | **Final name** and web media type (`application/vnd.openserial+json` is a placeholder) | Project owner |
+| 2 | **Licenses** (proposed: CC BY 4.0 for spec and docs, MIT for code) | Project owner |
+| 3 | **Shared coin wallet:** whether one platform may hold readers' prepaid money | Project owner and a chartered accountant (RBI rules in India, similar elsewhere) |
+| 4 | **Tax on prices:** how GST/VAT is included and shown | Chartered accountant |
+| 5 | **Age checks** for adult novels | Lawyer |
+
+## Changelog
+
+- **1.0-rc.1 (2026-11-29).**
+  - **New:** author profiles and series; volumes, side stories and notices; revisions, drafts and scheduling; archives for long novels; translations and related novels; ratings and warnings; links; images; right-to-left text; author notes with links; sharing and reading lists; Library sync; comments and reviews; every monetization route and their combinations, coins, regional prices and sales; the connect flow; signatures with key pinning; permanent copies; versions and extensions.
+  - **Then hardened** after an independent review: picture-link and redirect security, move and private-copy hijack protection, open value lists, private copies as overlays, safer Library merging.
+- **0.1 (2026-11-29).** First draft (git commit `231ecd5`).

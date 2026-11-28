@@ -1,0 +1,53 @@
+{
+  "spec": "1.0",
+  "kind": "comments",
+  "items": [
+    {
+      "id": "c-1001",
+      "entry": "second-path",
+      "author": {
+        "name": "marshwalker",
+        "level": 2,
+        "label": "Lantern Bearer"
+      },
+      "text": "The moment the safe beam *went out* I actually gasped.",
+      "published": "2026-11-08T19:02:00+05:30",
+      "likes": 14,
+      "replies": 1
+    },
+    {
+      "id": "c-1002",
+      "entry": "second-path",
+      "parent": "c-1001",
+      "author": {
+        "name": "Tamsin Vale",
+        "is_author": true
+      },
+      "text": "That's exactly the reaction I hoped for!",
+      "published": "2026-11-08T20:30:00+05:30",
+      "likes": 9
+    },
+    {
+      "id": "c-1003",
+      "entry": "second-path",
+      "paragraph": 15,
+      "revision": 1,
+      "author": {
+        "name": "quietreader"
+      },
+      "text": "I think the bell is ringing for Ilse specifically.",
+      "spoiler": true,
+      "published": "2026-11-09T08:15:00+05:30"
+    },
+    {
+      "id": "c-1004",
+      "entry": "second-path",
+      "author": {
+        "name": "[removed]"
+      },
+      "deleted": true,
+      "published": "2026-11-09T09:00:00+05:30"
+    }
+  ],
+  "next": "c-1004"
+}

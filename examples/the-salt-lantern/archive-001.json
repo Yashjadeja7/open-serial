@@ -1,0 +1,64 @@
+{
+  "spec": "1.0",
+  "kind": "archive",
+  "novel": "https://saltlantern.example/novel.json",
+  "entries": [
+    {
+      "id": "low-tide",
+      "number": 1,
+      "volume": "part-one",
+      "title": "Low Tide",
+      "published": "2026-11-01T18:00:00+05:30",
+      "access": "free",
+      "content": "chapters/001-low-tide.md",
+      "word_count": 441,
+      "extras": {
+        "narration": {
+          "url": "audio/001-low-tide.mp3",
+          "type": "audio/mpeg",
+          "duration_seconds": 214,
+          "by": "Tamsin Vale"
+        },
+        "moods": [
+          {
+            "mood": "mysterious"
+          }
+        ]
+      },
+      "content_hash": "sha256-ldMdt0HScnAUiOUDZuBibIpdPCYEZW69zL6BAjaL8fU="
+    },
+    {
+      "id": "second-path",
+      "number": 2,
+      "volume": "part-one",
+      "title": "The Second Path",
+      "published": "2026-11-08T18:00:00+05:30",
+      "access": "free",
+      "content": "chapters/002-the-second-path.md",
+      "word_count": 471,
+      "extras": {
+        "moods": [
+          {
+            "scene": 1,
+            "mood": "calm"
+          },
+          {
+            "scene": 2,
+            "mood": "tense"
+          },
+          {
+            "scene": 3,
+            "mood": "eerie",
+            "music": {
+              "url": "music/under-the-marsh.mp3",
+              "title": "Under the Marsh",
+              "artist": "Tamsin Vale",
+              "license": "CC BY 4.0"
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256-4no7ryQDi0Dt/a+8N7zoJ04l+IigJd3rFOZV6GGJftE="
+    }
+  ]
+}

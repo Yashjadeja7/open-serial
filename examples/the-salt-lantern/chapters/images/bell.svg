@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="A green bronze bell half-buried in mud">
+  <rect width="400" height="240" fill="#2b2a24"/>
+  <path d="M120 170 Q120 70 200 60 Q280 70 280 170 Z" fill="#5f7d5a"/>
+  <ellipse cx="200" cy="170" rx="85" ry="14" fill="#4a6346"/>
+  <rect x="0" y="160" width="400" height="80" fill="#3b3226"/>
+  <path d="M0 165 Q100 150 200 168 T400 160" stroke="#58493a" stroke-width="4" fill="none"/>
+  <text x="200" y="120" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="#c9d6b8">SALTMERE · 1824</text>
+</svg>

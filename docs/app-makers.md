@@ -1,0 +1,146 @@
+# Building a reader app
+
+A practical, step-by-step guide. The [spec](../spec/README.md) has the exact rules; [terms](../spec/terms.md) explains the jargon.
+
+**No permission, API key or account is needed to build an app.** Novels are plain files on the web.
+
+## What this repo gives you
+
+| Thing | Where | Use |
+|---|---|---|
+| JSON Schemas | [`schema/`](../schema/) | Check files in any language with a JSON Schema library |
+| Text test vectors | [`tests/vectors/serial-markdown.json`](../tests/vectors/serial-markdown.json) | Prove your text renderer matches everyone else's |
+| Reference code (plain JavaScript) | [`tools/lib/`](../tools/lib/) | Use it directly, or read it as an exact description |
+| Example files | [`examples/`](../examples/) | Test data covering every feature |
+| Validator | `node tools/validate.js <folder>` | Check your own test files |
+
+| Reference file | Gives you |
+|---|---|
+| `serial-markdown.js` | `parse`, `render` (safe HTML), `parseNote`, `stats`, `lint`, `sameOrigin` |
+| `offers.js` | `unlockOptions` (every way to get a locked chapter), `pickPrice`, `onSale` |
+| `share.js` | `shareLink`, `parseShareLink`, `followLink`, `parseFollowLink`, `quoteAllowed` |
+| `library-merge.js` | `mergeLibraries`, `isRead` |
+| `integrity.js` | `hash`, `verifySignatureFile` (with key pinning) |
+| `rules.js`, `schemas.js` | Every check the validator does |
+
+---
+
+## Step 1: Open whatever link the reader gives you
+
+```
+link starts with "web+openserial:"  → take the https address after it, continue below
+fetch(link)
+HTML page → find <link rel="alternate" type="application/vnd.openserial+json" href="…">,
+            resolve it against the page address, fetch it, continue below.
+            Remember any "#entry=…&paragraph=…" part to open that chapter afterwards.
+JSON:
+  private == true        → a personal link: fetch its "public" address too;
+                           check both are on the same host (else refuse);
+                           follow the PUBLIC address and store the personal link as "private"
+  kind == "author"       → show the author's novels
+  kind is novel / book / articles / documents → a novel
+  anything else          → "This link isn't supported"
+spec doesn't start with "1." → "This novel needs a newer version of the app"
+```
+
+- Ignore unknown fields; treat unknown values as the [table](../spec/README.md#what-to-do-with-unknown-values) says (for example, unknown `access` means locked).
+- Keep the address **you fetched**, not what `self` claims ([core 2.2](../spec/1-core.md#22-the-self-rule)).
+
+## Step 2: The novel page
+
+Title, cover (with `cover_alt`), summary, authors, status, rating, warnings, `rights`, links, and notices as news.
+
+- Hide `adult` novels (and unknown ratings) unless the reader opted in.
+- **Verified author:** show the badge only if the author profile lists this novel too ([core 8.2](../spec/1-core.md#8-author-profiles-one-author-many-books)).
+- A big **Follow** button. Never show "RSS", "feed" or "JSON".
+
+## Step 3: The chapter list
+
+```
+entries = public main file + archives (load archives when the full list is opened)
+if the reader has a private copy: for each private entry, replace the public entry with the same id
+                                  (add drafts, clearly labelled)
+chapters = type "chapter" or "extra" (or no type); notices go to news; unknown types are skipped
+sort by number, then published; group by volume; show label instead of "Chapter N" when present
+locked entries: show every way to get them (unlockOptions) and free_on
+```
+
+Re-download an archive only when its `updated` or `hash` changes.
+
+## Step 4: Show a chapter
+
+1. Fetch `content`, resolved against the file the entry came from (main file, archive, or private copy).
+2. Check `content_hash` if present.
+3. Show this entry's `warnings` first.
+4. Parse Serial Markdown and build your view from the result. **Never insert chapter text as HTML.**
+5. Pictures: work out the full address, check it's on the chapter's host (`sameOrigin`), and show it so it can't run code. Pause animations for reduced motion.
+6. Author notes before or after (`position`), collapsible; links show their domain and open outside the reader.
+7. Right-to-left layout when needed.
+
+**Prove your renderer:** run every case in `tests/vectors/serial-markdown.json`. The structure of your output must match.
+
+## Step 5: Extras
+
+| Extra | What to do |
+|---|---|
+| `narration` | Play button. If `access` is `locked` with no `url`, show it as part of an offer. No narration? Offer device read-aloud (read picture descriptions, skip notes). |
+| `voice_notes` | Play buttons before or after. |
+| `moods` | If the reader turned music on, play matching music per scene. |
+| Glossary | Hide terms the reader hasn't reached (`first_appears`). |
+
+## Step 6: Follow, Library, sharing
+
+- Store follows as in [`library.json`](../spec/3-readers.md#5-library-export-and-import), keyed by the **public** address.
+- Library home: **Continue reading**, **New chapters**, **Unlocked**.
+- Check followed novels at most every 15 minutes, with caching headers. Respect `Retry-After`; back off on errors.
+- "New" means entry ids you haven't seen. Ignore revisions unless `major`.
+- Moves: follow `moved_to` and redirects for reading, but switch the follow only when confirmed; otherwise ask the reader ([core 13.2](../spec/1-core.md#132-moving)).
+- **Export and Import**: import merges, never replaces.
+- **Share:** `shareLink(novel, { entry, paragraph })`. It never includes a personal link. Quotes from locked chapters: 300 characters at most.
+- Register as a handler for `web+openserial:` links if your platform allows.
+
+*You now have a complete basic reader app.* Everything below is optional.
+
+## Step 7: Accounts and sync
+
+- Sign in with OpenID Connect at the provider's `issuer`. Ask for `openserial:library-private` only if the reader wants paid links synced.
+- `GET` the Library, merge (`mergeLibraries`), `PUT` with `If-Match`; on `412`, repeat.
+- **Never send the provider's token anywhere except that provider.**
+
+## Step 8: Buying and signing in at author hosts
+
+1. Publish your [client info](../spec/5-monetization.md#7-the-connect-flow) file listing your return addresses.
+2. Open the **system browser** at `connect.page` with `action`, `novel`, `entry`/`offer`, `client_id`, `return_to`, `state` and a PKCE challenge.
+3. On return: check `state`; `POST` to `connect.token` with `code`, `client_id`, `return_to`, `code_verifier`, and the reader's existing personal link (if any).
+4. Store the returned `private` link in the follow (with `private_updated`), or the host's own `access_token` for comments.
+5. Personal link answers 401/403/410 → "Your access link stopped working" + **Restore**. (404: retry later.)
+6. Keep owned chapters readable offline; remove borrowed ones when the private copy drops them (unless the host is gone).
+7. Never log or share personal links.
+
+## Step 9: Comments and reviews
+
+- Comments only if the novel has `comments`. Posting needs the host's own token (step 8, `action=signin`). Hide spoilers. Show a paragraph comment at the end if the revision doesn't match.
+- Reviews: post to the reader's provider (scope `openserial:reviews`); read from providers you know, by `novel_id` when available.
+
+## Step 10: Permanence
+
+- **Pin** each novel's signing key (the key bytes) the first time you accept it. Afterwards, reject signatures by other keys, unless the profile signed by a pinned key adds them; otherwise ask the reader ([permanence 4.2–4.3](../spec/6-permanence.md#4-signatures-and-key-pinning)).
+- Never accept a copy older (`updated`) than one you've seen.
+- When the address fails for a long time: cached copy → `mirrors` → `p2p`. Verify first, and tell the reader it's a copy.
+
+---
+
+## Checklists
+
+**Security:** no chapter text as HTML · pictures same-host only, no backslashes · style limits respected · personal links never logged or shared · provider tokens never sent to hosts · connect flow with state, PKCE and client info · moves only switched when confirmed · keys pinned · private copies checked for same host.
+
+**Accessibility:** descriptions for covers, avatars and pictures · device text size, contrast, reduced motion · right-to-left · read-aloud reads descriptions, skips notes.
+
+**Good citizen:** at most one check per 15 minutes per novel · caching headers · `Retry-After` and back-off · no ads inside chapters · no reading data to third parties without permission · Library export always available.
+
+## Testing your app
+
+1. Serve [`examples/`](../examples/) locally with any static file server, and map the `.example` addresses to it.
+2. Run the text vectors.
+3. Feed your app broken files: [`tests/`](../tests/) shows dozens of ways files go wrong.
+4. Use [edge-cases.md](../spec/edge-cases.md) as your QA checklist. Every "Spec only" row is a test your app should have.
