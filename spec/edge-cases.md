@@ -161,6 +161,30 @@ Unusual situations, what should happen, which rule says so, and which test check
 | Leaked personal link | 401/403/410; app offers Restore | monetization 9.1 | Spec only |
 | Gift link used twice | Second use refused | monetization 7.7 | Spec only |
 
+## Identity, rights and piracy
+
+| Case | What should happen | Rule | Tested by |
+|---|---|---|---|
+| Leaked whole chapter, 50 paying readers | Traced to the right personal link | identity 5.2 | tracing |
+| Leaked third of a chapter, pasted with new line breaks | Still traced | identity 5.2 | tracing |
+| Leaker normalises the ellipses | Still traced (other marks remain) | identity 5.2 | tracing |
+| Leaker normalises everything / short quote / wrong secret | "Can't tell": never a false accusation | identity 5.2 | tracing (3 tests) |
+| Marked copies | Same words, same formatting, picture lines untouched | identity 5.2 | tracing (2 tests) |
+| Custom license without a link to its terms | Error | identity 4.2 | Spec only (schema) |
+| Rights contact that isn't https or mailto | Error | identity 4.5 | Spec only (schema) |
+| Picture with GPS location in its metadata | Removed by the author tool before publishing | identity 2.5 | Spec only (author app) |
+| Verified shown as "real name" | Not allowed | identity 2.3 | Spec only |
+
+## Bookmarks, highlights and shelves
+
+| Case | What should happen | Rule | Tested by |
+|---|---|---|---|
+| Highlights on two devices | Combined; later edit of the same one wins | readers 11.4 | library-merge |
+| Highlight removed on one device | Removed everywhere; record cleaned after 90 days | readers 11.4 | library-merge |
+| Author edits the chapter after a highlight | Found again by its words and surroundings, or marked "changed" | readers 11.1 | library-merge `findQuote` |
+| Highlight without its words | Error | readers §11 | library-merge |
+| Shelf renamed on another device | Newer name wins | readers §12 | library-merge |
+
 ## Community
 
 | Case | What should happen | Rule | Tested by |

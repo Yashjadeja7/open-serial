@@ -137,3 +137,51 @@ test('long novels: "read through chapter N" keeps the Library small', () => {
   const kb = Buffer.byteLength(JSON.stringify(m)) / 1024;
   assert.ok(kb < 1, `a 1,350-chapter follow is ${kb.toFixed(2)} KB`);
 });
+
+// ---- bookmarks, highlights, notes and shelves (readers §11–12)
+const { findQuote } = require('../tools/lib/library-merge');
+const { readJson } = require('./helpers');
+const ann = (id, extra) => ({ id, novel: N1, entry: 'c1', type: 'highlight', quote: { exact: 'Once. Twice.' }, created: '2026-11-01T00:00:00Z', updated: '2026-11-01T00:00:00Z', ...extra });
+
+test('highlights made on two devices are combined; the later edit of the same one wins', () => {
+  const phone = { ...lib([]), annotations: [ann('aaaaaaaa1'), ann('bbbbbbbb2', { note: 'old note', type: 'note' })] };
+  const laptop = { ...lib([]), annotations: [ann('cccccccc3'), ann('bbbbbbbb2', { note: 'new note', type: 'note', updated: '2026-11-05T00:00:00Z' })] };
+  for (const m of [merge(phone, laptop), merge(laptop, phone)]) {
+    assert.deepEqual(m.annotations.map((x) => x.id), ['aaaaaaaa1', 'bbbbbbbb2', 'cccccccc3']);
+    assert.equal(m.annotations.find((x) => x.id === 'bbbbbbbb2').note, 'new note');
+  }
+});
+
+test('a highlight removed on one device is removed everywhere, and the record is cleaned up later', () => {
+  const a = { ...lib([]), annotations: [ann('aaaaaaaa1')] };
+  const b = { ...lib([]), annotations: [ann('aaaaaaaa1', { deleted: '2026-11-20T00:00:00Z', updated: '2026-11-20T00:00:00Z' })] };
+  assert.ok(merge(a, b).annotations[0].deleted);
+  const old = { ...lib([]), annotations: [ann('aaaaaaaa1', { deleted: '2026-08-01T00:00:00Z', updated: '2026-08-01T00:00:00Z' })] };
+  assert.equal(merge(old, lib([])).annotations, undefined);
+});
+
+test('shelves merge by id; renaming on one device wins if it is newer', () => {
+  const s = (name, updated) => ({ id: 'fav', name, novels: [N1], updated });
+  const m = merge({ ...lib([]), shelves: [s('Favs', '2026-11-01T00:00:00Z')] }, { ...lib([]), shelves: [s('Favourites', '2026-11-03T00:00:00Z')] });
+  assert.equal(m.shelves[0].name, 'Favourites');
+});
+
+test('the example Library with bookmarks, highlights and shelves is valid, and stays valid after merging', () => {
+  const ex = readJson('library-export.json');
+  assert.deepEqual(validate(ex), []);
+  assert.deepEqual(validate(merge(ex, ex)), []);
+  const bad = JSON.parse(JSON.stringify(ex));
+  delete bad.annotations[1].quote;
+  assert.notDeepEqual(validate(bad), [], 'a highlight needs its words');
+});
+
+test('a highlight is found again after the author edits the chapter, or reported as changed', () => {
+  const q = { exact: 'Once. Twice. Like a signal.', prefix: 'flashed at her. ' };
+  const before = 'something out there had flashed at her. Once. Twice. Like a signal.';
+  const edited = 'A new opening line.\n\nsomething out there had flashed at her. Once. Twice. Like a signal.';
+  assert.equal(findQuote(before, q), before.indexOf('Once.'));
+  assert.equal(findQuote(edited, q), edited.indexOf('Once.'));
+  assert.equal(findQuote('The passage was rewritten completely.', q), -1);
+  const twice = 'Once. Twice. Like a signal. And later: flashed at her. Once. Twice. Like a signal.';
+  assert.equal(findQuote(twice, q), twice.lastIndexOf('Once.'), 'the surrounding text picks the right one of two');
+});

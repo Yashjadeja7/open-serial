@@ -28,6 +28,7 @@
       "url": "https://social.example/@tamsinvale"
     }
   ],
+  "rights_contact": "mailto:rights@tamsinvale.example",
   "novels": [
     "https://tamsinvale.example/tide-choir/novel.json",
     "https://saltlantern.example/novel.json",

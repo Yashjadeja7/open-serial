@@ -57,6 +57,9 @@
     "links": {
       "$ref": "novel.schema.json#/$defs/links"
     },
+    "rights_contact": {
+      "$ref": "novel.schema.json#/$defs/rightsContact"
+    },
     "novels": {
       "type": "array",
       "items": {

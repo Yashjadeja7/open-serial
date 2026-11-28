@@ -125,6 +125,12 @@
       "type": "string",
       "maxLength": 2000
     },
+    "license": {
+      "$ref": "#/$defs/license"
+    },
+    "rights_contact": {
+      "$ref": "#/$defs/rightsContact"
+    },
     "glossary": {
       "$ref": "#/$defs/link"
     },
@@ -198,7 +204,7 @@
         "properties": {
           "rel": {
             "$ref": "#/$defs/word",
-            "description": "What the linked novel is, relative to this one. Known: previous-edition, new-edition, prequel, sequel, spin-off, same-world. Unknown: ignore the link."
+            "description": "What the linked novel is, relative to this one. Known: previous-edition, new-edition, prequel, sequel, spin-off, same-world, based-on. Unknown: ignore the link."
           },
           "url": {
             "$ref": "#/$defs/url"
@@ -865,6 +871,11 @@
           "minLength": 1,
           "maxLength": 300
         },
+        "summary": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "A short teaser or recap for this entry. Plain text, spoiler-light."
+        },
         "published": {
           "$ref": "#/$defs/datetime"
         },
@@ -1127,6 +1138,42 @@
           }
         }
       }
+    },
+    "license": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "description": "What readers may do, in a form apps understand. 'all-rights-reserved', a standard license id (e.g. CC-BY-4.0), or 'custom' with a url.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9.+-]{0,63}$"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        }
+      },
+      "if": {
+        "properties": {
+          "id": {
+            "const": "custom"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "url"
+        ]
+      }
+    },
+    "rightsContact": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^(https://|mailto:)",
+      "description": "Where to send copyright complaints or permission requests."
     }
   }
 }

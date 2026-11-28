@@ -36,7 +36,7 @@ Examples: [`examples/the-salt-lantern/`](../examples/the-salt-lantern/) (a novel
 | `authors` | `{ name, url, profile, role }`. Roles: `author` (default), `translator`, `editor`, `illustrator`, `narrator`. |
 | `cover`, `cover_alt` | Cover picture, and a description of it for people who can't see it. |
 | `tags`, `status`, `rating`, `warnings` | Genres; `ongoing`/`completed`/`hiatus`; §6. |
-| `rights` | The author's terms in words. Apps SHOULD show it. |
+| `rights`, `license`, `rights_contact` | The author's terms in words; the same in a form apps understand; where to send copyright questions ([identity and rights §4](7-identity-and-rights.md#4-copyright-and-licensing)). |
 | `glossary`, `volumes`, `links`, `comments` | §10, §4, §9, [community](4-community.md). |
 | `reported` | Views, downloads, supporters and more, as counted by the author's host. Apps label them "reported by the author" ([community §4.3](4-community.md#43-author-reported-numbers)). |
 | `original`, `translations`, `related` | Connected novels (§7). |
@@ -69,6 +69,7 @@ Examples: [`examples/the-salt-lantern/`](../examples/the-salt-lantern/) (a novel
 | Field | What it is |
 |---|---|
 | `id`, `title`, `published`, `access` | **Required.** Permanent id; title; release time (§3.5); `free` or `locked`. |
+| `summary` | A short, spoiler-light teaser or "previously" recap (plain text). |
 | `type` | `chapter` (default), `extra` or `notice` (§3.3). |
 | `number` | **Required for chapters and extras.** Reading order and displayed number. Decimals allowed (`3.5`). Notices have none. |
 | `label` | Shown instead of "Chapter N" (`"Side Story"`, `"Prologue"`). |

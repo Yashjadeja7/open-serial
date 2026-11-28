@@ -16,7 +16,7 @@ const KNOWN = {
   status: ['ongoing', 'completed', 'hiatus'],
   rating: ['all', 'teen', 'mature', 'adult'],
   role: ['author', 'translator', 'editor', 'illustrator', 'narrator'],
-  rel: ['previous-edition', 'new-edition', 'prequel', 'sequel', 'spin-off', 'same-world'],
+  rel: ['previous-edition', 'new-edition', 'prequel', 'sequel', 'spin-off', 'same-world', 'based-on'],
   linkType: ['website', 'newsletter', 'community', 'support', 'shop', 'social', 'wiki', 'other'],
   offerType: ['subscription', 'pass', 'bundle', 'book', 'tip', 'wait'],
   period: ['week', 'month', 'year'],

@@ -31,6 +31,10 @@
     "peril"
   ],
   "rights": "© 2026 Tamsin Vale. Licensed CC BY 4.0 as an example for the Open Serial project.",
+  "license": {
+    "id": "CC-BY-4.0"
+  },
+  "rights_contact": "https://tamsinvale.example/rights",
   "glossary": "glossary.json",
   "comments": {
     "page": "https://saltlantern.example/discuss",
@@ -232,6 +236,7 @@
       "number": 3,
       "volume": "part-one",
       "title": "What Ilse Kept",
+      "summary": "Ilse finally opens the chest at the foot of her bed.",
       "published": "2026-11-15T18:00:00+05:30",
       "access": "free",
       "content": "chapters/003-what-ilse-kept.md",

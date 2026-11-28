@@ -126,6 +126,7 @@ The result is the same in either order and doesn't change if merged again (teste
 - **9.3** Apps MUST NOT send reading activity to third parties (analytics or advertising companies) without clear permission.
 - **9.3a** A reader's provider MAY include their reading in **totals** for popularity metrics, never in anything about them individually, and SHOULD let them opt out ([community 4.2](4-community.md#42-provider-totals)).
 - **9.4** Supporter levels come from each author's host ([monetization §5](5-monetization.md#5-supporter-levels)). Platform-wide levels or badges are an app or provider feature.
+- **9.5** Account providers MUST let readers delete their account and everything synced, at any time, after offering an export first.
 
 ---
 
@@ -165,3 +166,47 @@ Reader apps SHOULD register to handle `web+openserial:` links (browsers support 
 ### 10.4 Reading lists
 
 A reader can publish a list of novels ("Quiet coastal ghost stories") as a small file ([schema](../schema/list.schema.json), [example](../examples/reading-list.json)): a title, description, and items with each novel's **public** address and an optional note. Apps MAY offer "Follow all" or "Add to Library". A reading list MUST NOT contain private addresses or reading progress.
+
+---
+
+## 11. Bookmarks, highlights and notes
+
+Readers' own marks belong to the reader, so they travel with the Library export and sync ([§5](#5-library-export-and-import)). Switching apps never loses them. Rules: [`schema/library.schema.json`](../schema/library.schema.json) (`annotations`); example: [`examples/library-export.json`](../examples/library-export.json).
+
+```json
+"annotations": [
+  { "id": "a7f3c2e91b04", "novel": "https://saltlantern.example/novel.json", "entry": "second-path", "type": "bookmark", "position": 0.4, "created": "…", "updated": "…" },
+  { "id": "c41e09d2ab77", "novel": "https://saltlantern.example/novel.json", "entry": "low-tide", "revision": 1,
+    "type": "highlight", "paragraph": 3, "color": "yellow",
+    "quote": { "exact": "Once. Twice. Like a signal.", "prefix": "flashed at her. " },
+    "note": "This is where I got hooked.", "created": "…", "updated": "…" }
+]
+```
+
+| `type` | Meaning | Needs |
+|---|---|---|
+| `bookmark` | "Come back to this spot" | `position` (and/or `paragraph`) |
+| `highlight` | Marked words, optionally with a note | `quote` |
+| `note` | The reader's own words about a spot or the whole chapter | `note` |
+
+- **11.1 Finding the spot again.** A highlight stores its exact words (`quote.exact`), up to 64 characters before and after (`prefix`, `suffix`), the paragraph number and the entry revision. If the author edits the chapter, apps look for the exact words, using the surrounding text to choose between repeats (reference: `findQuote` in [`tools/lib/library-merge.js`](../tools/lib/library-merge.js)). If the words are gone, apps keep the highlight and show it at its paragraph, or at the end, marked "the passage changed".
+- **11.2 Private.** Bookmarks, highlights and notes are as private as the rest of the Library. They're never sent to the author, the host or anyone else unless the reader shares one.
+- **11.3 Sharing a highlight** uses a share link with its paragraph ([§10.1](#101-share-links)), plus the quote, within the quote limit for locked chapters ([§10.2](#102-quotes)).
+- **11.4 Merging.** Matched by `id`; the later `updated` wins. A removed mark keeps a `deleted` time so other devices learn about it; such records may be cleaned up after 90 days (tested).
+- **11.5** Unknown `type` values are kept (so they survive a round trip through an older app) and shown as notes if they have text. Unknown colours show as the app's default.
+
+## 12. Shelves
+
+Readers can group novels their own way ("Reading now", "Favourites", "For the holidays"):
+
+```json
+"shelves": [ { "id": "favourites", "name": "Favourites", "novels": ["https://tamsinvale.example/glass-orchard/novel.json"], "updated": "…" } ]
+```
+
+Shelves live in the Library, so they export, import and sync like everything else. They merge like annotations (§11.4). A novel can be on several shelves, or on none. To share a shelf publicly, apps turn it into a reading list ([§10.4](#104-reading-lists)), without any private details.
+
+## 13. Words, names and definitions
+
+- **13.1 Story words** (characters, places, invented terms) come from the novel's glossary ([core §10](1-core.md#10-glossary)). Apps MAY let readers tap a name in the text to see its glossary entry, matching a term's `name` and `aliases`, but MUST NOT reveal terms whose `first_appears` the reader hasn't reached yet.
+- **13.2 Ordinary words** (dictionary definitions, translation of a word) are an app feature, usually using the device's own dictionary. Nothing in the novel files is needed for that, and apps MUST NOT send the text a reader selects to third parties without permission (§9.3).
+- **13.3 "Previously on…"** An entry MAY have a short `summary` (a spoiler-light teaser or recap, [core 3.1](1-core.md#31-fields)). Apps MAY show recent summaries to readers returning after a break.

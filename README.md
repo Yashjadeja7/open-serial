@@ -41,7 +41,7 @@ Podcasts are the model: anyone can host a show, any app can follow it, and you c
 | [`schema/`](schema/) | Machine-checkable rules for every file type |
 | [`examples/`](examples/) | A complete example novel, an author with three novels, a Library, a reading list, an account provider, a reader app's client info |
 | [`tools/`](tools/) | Reference code: text parser, offers, sharing, Library merge, rule checker, validator, signing tool |
-| [`tests/`](tests/) | 342 automated tests, plus language-neutral test vectors |
+| [`tests/`](tests/) | 357 automated tests, plus language-neutral test vectors |
 | [`interop/`](interop/README.md) | End-to-end tests: the author app publishes, the reader app reads, in code and in a real browser |
 
 ## Try it

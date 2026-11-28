@@ -1,6 +1,6 @@
 # Open Serial 1.0 *(release candidate)*
 
-> **Status:** Release Candidate 1, 2026-11-29. The design is complete and the file formats are fully tested (342 automated tests, plus end-to-end tests between two real apps). Behaviour that needs a running app or server (about 40 items, marked "Spec only" in [edge cases](edge-cases.md)) will be tested in the first reader app and author host. After that, and once no breaking changes have been needed, this becomes **1.0 final**.
+> **Status:** Release Candidate 1, 2026-11-29. The design is complete and the file formats are fully tested (357 automated tests, plus end-to-end tests between two real apps). Behaviour that needs a running app or server (about 40 items, marked "Spec only" in [edge cases](edge-cases.md)) will be tested in the first reader app and author host. After that, and once no breaking changes have been needed, this becomes **1.0 final**.
 > **Working name:** "Open Serial" is a placeholder. **License:** spec CC BY 4.0, code Apache 2.0 ([LICENSING.md](../LICENSING.md)); implementing the standard is free for everyone.
 
 ## What this is
@@ -15,10 +15,12 @@ It works like podcasts in one way: **the author hosts the files, and any app can
 |---|---|---|
 | 1 | [Core](1-core.md) | The novel file, chapters, volumes, revisions, long novels, translations, author profiles, links, finding novels, hosting, moving |
 | 2 | [Chapter text](2-text.md) | Serial Markdown: the small formatting language for chapters and author notes |
-| 3 | [Readers](3-readers.md) | What reader apps do, the Library, sharing, accounts and sync |
+| 3 | [Readers](3-readers.md) | What reader apps do, the Library, sharing, accounts, sync, bookmarks, highlights, notes and shelves |
 | 4 | [Community](4-community.md) | Comments, reviews and popularity metrics |
 | 5 | [Monetization](5-monetization.md) | Every way creators earn, how routes combine, private copies, the connect flow |
 | 6 | [Permanence](6-permanence.md) | Signatures, key pinning, permanent copies, peer-to-peer sharing |
+| 7 | [Identity and rights](7-identity-and-rights.md) | Pen names and anonymity, what can reveal an author, copyright and licenses, complaints, piracy and tracing |
+| | [Scenarios](scenarios.md) | Everyday situations for readers, authors and others, and how each is handled |
 | | [Edge cases](edge-cases.md) | Unusual situations, what should happen, and the test that checks each one |
 | | [Terms](terms.md) | Plain-words explanations of every technical term |
 
@@ -109,5 +111,6 @@ None of these change the file format.
   - **New:** author profiles and series; volumes, side stories and notices; revisions, drafts and scheduling; archives for long novels; translations and related novels; ratings and warnings; links; images; right-to-left text; author notes with links; sharing and reading lists; Library sync; comments and reviews; every monetization route and their combinations, coins, regional prices and sales; the connect flow; signatures with key pinning; permanent copies; versions and extensions.
   - **Then hardened** after an independent review: picture-link and redirect security, move and private-copy hijack protection, open value lists, private copies as overlays, safer Library merging.
   - **Then tested in real apps**: an author app and a reader app built on the spec, plus end-to-end tests between them ([interop](../interop/README.md)). Their feedback added `total_chapters`, a `signature` hint, `wait_until`, the reading position `number`, CORS expose headers, the "automatic vs deliberate check" rule, safe upload order, and clearer rules for archives, imports, unchecked copies and bundles.
+  - **Identity, rights and everyday use** (from an everyday-scenarios review): pen names and anonymity guidance, `license` and `rights_contact`, fan-work credit (`based-on`), a reference tracing tool for leaked chapters, no DRM; bookmarks, highlights, notes and shelves in the Library; tap-a-name glossary links; chapter summaries; account deletion.
   - **Popularity metrics**: followers, readers, chapters and minutes read, caught up, finished, readers per chapter, rating breakdown, reading lists (from account providers, as privacy-protected totals), plus author-reported views, downloads, supporters, unlocks, comments and likes.
 - **0.1 (2026-11-29).** First draft (git commit `231ecd5`).
