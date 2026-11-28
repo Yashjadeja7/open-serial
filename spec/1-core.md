@@ -38,12 +38,14 @@ Examples: [`examples/the-salt-lantern/`](../examples/the-salt-lantern/) (a novel
 | `tags`, `status`, `rating`, `warnings` | Genres; `ongoing`/`completed`/`hiatus`; §6. |
 | `rights` | The author's terms in words. Apps SHOULD show it. |
 | `glossary`, `volumes`, `links`, `comments` | §10, §4, §9, [community](4-community.md). |
+| `reported` | Views, downloads, supporters and more, as counted by the author's host. Apps label them "reported by the author" ([community §4.3](4-community.md#43-author-reported-numbers)). |
 | `original`, `translations`, `related` | Connected novels (§7). |
-| `archives`, `total_entries` | Long novels (§5). |
+| `archives`, `total_entries`, `total_chapters` | Long novels (§5). |
 | `connect`, `offers` | Buying and signing in ([monetization](5-monetization.md)). |
 | `copies` | Permanent copies ([permanence §5](6-permanence.md#5-permanent-copies)). |
 | `push` | A hub that announces updates instantly (§12.4). |
 | `updated` | When anything in the file last changed. Required if the file is signed. |
+| `signature` | Where the signature file is (normally `novel.json.sig`). Only a hint so apps know to look; it proves nothing by itself ([permanence §4](6-permanence.md#4-signatures-and-key-pinning)). |
 | `moved_to`, `moved_from`, `gone` | Moving or removing (§13). |
 | `private`, `public`, `reader` | Only in private copies ([monetization §6](5-monetization.md#6-private-copies)). |
 | `extensions` | Extra features defined elsewhere ([versions](README.md#built-to-last-versions-and-extensions)). |
@@ -138,9 +140,9 @@ A file listing 5,000 chapters is over 1 MB, and every reader app would download 
   "archives": [ { "url": "archive-001.json", "from": 1, "to": 200, "count": 200, "updated": "…", "hash": "sha256-…" } ]
   ```
 - **5.2** An archive is `{ "spec", "kind": "archive", "novel": <the novel's public self>, "entries": [...] }`.
-- **5.3** Every entry is in exactly one file. `count`, `from` and `to` MUST match the archive, and `total_entries` MUST equal all files together.
+- **5.3** Every entry is in exactly one file. `count`, `from` and `to` MUST match the archive, and `total_entries` MUST equal all files together. The optional `total_chapters` counts only chapters and extras (not notices), so apps can show "320 chapters" without downloading every archive; if present, it MUST be correct.
 - **5.4** New entries go in the main file. When it grows too big, the oldest move into a new archive. Old archives don't change.
-- **5.5** An archive's `updated` MUST change whenever it changes. Apps re-download an archive only when its `updated` or `hash` changes, and load archives only when a reader opens the full chapter list or an old chapter.
+- **5.5** An archive's `updated` MUST change whenever it changes. Apps re-download an archive only when its `updated` or `hash` changes, and load archives only when needed: when a reader opens the novel page (which shows the full chapter list), starts from chapter 1, or opens an old chapter. Checking for news never needs archives.
 
 *Tested:* a 5,000-chapter novel has a main file under 100 KB and archives under 100 KB each. Publishing 200 more chapters adds one archive and changes none of the old ones.
 
@@ -251,7 +253,8 @@ A web page with that tag · a novel file · an author profile · a share link ([
 
 ### 12.3 Checking for updates
 
-- **12.3.1** Apps SHOULD NOT check a file more than once every 15 minutes, and SHOULD send `If-None-Match` / `If-Modified-Since` so unchanged files cost almost nothing.
+- **12.3.1** **Automatic** checks (for the Library, in the background) SHOULD NOT happen more than once every 15 minutes per file. When a reader **deliberately** opens a novel page, a link, or presses "check now", apps SHOULD fetch again (a cheap "has it changed?" request), so readers never see a stale page they just asked for.
+- **12.3.1a** Apps SHOULD ask "has it changed?" (`If-None-Match` / `If-Modified-Since`) so unchanged files cost almost nothing. Web apps can do this by letting the browser's cache revalidate (for example `cache: 'no-cache'`) instead of setting these headers themselves, which would trigger an extra pre-flight request many static hosts reject.
 - **12.3.2** On `429` or `503`, apps wait for `Retry-After`. After repeated failures they back off (for example doubling the wait, up to a day).
 - **12.3.3** `404` may be temporary. Apps keep trying with back-off for 30 days, then show "not available" and try to re-find the novel (§13.4) or a permanent copy.
 
@@ -265,10 +268,11 @@ A web page with that tag · a novel file · an author profile · a share link ([
 
 ### 13.1 Hosting
 
-- **13.1.1** HTTPS, and `Access-Control-Allow-Origin: *` on every file, including private copies, so web-based reader apps can load them.
+- **13.1.1** HTTPS, and `Access-Control-Allow-Origin: *` on every file, including private copies, so web-based reader apps can load them. Hosts SHOULD also send `Access-Control-Expose-Headers: ETag, Last-Modified, Retry-After`: browsers hide these headers from web apps otherwise, and web apps need `Retry-After` to back off politely.
 - **13.1.2** Chapter files as `text/markdown; charset=utf-8`, JSON as `application/json`.
 - **13.1.3** Size guidance: novel and archive files under 1 MB, chapters under 1 MB, pictures under 2 MB and 4096 px.
 - **13.1.4** Free novels are plain static files that any web host can serve. Paid chapters need a host with a server ([monetization §6](5-monetization.md#6-private-copies)).
+- **13.1.5** Publishing tools SHOULD replace files in a way that never leaves the host half-updated (for example upload new chapter files first and the novel file last), so a reader checking mid-upload never sees links to missing files.
 
 ### 13.2 Moving
 

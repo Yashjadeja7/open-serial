@@ -40,6 +40,12 @@
       "pattern": "^https://",
       "description": "Public list of reviews written by this provider's readers (spec/4-community.md)."
     },
+    "stats": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://",
+      "description": "Popularity totals per novel among this provider's readers (spec/4-community.md §4). MUST be on the same origin as issuer."
+    },
     "wallet": {
       "type": "string",
       "format": "uri",

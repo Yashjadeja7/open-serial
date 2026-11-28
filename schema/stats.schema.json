@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openserial.example/schema/1/stats.schema.json",
+  "title": "Open Serial popularity stats (v1.0)",
+  "description": "Totals for one novel among one account provider's readers: never who, only how many. Returned by the provider's 'stats' address. Any total describing fewer readers than 'threshold' is left out. See spec/4-community.md §4.",
+  "type": "object",
+  "required": ["spec", "kind", "novel", "provider", "generated"],
+  "properties": {
+    "spec": { "$ref": "novel.schema.json#/$defs/specVersion" },
+    "kind": { "const": "stats" },
+    "novel": { "$ref": "novel.schema.json#/$defs/url", "description": "The novel's public address." },
+    "novel_id": { "type": "string", "pattern": "^urn:uuid:", "description": "The novel's permanent id, so totals stay together if it moves." },
+    "provider": { "$ref": "novel.schema.json#/$defs/url", "description": "The provider's issuer address (who counted)." },
+    "generated": { "$ref": "novel.schema.json#/$defs/datetime" },
+    "threshold": { "type": "integer", "minimum": 10, "description": "Totals describing fewer readers than this are left out. At least 10." },
+    "followers": { "$ref": "#/$defs/people", "description": "Readers whose Library follows the novel now." },
+    "new_followers": { "$ref": "#/$defs/peopleWindow", "description": "Readers who started following in the last 7 / 30 days." },
+    "readers": { "$ref": "#/$defs/peopleWindow", "description": "Readers who opened at least one chapter in the last 7 / 30 days." },
+    "chapters_read": { "$ref": "#/$defs/amountWindow", "description": "Chapters finished by readers in the last 7 / 30 days (only reported when 'readers' for that window is)." },
+    "reading_minutes": { "$ref": "#/$defs/amountWindow", "description": "Minutes spent reading in the last 7 / 30 days (only reported when 'readers' for that window is)." },
+    "caught_up": { "$ref": "#/$defs/people", "description": "Followers who have read the newest released chapter." },
+    "finished": { "$ref": "#/$defs/people", "description": "For a completed novel: readers who read the last chapter." },
+    "lists": { "type": "integer", "minimum": 0, "description": "Public reading lists at this provider that include the novel." },
+    "by_entry": {
+      "type": "array",
+      "description": "Readers per chapter in the last 30 days, so authors can see where readers stop. Chapters below the threshold are left out.",
+      "items": {
+        "type": "object",
+        "required": ["entry", "readers_30d"],
+        "properties": {
+          "entry": { "type": "string" },
+          "readers_30d": { "$ref": "#/$defs/people" }
+        }
+      }
+    },
+    "ratings": {
+      "type": "object",
+      "required": ["count", "average"],
+      "description": "Summary of this provider's public reviews of the novel (the reviews themselves are public).",
+      "properties": {
+        "count": { "type": "integer", "minimum": 1 },
+        "average": { "type": "number", "minimum": 1, "maximum": 5 },
+        "verified_count": { "type": "integer", "minimum": 0 },
+        "histogram": {
+          "type": "object",
+          "description": "How many reviews gave 1, 2, 3, 4 and 5 stars.",
+          "propertyNames": { "enum": ["1", "2", "3", "4", "5"] },
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "people": { "type": "integer", "minimum": 10, "description": "A count of distinct readers. Never below 10." },
+    "peopleWindow": {
+      "type": "object",
+      "properties": { "7d": { "$ref": "#/$defs/people" }, "30d": { "$ref": "#/$defs/people" } },
+      "additionalProperties": false
+    },
+    "amountWindow": {
+      "type": "object",
+      "properties": { "7d": { "type": "integer", "minimum": 0 }, "30d": { "type": "integer", "minimum": 0 } },
+      "additionalProperties": false
+    }
+  }
+}

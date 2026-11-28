@@ -17,6 +17,7 @@ const KIND_TO_FILE = {
   reviews: 'reviews.schema.json',
   signature: 'signature.schema.json',
   list: 'list.schema.json',
+  stats: 'stats.schema.json',
   client: 'client.schema.json',
 };
 

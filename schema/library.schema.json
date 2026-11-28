@@ -105,6 +105,11 @@
               },
               "updated": {
                 "$ref": "#/$defs/datetime"
+              },
+              "number": {
+                "type": "number",
+                "minimum": 0,
+                "description": "The entry's number, to move on if it is deleted."
               }
             }
           }

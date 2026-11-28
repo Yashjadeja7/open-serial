@@ -88,6 +88,65 @@ Apps and directories collect reviews from the providers they know. A review's `i
 
 ---
 
-## 4. Outside this spec, on purpose
+## 4. Popularity metrics
 
-Rankings and votes, discovery (search, recommendations, charts), forums and chat groups (linked with `links`), reader-to-reader messages, and author replies to reviews (a possible extension).
+Readers want to find popular novels, and authors want to know how they're doing. In an open system there's no central server that sees everyone, and any number someone reports about themselves can be inflated. So each number comes from **the party that can actually observe it**, labelled with **who counted it**.
+
+### 4.1 Who reports what
+
+| Metric | Reported by | Trust |
+|---|---|---|
+| Followers ("in N Libraries"), new followers this week and month | Readers' **account providers** | Counted from real readers' Libraries |
+| Readers this week and month, chapters read, minutes read | Account providers | Counted from real reading |
+| Readers who are caught up, readers who finished | Account providers | Counted from real reading |
+| **Readers per chapter** (where readers stop) | Account providers | Counted from real reading |
+| Star rating, its breakdown, verified reviews | Account providers (from public reviews, §3) | Public and checkable |
+| Reading lists that include the novel | Account providers | Counted from public lists |
+| Views, downloads, supporters, unlocks, comments, likes | The **author's host** (`reported` in the novel file) | A claim: apps show it as "reported by the author" |
+| Rankings ("most popular this week") | **Directories and apps** | Built from the above; each explains its own formula |
+
+### 4.2 Provider totals
+
+A provider publishes totals at its `stats` address ([readers 6.2](3-readers.md#6-accounts-one-login-across-apps-optional)): `GET {stats}?novel=<public address>` (or `?novel_id=<id>`) returns one file ([schema](../schema/stats.schema.json), [example](../examples/account-provider/stats.json)):
+
+```json
+{ "spec": "1.0", "kind": "stats", "novel": "https://saltlantern.example/novel.json", "provider": "https://accounts.readers.example",
+  "generated": "2026-11-29T00:00:00Z", "threshold": 10,
+  "followers": 1240, "new_followers": { "7d": 86, "30d": 412 },
+  "readers": { "7d": 318, "30d": 977 }, "chapters_read": { "7d": 1104, "30d": 3870 }, "reading_minutes": { "7d": 5320, "30d": 18210 },
+  "caught_up": 402, "lists": 37,
+  "by_entry": [ { "entry": "low-tide", "readers_30d": 977 }, { "entry": "second-path", "readers_30d": 861 } ],
+  "ratings": { "count": 2, "average": 4, "verified_count": 1, "histogram": { "1": 0, "2": 0, "3": 1, "4": 0, "5": 1 } } }
+```
+
+- **4.2.1 Never who, only how many.** Stats MUST contain only totals, never any information about a single reader.
+- **4.2.2 The threshold.** Any total describing fewer readers than `threshold` (at least 10) MUST be left out, including a chapter in `by_entry`. Chapters read and minutes read for a time window are only given when the reader count for that window is.
+  *Why:* "1 reader, 340 minutes" in a small novel could reveal what one person reads.
+- **4.2.3** Readers SHOULD be able to opt out of being counted. Being counted never needs an account to be public.
+- **4.2.4** Totals must be consistent: the 7-day number never exceeds the 30-day number, and the star breakdown adds up to the count and matches the average (the validator checks these).
+
+### 4.3 Author-reported numbers
+
+A novel file MAY include what its host counted:
+
+```json
+"reported": { "views": 18430, "downloads": 5120, "supporters": 214, "unlocks": 655, "comments": 96, "likes": 1310, "since": "2026-11-01T00:00:00+05:30", "updated": "2026-11-23T10:00:00+05:30" }
+```
+
+Apps MUST label these as **reported by the author** and MUST NOT mix them into provider totals as if they were verified.
+
+### 4.4 Rankings
+
+Rankings and charts are built by **directories and apps**, not by this spec, so no single platform controls everyone's visibility.
+
+- **4.4.1** Rankings SHOULD say which providers' totals they use and roughly how they weigh them (for example, "followers and readers this week, from 5 providers").
+- **4.4.2** Rankings SHOULD weight providers by trust (a provider with a handful of brand-new accounts shouldn't move a chart) and prefer harder-to-fake signals: readers who actually read and finish over follows; verified reviews over unverified ones.
+- **4.4.3** Totals from different providers are added together, matched by `novel_id` when present (so a moved novel keeps its numbers).
+
+**Known limit:** decentralized numbers are always approximate. A reader at a provider that doesn't publish stats isn't counted, and determined fakers can create accounts. These rules make faking costly and visible; they can't make it impossible.
+
+---
+
+## 5. Outside this spec, on purpose
+
+Discovery features (search, recommendations), forums and chat groups (linked with `links`), reader-to-reader messages, and author replies to reviews (a possible extension).

@@ -124,7 +124,7 @@ A reader's private copy MAY include their standing with this author:
 "reader": { "level": 2, "label": "Lantern Bearer", "since": "…", "subscription": { "offer": "privilege", "until": "…" } }
 ```
 
-The host decides how levels are earned and named. Apps show them on the reader's view and next to their comments, and use `subscription.until` for renewal reminders. Levels are per author because only the author's host knows what a reader actually supported.
+The host decides how levels are earned and named. Apps show them on the reader's view and next to their comments, and use `subscription.until` for renewal reminders. `wait_until` (optional) is when this reader can next use a "free after waiting" offer, so apps can show "free in 5 h" for this reader. Levels are per author because only the author's host knows what a reader actually supported.
 
 ---
 

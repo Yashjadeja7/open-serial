@@ -31,10 +31,10 @@ Everything else is optional, but an app that offers a feature MUST follow that f
 - **3.1** Novel pages have a big **Follow** button; author profiles have **Follow author**.
 - **3.2** The Library home has three sections, covering every followed novel:
   1. **Continue reading:** started novels, most recently read first.
-  2. **New chapters:** entries new since the reader last looked (notices appear as news).
+  2. **New chapters:** entries new since the reader last looked (notices appear as news). Right after importing a Library (when the app has no record of what the reader saw), "new" means published after the follow's `followed` time.
   3. **Unlocked:** chapters the reader unlocked, or that just turned free.
 - **3.3** Following an author means hearing about new novels in their profile ("Tamsin Vale started a new novel"). It doesn't auto-follow them.
-- **3.4** Reading position is `{ entry, position }`, where `position` runs from 0 (start) to 1 (end) through that entry. A fraction works whatever the font or screen size.
+- **3.4** Reading position is `{ entry, position }`, where `position` runs from 0 (start) to 1 (end) through that entry. A fraction works whatever the font or screen size. Apps SHOULD also store the entry's `number`, so that if the author deletes that entry, the reader can still be moved to the next one ([core 3.2.4](1-core.md#32-rules)).
 
 ---
 
@@ -76,7 +76,7 @@ Followed authors are listed in `authors` (`profile`, `followed`, `unfollowed`, `
 Readers who want their Library on several devices or apps can use an **account provider**. Anyone can run one: like email, readers pick a provider and can switch.
 
 - **6.1** Sign-in uses **OpenID Connect**, the open standard behind "Sign in with…" buttons.
-- **6.2** A provider publishes `https://<provider>/.well-known/openserial.json` ([schema](../schema/provider.schema.json)) giving its `issuer` (sign-in), `library` (sync) and `reviews` addresses. The `library` and `reviews` addresses MUST be on the issuer's own host.
+- **6.2** A provider publishes `https://<provider>/.well-known/openserial.json` ([schema](../schema/provider.schema.json)) giving its `issuer` (sign-in), `library` (sync), `reviews` and `stats` (popularity totals, [community §4](4-community.md#4-popularity-metrics)) addresses. These addresses MUST be on the issuer's own host.
 - **6.3** Apps let readers pick a provider or type its address, then sign in at `issuer`, asking for `openid profile openserial:library`. Private addresses are only included with the extra scope `openserial:library-private` (§7.3).
 - **6.4 Tokens stay where they belong.** An app's provider token MUST only be sent to that provider. Providers MUST reject tokens issued for a different audience.
 - **6.5 Signing in to author hosts.** To buy or comment, the reader signs in to the **author's host** directly, through the host's own connect page ([monetization §7](5-monetization.md#7-the-connect-flow)), where the host may offer "sign in with your reader account". The host then gives the app its own token, valid only for that host.
@@ -124,6 +124,7 @@ The result is the same in either order and doesn't change if merged again (teste
 - **9.1** A reader's public profile (display name, picture) is their account's standard OpenID Connect profile. They choose what to share.
 - **9.2** The Library is private. It MUST NOT be shown publicly or used for advertising without the reader's clear permission.
 - **9.3** Apps MUST NOT send reading activity to third parties (analytics or advertising companies) without clear permission.
+- **9.3a** A reader's provider MAY include their reading in **totals** for popularity metrics, never in anything about them individually, and SHOULD let them opt out ([community 4.2](4-community.md#42-provider-totals)).
 - **9.4** Supporter levels come from each author's host ([monetization §5](5-monetization.md#5-supporter-levels)). Platform-wide levels or badges are an app or provider feature.
 
 ---
@@ -144,7 +145,7 @@ https://saltlantern.example/#entry=second-path&paragraph=12    a paragraph
 
 - **10.1.1** Apps MUST open share links: find the novel from the page, then open the chapter and scroll to the paragraph. Unknown or broken `#` parts are ignored.
 - **10.1.2** A share link MUST NEVER contain a private address. Sharing from a private copy uses the public page.
-- **10.1.3** Share links work for people without a reader app too: they're the author's normal web page.
+- **10.1.3** Share links work for people without a reader app too: they're the author's normal web page. So novels that are shared publicly SHOULD have a `page`: without one, a share link falls back to the novel file, which a browser shows as raw data.
 - **10.1.4** Sharing a locked chapter shares its page. The person receiving it sees the chapter is locked and how to get it (including as a gift).
 
 ### 10.2 Quotes

@@ -1,0 +1,62 @@
+{
+  "spec": "1.0",
+  "kind": "stats",
+  "novel": "https://saltlantern.example/novel.json",
+  "novel_id": "urn:uuid:5a1e7a4e-2c1b-4d6e-9f3a-8b0c1d2e3f40",
+  "provider": "https://accounts.readers.example",
+  "generated": "2026-11-29T00:00:00Z",
+  "threshold": 10,
+  "followers": 1240,
+  "new_followers": {
+    "7d": 86,
+    "30d": 412
+  },
+  "readers": {
+    "7d": 318,
+    "30d": 977
+  },
+  "chapters_read": {
+    "7d": 1104,
+    "30d": 3870
+  },
+  "reading_minutes": {
+    "7d": 5320,
+    "30d": 18210
+  },
+  "caught_up": 402,
+  "lists": 37,
+  "by_entry": [
+    {
+      "entry": "low-tide",
+      "readers_30d": 977
+    },
+    {
+      "entry": "second-path",
+      "readers_30d": 861
+    },
+    {
+      "entry": "what-ilse-kept",
+      "readers_30d": 744
+    },
+    {
+      "entry": "ilse-at-22",
+      "readers_30d": 309
+    },
+    {
+      "entry": "drowned-bell",
+      "readers_30d": 188
+    }
+  ],
+  "ratings": {
+    "count": 2,
+    "average": 4,
+    "verified_count": 1,
+    "histogram": {
+      "1": 0,
+      "2": 0,
+      "3": 1,
+      "4": 0,
+      "5": 1
+    }
+  }
+}

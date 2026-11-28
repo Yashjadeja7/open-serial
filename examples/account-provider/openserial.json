@@ -4,5 +4,6 @@
   "name": "Example Reader Accounts",
   "issuer": "https://accounts.readers.example",
   "library": "https://accounts.readers.example/api/library",
-  "reviews": "https://accounts.readers.example/api/reviews"
+  "reviews": "https://accounts.readers.example/api/reviews",
+  "stats": "https://accounts.readers.example/api/stats"
 }

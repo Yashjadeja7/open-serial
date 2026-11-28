@@ -99,6 +99,13 @@ function checkNovel(novel, opts = {}) {
   if (novel.total_entries !== undefined && novel.total_entries !== sumCounts) out.push(problem('error', 'E_TOTAL_ENTRIES', `total_entries is ${novel.total_entries} but the files hold ${sumCounts}`));
   if (novel.entries.length > MAIN_FILE_ENTRY_LIMIT) out.push(problem('warning', 'W_MAIN_TOO_BIG', `Main file has ${novel.entries.length} entries; move older ones into archives`));
 
+  // total_chapters counts chapters and extras only; checkable only when every archive could be loaded.
+  const allArchivesLoaded = (novel.archives || []).every((a) => archives.has(resolveUrl(a.url, base)));
+  if (novel.total_chapters !== undefined && allArchivesLoaded) {
+    const chapters = all.filter(({ e }) => e.type !== 'notice').length;
+    if (chapters !== novel.total_chapters) out.push(problem('error', 'E_TOTAL_CHAPTERS', `total_chapters is ${novel.total_chapters} but the files hold ${chapters} chapters and extras`));
+  }
+
   const ids = new Map();
   const numbers = new Map();
   const volumes = new Set((novel.volumes || []).map((v) => v.id));
@@ -209,6 +216,43 @@ function checkAuthorLinks(author, novelsByUrl) {
   return { problems: out, verified };
 }
 
+// Popularity totals (community §4): consistent, and never revealing a single reader.
+function checkStats(stats) {
+  const out = [];
+  const windows = ['7d', '30d'];
+  for (const field of ['chapters_read', 'reading_minutes']) {
+    for (const w of windows) {
+      if (stats[field] && stats[field][w] !== undefined && !(stats.readers && stats.readers[w] !== undefined)) {
+        out.push(problem('error', 'E_STATS_UNPROTECTED', `${field}.${w} is shown but readers.${w} isn't: with too few readers it could describe one person`));
+      }
+    }
+  }
+  for (const field of ['new_followers', 'readers', 'chapters_read', 'reading_minutes']) {
+    const v = stats[field];
+    if (v && v['7d'] !== undefined && v['30d'] !== undefined && v['7d'] > v['30d']) out.push(problem('error', 'E_STATS_WINDOW', `${field}: last 7 days (${v['7d']}) is more than last 30 days (${v['30d']})`));
+  }
+  if (stats.caught_up !== undefined && stats.followers !== undefined && stats.caught_up > stats.followers) out.push(problem('warning', 'W_STATS_CAUGHT_UP', 'More readers are caught up than follow the novel'));
+  const r = stats.ratings;
+  if (r && r.histogram) {
+    const counts = [1, 2, 3, 4, 5].map((s) => r.histogram[String(s)] || 0);
+    const total = counts.reduce((a, b) => a + b, 0);
+    if (total !== r.count) out.push(problem('error', 'E_STATS_HISTOGRAM', `Star breakdown adds up to ${total}, not ${r.count}`));
+    else if (total && Math.abs(counts.reduce((a, c, i) => a + c * (i + 1), 0) / total - r.average) > 0.05) out.push(problem('error', 'E_STATS_AVERAGE', 'Average rating doesn\'t match the star breakdown'));
+  }
+  if (r && r.verified_count !== undefined && r.verified_count > r.count) out.push(problem('error', 'E_STATS_VERIFIED', 'More verified reviews than reviews'));
+  return out;
+}
+
+// An account provider's addresses must all be on its own site (readers 6.2), so tokens never travel elsewhere.
+function checkProvider(provider) {
+  const out = [];
+  const home = originOf(provider.issuer);
+  for (const f of ['library', 'reviews', 'stats']) {
+    if (provider[f] && originOf(provider[f]) !== home) out.push(problem('error', 'E_PROVIDER_ORIGIN', `"${f}" is on ${originOf(provider[f])}, not the provider's own site ${home}`));
+  }
+  return out;
+}
+
 function checkLibrary(lib) {
   const out = [];
   const seen = new Set();
@@ -221,4 +265,4 @@ function checkLibrary(lib) {
   return out;
 }
 
-module.exports = { checkNovel, checkGlossary, checkPrivateCopy, checkAuthorLinks, checkLibrary, resolveUrl, MAIN_FILE_ENTRY_LIMIT, KNOWN };
+module.exports = { checkNovel, checkGlossary, checkPrivateCopy, checkAuthorLinks, checkLibrary, checkStats, checkProvider, resolveUrl, MAIN_FILE_ENTRY_LIMIT, KNOWN };

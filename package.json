@@ -5,8 +5,9 @@
   "description": "An open standard for web novels: spec, JSON Schemas, reference tools and test suite.",
   "license": "Apache-2.0 AND CC-BY-4.0",
   "scripts": {
-    "test": "node --test",
-    "validate": "node tools/validate.js examples"
+    "test": "node --test \"tests/*.test.js\"",
+    "validate": "node tools/validate.js examples",
+    "test:e2e": "cd interop && npm test"
   },
   "engines": {
     "node": ">=20"

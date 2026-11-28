@@ -191,3 +191,24 @@ test('the checker flags paid audio with a public link', () => {
   assert.deepEqual(validate(n), []);
   assert.ok(codes(rules.checkNovel(n).problems).includes('E_LOCKED_AUDIO_PUBLIC'));
 });
+
+// ---- implementer feedback fields
+const FEEDBACK = [
+  ['signature location hint', novel, (n) => (n.signature = 'novel.json.sig'), true],
+  ['chapter count', novel, (n) => (n.total_chapters = 5), true],
+  ['negative chapter count', novel, (n) => (n.total_chapters = -1), false],
+  ['private copy: when this reader can next wait for free', priv, (n) => (n.reader.wait_until = '2026-12-01T10:00:00+05:30'), true],
+];
+for (const [name, load, change, valid] of FEEDBACK) {
+  test(`schema ${valid ? 'accepts' : 'rejects'}: ${name}`, () => {
+    const data = load();
+    change(data);
+    assert.equal(validate(data).length === 0, valid, validate(data).join('; ') || 'expected errors but got none');
+  });
+}
+
+test('schema accepts a reading position that remembers the chapter number', () => {
+  const l = clone(readJson('library-export.json'));
+  l.follows[0].progress.number = 2;
+  assert.deepEqual(validate(l), []);
+});

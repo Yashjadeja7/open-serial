@@ -36,6 +36,16 @@
     "page": "https://saltlantern.example/discuss",
     "api": "https://saltlantern.example/api/comments"
   },
+  "reported": {
+    "views": 18430,
+    "downloads": 5120,
+    "supporters": 214,
+    "unlocks": 655,
+    "comments": 96,
+    "likes": 1310,
+    "since": "2026-11-01T00:00:00+05:30",
+    "updated": "2026-11-23T10:00:00+05:30"
+  },
   "push": "https://hub.example/",
   "translations": [
     {

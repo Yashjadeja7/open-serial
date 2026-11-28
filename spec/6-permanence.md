@@ -98,7 +98,8 @@ A signature sits next to the file it signs, at the same address plus `.sig` ([sc
 
 When the novel's address fails for a long time, or is blocked or gone, apps that support permanence SHOULD try their cached copy, then `mirrors`, then `p2p`.
 
-- **5.2.1** Before showing anything from a copy, apps MUST check the signature against a **pinned** key (§4.2) and the no-going-back rule (§4.4), or at least check the hashes against a novel file they already trust.
+- **5.2.1** Before showing anything from a copy **as genuine**, apps MUST check the signature against a **pinned** key (§4.2) and the no-going-back rule (§4.4), or check the hashes against a novel file they already trust.
+- **5.2.1a** A copy that can't be checked (unsigned, or the app has never seen the novel and is offline) MAY still be opened, but only with a clear warning ("We couldn't check this copy. It may have been changed.") and never labelled as genuine.
 - **5.2.2** Apps tell readers they're reading a copy ("Reading a verified copy. The original site is unavailable.").
 - **5.2.3** A copy keeps its original `self`. The mirror's address never becomes the novel's home ([core 2.2.2](1-core.md#22-the-self-rule)).
 
@@ -106,11 +107,14 @@ When the novel's address fails for a long time, or is blocked or gone, apps that
 
 A bundle is a **ZIP file** with the public files at the same relative paths as on the host (`novel.json`, `novel.json.sig`, archives, glossary, cover, chapters, pictures; audio optional).
 
-- **5.3.1** A bundle MUST include `novel.json` and its `.sig` if signed, all archives, and all public chapters with their pictures. It MUST NOT include private copies or locked content.
+- **5.3.1** A bundle MUST include the novel file, stored as `novel.json` at the top of the ZIP whatever its name on the host, its `.sig` if signed, all archives, and all public chapters with their pictures. It MUST NOT include private copies or locked content.
+- **5.3.1a** A bundle SHOULD also include the author's `author.json` (and its `.sig`, if signed) under `author/`, so an app that has never seen the novel can check the signature offline (pinning the key as usual). Pictures, the cover and audio in a bundle aren't covered by the signature: apps treat them as unchecked.
 - **5.3.2** A bundle is checked by its **contents**: the signed `novel.json` inside proves the archives and chapters through their hashes. (A bundle's own fingerprint can't be listed in the novel file, because that file is inside the bundle.)
 - **5.3.3** Bundles are also the easy way to **back up** a novel, **move hosts**, and **read offline**.
 
 ### 5.4 Helping keep a novel alive
+
+The simplest peer-to-peer sharing is the bundle **file** itself: sent by message, nearby sharing or a USB stick, and checked exactly the same way. `p2p` links (magnet, IPFS) mainly suit native apps, which can run the needed networking; plain web apps usually can't.
 
 Apps MAY offer **"Help keep this alive"**: the app keeps the bundle and shares it peer-to-peer while the reader allows it (for example only on Wi-Fi and while charging). Directories MAY index novels by `id` and pinned key, so copies can be found even when every listed address is gone.
 

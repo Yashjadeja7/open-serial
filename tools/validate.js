@@ -10,6 +10,7 @@ const path = require('path');
 const { validate, isSerialKind, KINDS } = require('./lib/schemas');
 const rules = require('./lib/rules');
 const { hash, verifySignatureFile } = require('./lib/integrity');
+const { isRelativeLink } = require('./lib/serial-markdown');
 
 function walk(dir, out = []) {
   for (const name of fs.readdirSync(dir)) {
@@ -88,8 +89,10 @@ function validateFolder(root, { now } = {}) {
         const text = readText(p);
         if (text === null) missingFiles.push(e.content);
         else texts.set(url, text);
-        // Images inside the chapter must exist next to it.
+        // Same-host pictures inside the chapter must exist next to it. (Off-host picture links are
+        // already rejected by the text rules, so they aren't looked for as local files.)
         if (text) for (const m of text.matchAll(/^ {0,3}!\[[^\]]*\]\(([^()\s]+)\)/gm)) {
+          if (!isRelativeLink(m[1])) continue;
           const ip = path.join(path.dirname(p), m[1]);
           if (!fs.existsSync(ip)) missingFiles.push(`${m[1]} (image in ${e.content})`);
         }
@@ -109,6 +112,8 @@ function validateFolder(root, { now } = {}) {
       if (!data.private) novelsByUrl.set(data.self, data);
     }
     if (data.kind === 'library' && !problems.length) problems.push(...rules.checkLibrary(data));
+    if (data.kind === 'stats' && !problems.length) problems.push(...rules.checkStats(data));
+    if (data.kind === 'account-provider' && !problems.length) problems.push(...rules.checkProvider(data));
     report(file, problems);
   }
 

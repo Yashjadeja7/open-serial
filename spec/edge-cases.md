@@ -44,11 +44,13 @@ Unusual situations, what should happen, which rule says so, and which test check
 | 5,000 chapters in one file | Warning | core 5.1 | scale, rules `W_MAIN_TOO_BIG` |
 | Publishing 200 more chapters | One new archive; old archives unchanged | core 5.4 | scale |
 | Archive count, range or owner wrong; total wrong; archive missing | Error | core 5.3 | rules (5 codes) |
+| Optional chapter count wrong (notices not counted) | Error | core 5.3 | rules `E_TOTAL_CHAPTERS` |
 | Chapter over 1 MB | Fast; writer warned | core 13.1.3 | scale, rules `W_TEXT_TOO_BIG` |
 | Library with 5,000 + 5,000 follows | Merged in seconds, under 2 MB | readers 7.2 | scale |
 | Reader 1,350 chapters into a novel | Follow under 1 KB (`read_through`) | readers §5 | library-merge |
 | Glossary with 10,000 terms | Fast | core §10 | scale |
 | Thousands of readers checking | Static files, caching, 15-minute minimum, back-off | core 12.3 | Spec only |
+| Reader deliberately reopens a novel after the author published | Fresh copy shown (the 15-minute rule is only for automatic checks) | core 12.3.1 | interop browser test (found a real bug) |
 
 ## Chapter text
 
@@ -103,6 +105,8 @@ Unusual situations, what should happen, which rule says so, and which test check
 | Key rotation with the seal tool; edited archive | New key used; archive `updated` bumped | permanence 4.5, core 5.5 | integrity (2 tests) |
 | Seed file saved as UTF-16 or with BOM | Works | permanence 4.5 | integrity |
 | Copies without permission | Error | permanence 5.1.1 | schemas |
+| Copy that can't be checked (unsigned, or offline first time) | Opened only with a warning, never as genuine | permanence 5.2.1a | Spec only |
+| Bundle checked offline the first time | Works if it carries `author/author.json` | permanence 5.3.1a | Spec only |
 
 ## Readers, sharing, Library and sync
 
@@ -125,6 +129,8 @@ Unusual situations, what should happen, which rule says so, and which test check
 | Long quote from a locked chapter | Max 300 characters | readers 10.2 | share |
 | Reading list | Valid; no private links | readers 10.4 | share, schemas |
 | No account | Everything works locally | readers 1.8 | Spec only |
+| "New" right after importing a Library | Published after the follow time | readers 3.2 | Spec only |
+| Reading place in a chapter the author deleted | Moved on by its stored number | readers 3.4 | interop journey |
 
 ## Money
 
@@ -166,8 +172,16 @@ Unusual situations, what should happen, which rule says so, and which test check
 | Novel without comments | App must not add its own | community 2.2 | Spec only |
 | Provider token sent to an author host | Never; hosts give their own tokens | readers 6.4–6.5 | Spec only |
 | Fake reviews | Weighted by verification and provider trust (known limit) | community 3.3 | Spec only |
+| Popularity total below 10 readers (could identify someone) | Left out | community 4.2.2 | stats (schema, 3 cases) |
+| Minutes or chapters read shown without the reader count | Error | community 4.2.2 | stats `E_STATS_UNPROTECTED` |
+| 7-day total above 30-day total; star breakdown not adding up; wrong average | Error | community 4.2.4 | stats (4 codes) |
+| Provider's stats on another site | Error | readers 6.2 | stats `E_PROVIDER_ORIGIN` |
+| Author-reported views | Shown as "reported by the author", never mixed with verified totals | community 4.3 | stats (schema); labelling Spec only |
+| Fake accounts boosting a ranking | Weighted by provider trust and harder-to-fake signals (known limit) | community 4.4 | Spec only |
 
 ## Publishing checks
+
+Cross-app checks (the author app publishes, the reader app reads) are in [`interop/`](../interop/README.md), with every bug they found in [`interop/FINDINGS.md`](../interop/FINDINGS.md).
 
 | Case | What should happen | Tested by |
 |---|---|---|

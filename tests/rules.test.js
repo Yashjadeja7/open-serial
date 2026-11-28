@@ -207,3 +207,9 @@ test('validator: a private copy on another host is caught across files', () => {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// ---- implementer feedback (from building the reader and author apps)
+test('rule E_TOTAL_CHAPTERS: optional chapter count must be right (notices not counted)', () => {
+  assert.ok(!check((s) => (s.novel.total_chapters = 5)).includes('E_TOTAL_CHAPTERS'), '2 archived + 3 main chapters/extras = 5');
+  assert.ok(check((s) => (s.novel.total_chapters = 6)).includes('E_TOTAL_CHAPTERS'));
+});
