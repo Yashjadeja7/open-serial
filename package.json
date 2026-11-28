@@ -1,9 +1,9 @@
 {
   "name": "open-serial",
-  "version": "0.2.0",
+  "version": "1.0.0-rc.1",
   "private": true,
   "description": "An open standard for web novels: spec, JSON Schemas, reference tools and test suite.",
-  "license": "SEE LICENSE IN LICENSE.md",
+  "license": "Apache-2.0 AND CC-BY-4.0",
   "scripts": {
     "test": "node --test",
     "validate": "node tools/validate.js examples"

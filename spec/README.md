@@ -1,7 +1,7 @@
 # Open Serial 1.0 *(release candidate)*
 
 > **Status:** Release Candidate 1, 2026-11-29. The design is complete and the file formats are fully tested (318 automated tests). Behaviour that needs a running app or server (about 40 items, marked "Spec only" in [edge cases](edge-cases.md)) will be tested in the first reader app and author host. After that, and once no breaking changes have been needed, this becomes **1.0 final**.
-> **Working name:** "Open Serial" is a placeholder.
+> **Working name:** "Open Serial" is a placeholder. **License:** spec CC BY 4.0, code Apache 2.0 ([LICENSING.md](../LICENSING.md)); implementing the standard is free for everyone.
 
 ## What this is
 
@@ -99,10 +99,9 @@ None of these change the file format.
 | # | Decision | Who |
 |---|---|---|
 | 1 | **Final name** and web media type (`application/vnd.openserial+json` is a placeholder) | Project owner |
-| 2 | **Licenses** (proposed: CC BY 4.0 for spec and docs, MIT for code) | Project owner |
-| 3 | **Shared coin wallet:** whether one platform may hold readers' prepaid money | Project owner and a chartered accountant (RBI rules in India, similar elsewhere) |
-| 4 | **Tax on prices:** how GST/VAT is included and shown | Chartered accountant |
-| 5 | **Age checks** for adult novels | Lawyer |
+| 2 | **Shared coin wallet:** whether one platform may hold readers' prepaid money | Project owner and a chartered accountant (RBI rules in India, similar elsewhere) |
+| 3 | **Tax on prices:** how GST/VAT is included and shown | Chartered accountant |
+| 4 | **Age checks** for adult novels | Lawyer |
 
 ## Changelog
 

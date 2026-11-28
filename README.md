@@ -4,6 +4,19 @@
 
 > Status: **1.0 release candidate.** Complete and tested; becomes final once a real reader app and author host are built on it.
 
+## Why this exists
+
+This project is my way of giving back to the web novel community.
+
+Web novels are where I had my greatest adventures, where I found my calling, and the medium that has brought me the most joy. I want their future to be open and solid: a thriving ecosystem, not something locked inside a few apps until it fades away.
+
+The goal is simple:
+- **Anyone can create** and find readers easily.
+- **Creators earn fairly**, in the best way possible, without predatory contracts.
+- **The stories outlast us.** The adventures we all love should never disappear because a platform shut down.
+
+It all comes from a place of love, and nothing else.
+
 ## The problem
 
 Most web novels live inside closed apps. The app keeps a large share of the money (up to ~70%), often takes broad rights to the book, and holds authors and readers in place.
@@ -46,4 +59,4 @@ node tools/validate.js examples        # check the example files
 
 ## License
 
-See [LICENSE.md](LICENSE.md): spec and docs CC BY 4.0, code MIT. Authors always keep the rights to their own novels.
+Free and open: code under [Apache 2.0](LICENSE), spec and docs under [CC BY 4.0](LICENSE-SPEC). Anyone may implement the standard, with no permission or payment needed. Authors always keep the rights to their own novels. Details: [LICENSING.md](LICENSING.md).
