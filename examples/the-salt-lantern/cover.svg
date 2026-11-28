@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" role="img" aria-label="The Salt Lantern cover: a lighthouse on a marsh at night with two beams of light">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d1b2a"/>
+      <stop offset="1" stop-color="#25415a"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#sky)"/>
+  <polygon points="300,300 600,230 600,330" fill="#f4d58d" opacity="0.55"/>
+  <polygon points="300,300 0,350 0,375" fill="#dfe8ee" opacity="0.35"/>
+  <rect x="0" y="640" width="600" height="260" fill="#16283a"/>
+  <path d="M0 660 Q150 640 300 662 T600 655" stroke="#3a5a73" stroke-width="3" fill="none"/>
+  <polygon points="275,640 325,640 315,330 285,330" fill="#e9e4d8"/>
+  <rect x="280" y="290" width="40" height="40" fill="#fff6d6"/>
+  <polygon points="272,290 328,290 300,262" fill="#c9c2b2"/>
+  <g stroke="#6b5a45" stroke-width="5">
+    <line x1="120" y1="700" x2="118" y2="740"/>
+    <line x1="170" y1="712" x2="173" y2="752"/>
+    <line x1="215" y1="722" x2="212" y2="762"/>
+  </g>
+  <text x="300" y="120" text-anchor="middle" font-family="Georgia, serif" font-size="58" fill="#f4ecd8">The Salt</text>
+  <text x="300" y="188" text-anchor="middle" font-family="Georgia, serif" font-size="58" fill="#f4ecd8">Lantern</text>
+  <text x="300" y="840" text-anchor="middle" font-family="Georgia, serif" font-size="26" fill="#b9c7d3">Tamsin Vale</text>
+</svg>

@@ -1,0 +1,19 @@
+{
+  "spec": "0.1",
+  "kind": "library",
+  "exported": "2026-11-29T10:00:00+05:30",
+  "app": { "name": "Example Reader" },
+  "follows": [
+    {
+      "self": "https://saltlantern.example/novel.json",
+      "title": "The Salt Lantern",
+      "followed": "2026-11-02T21:15:00+05:30",
+      "read": ["low-tide"],
+      "progress": {
+        "entry": "second-path",
+        "position": 0.4,
+        "updated": "2026-11-28T22:40:00+05:30"
+      }
+    }
+  ]
+}

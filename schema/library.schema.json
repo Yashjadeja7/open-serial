@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openserial.example/schema/0.1/library.schema.json",
+  "title": "Open Serial library export (v0.1)",
+  "description": "A reader's Library: everything they follow plus where they are in each novel. Any reader app can import it.",
+  "type": "object",
+  "required": ["spec", "kind", "exported", "follows"],
+  "properties": {
+    "spec": { "const": "0.1" },
+    "kind": { "const": "library" },
+    "exported": { "type": "string", "format": "date-time" },
+    "app": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "url": { "type": "string", "format": "uri" }
+      }
+    },
+    "follows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["self"],
+        "properties": {
+          "self": { "type": "string", "format": "uri", "pattern": "^https?://", "description": "Address of the novel file. For paid readers this may be their private copy." },
+          "title": { "type": "string", "description": "Copy of the title, so the list is readable before anything loads." },
+          "followed": { "type": "string", "format": "date-time" },
+          "read": { "type": "array", "items": { "type": "string" }, "description": "ids of finished entries." },
+          "progress": {
+            "type": "object",
+            "required": ["entry", "position"],
+            "properties": {
+              "entry": { "type": "string", "description": "id of the entry being read now." },
+              "position": { "type": "number", "minimum": 0, "maximum": 1, "description": "How far through that entry: 0 = start, 1 = end." },
+              "updated": { "type": "string", "format": "date-time" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

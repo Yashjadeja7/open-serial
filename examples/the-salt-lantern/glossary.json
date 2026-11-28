@@ -1,0 +1,63 @@
+{
+  "spec": "0.1",
+  "kind": "glossary",
+  "terms": [
+    {
+      "id": "maren",
+      "name": "Maren Holt",
+      "type": "character",
+      "description": "Sixteen. Apprentice to her grandmother, the lantern keeper. Doesn't listen to warnings about the channel posts.",
+      "first_appears": "low-tide"
+    },
+    {
+      "id": "ilse",
+      "name": "Ilse Holt",
+      "type": "character",
+      "aliases": ["Gran", "Grandmother Ilse"],
+      "description": "Keeper of the Saltmere lantern, and Maren's grandmother. Keeps secrets for what she believes are good reasons.",
+      "first_appears": "low-tide"
+    },
+    {
+      "id": "saltmere",
+      "name": "Saltmere",
+      "type": "place",
+      "description": "A small town on a tidal marsh, where the sea goes out farther than anywhere else on the coast.",
+      "first_appears": "low-tide"
+    },
+    {
+      "id": "channel-posts",
+      "name": "The channel posts",
+      "type": "place",
+      "description": "A crooked line of old wooden posts on the marsh. Children are told never to walk past them.",
+      "first_appears": "low-tide"
+    },
+    {
+      "id": "salt-lantern",
+      "name": "The salt lantern",
+      "type": "thing",
+      "description": "The lighthouse lamp of Saltmere. It burns salt instead of oil, and its beam shows a safe path home through the marsh channels.",
+      "first_appears": "low-tide"
+    },
+    {
+      "id": "st-agathas",
+      "name": "St. Agatha's",
+      "type": "place",
+      "description": "A church no one in Saltmere has heard of. Its bell was cast in 1824.",
+      "first_appears": "low-tide"
+    },
+    {
+      "id": "second-path",
+      "name": "The second path",
+      "type": "term",
+      "description": "A thin, pale beam from the lantern that leads away from the harbour, out across the marsh.",
+      "first_appears": "low-tide"
+    },
+    {
+      "id": "keepers-log",
+      "name": "The Keeper's Log",
+      "type": "thing",
+      "description": "A leather-bound record passed from keeper to keeper, begun in 1825.",
+      "first_appears": "what-ilse-kept"
+    }
+  ]
+}
