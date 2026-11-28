@@ -1,0 +1,62 @@
+{
+  "spec": "1.0",
+  "kind": "novel",
+  "id": "urn:uuid:b64d5e32-9782-4ee1-a483-5c32ad4328e2",
+  "self": "https://yashjadeja7.github.io/open-serial/demo/northanger-abbey/novel.json",
+  "page": "https://yashjadeja7.github.io/open-serial/demo/northanger-abbey/",
+  "title": "Northanger Abbey",
+  "summary": "Catherine Morland has read a great many gothic novels. A visit to Bath, and then to an old abbey, teaches her the difference between stories and life.",
+  "language": "en",
+  "authors": [
+    {
+      "name": "Jane Austen",
+      "url": "https://yashjadeja7.github.io/open-serial/demo/jane-austen/",
+      "profile": "https://yashjadeja7.github.io/open-serial/demo/jane-austen/author.json",
+      "role": "author"
+    }
+  ],
+  "cover": "cover.svg",
+  "cover_alt": "A plain book cover with the title “Northanger Abbey” and the author’s name.",
+  "tags": [
+    "classic",
+    "comedy",
+    "gothic parody"
+  ],
+  "status": "ongoing",
+  "rating": "all",
+  "rights": "Public domain (first published 1817). This copy holds only the opening of each chapter, as example data for testing Open Serial apps.",
+  "copies": {
+    "allowed": true,
+    "bundles": [
+      {
+        "url": "northanger-abbey.zip",
+        "updated": "2026-11-28T23:33:11Z"
+      }
+    ]
+  },
+  "signature": "novel.json.sig",
+  "updated": "2026-11-28T23:33:11Z",
+  "total_entries": 2,
+  "total_chapters": 1,
+  "entries": [
+    {
+      "id": "weekly",
+      "type": "notice",
+      "title": "A new chapter every month",
+      "published": "2026-11-01T09:00:00+00:00",
+      "access": "free",
+      "content": "notices/weekly.md",
+      "content_hash": "sha256-YSUZchsSAnQBDic4BfoJgpFVPNtksImo1egdBYqIwDo="
+    },
+    {
+      "id": "chapter-1",
+      "number": 1,
+      "title": "Chapter 1",
+      "published": "2026-11-01T10:00:00+00:00",
+      "access": "free",
+      "content": "chapters/chapter-1.md",
+      "word_count": 20,
+      "content_hash": "sha256-qcCDfrpnfEnfw99SgJfcujm2hGSod2Ucbe4BeNtiNWA="
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "spec": "1.0",
+  "kind": "novel",
+  "id": "urn:uuid:f42b7f6f-368f-46ad-a1d3-70273f2e1153",
+  "self": "https://yashjadeja7.github.io/open-serial/demo/frankenstein/novel.json",
+  "page": "https://yashjadeja7.github.io/open-serial/demo/frankenstein/",
+  "title": "Frankenstein",
+  "subtitle": "or, The Modern Prometheus",
+  "summary": "An explorer in the Arctic writes home about the strange, exhausted man he has pulled from the ice, and the story that man has to tell.",
+  "language": "en",
+  "authors": [
+    {
+      "name": "Mary Shelley",
+      "url": "https://yashjadeja7.github.io/open-serial/demo/mary-shelley/",
+      "profile": "https://yashjadeja7.github.io/open-serial/demo/mary-shelley/author.json",
+      "role": "author"
+    }
+  ],
+  "cover": "cover.svg",
+  "cover_alt": "A plain book cover with the title “Frankenstein” and the author’s name.",
+  "tags": [
+    "classic",
+    "gothic",
+    "science fiction"
+  ],
+  "warnings": [
+    "death",
+    "violence"
+  ],
+  "status": "ongoing",
+  "rating": "teen",
+  "rights": "Public domain (first published 1818). This copy holds only the opening of each chapter, as example data for testing Open Serial apps.",
+  "copies": {
+    "allowed": true,
+    "bundles": [
+      {
+        "url": "frankenstein.zip",
+        "updated": "2026-11-28T23:33:11Z"
+      }
+    ]
+  },
+  "signature": "novel.json.sig",
+  "updated": "2026-11-28T23:33:11Z",
+  "total_entries": 3,
+  "total_chapters": 2,
+  "entries": [
+    {
+      "id": "reading-together",
+      "type": "notice",
+      "title": "Reading together this winter",
+      "published": "2026-10-31T20:00:00+00:00",
+      "access": "free",
+      "content": "notices/reading-together.md",
+      "content_hash": "sha256-odxu3qZs9urjBwJArIE1fngJQdaTS3AslzsN/9/9qlU="
+    },
+    {
+      "id": "letter-1",
+      "number": 1,
+      "label": "Letter",
+      "title": "Letter 1",
+      "published": "2026-10-31T21:00:00+00:00",
+      "access": "free",
+      "content": "chapters/letter-1.md",
+      "word_count": 58,
+      "content_hash": "sha256-P2nStKax96BMiwm1avTPNuj/n5wKUftSYfQycQXyQB4="
+    },
+    {
+      "id": "letter-2",
+      "number": 2,
+      "label": "Letter",
+      "title": "Letter 2",
+      "published": "2026-11-07T21:00:00+00:00",
+      "access": "free",
+      "content": "chapters/letter-2.md",
+      "word_count": 23,
+      "content_hash": "sha256-AT0+acdTLchxoCTFIcbFqI64Nox7Rw+HZmuAtPFw3Yo="
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "spec": "1.0",
+  "kind": "author",
+  "self": "https://yashjadeja7.github.io/open-serial/demo/lewis-carroll/author.json",
+  "name": "Lewis Carroll",
+  "bio": "English writer, mathematician and photographer (1832–1898). Example profile made from public-domain works, for testing Open Serial apps; not connected to any estate or organisation.",
+  "page": "https://yashjadeja7.github.io/open-serial/demo/lewis-carroll/",
+  "location": "Oxford, England",
+  "languages": [
+    "en"
+  ],
+  "novels": [
+    "https://yashjadeja7.github.io/open-serial/demo/looking-glass/novel.json",
+    "https://yashjadeja7.github.io/open-serial/demo/wonderland/novel.json"
+  ],
+  "series": [
+    {
+      "id": "alice",
+      "title": "Alice",
+      "summary": "Alice’s two journeys, in order.",
+      "novels": [
+        "https://yashjadeja7.github.io/open-serial/demo/wonderland/novel.json",
+        "https://yashjadeja7.github.io/open-serial/demo/looking-glass/novel.json"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "id": "main",
+      "type": "ed25519",
+      "public_key": "icNHRSKhmU7MgP3YxnVxJjsWdh3zPnJIc0_YKMdDDO8",
+      "created": "2026-08-01T00:00:00Z"
+    }
+  ]
+}

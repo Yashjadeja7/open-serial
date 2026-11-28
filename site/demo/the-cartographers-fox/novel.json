@@ -1,0 +1,200 @@
+{
+  "spec": "1.0",
+  "kind": "novel",
+  "id": "urn:uuid:7c0f5a2e-91d3-4b8e-a6f1-3e2d4c5b6a70",
+  "self": "https://yashjadeja7.github.io/open-serial/demo/the-cartographers-fox/novel.json",
+  "page": "https://yashjadeja7.github.io/open-serial/demo/the-cartographers-fox/",
+  "title": "The Cartographer's Fox",
+  "subtitle": "A Seven Bridges Story",
+  "summary": "In the city of Seven Bridges, the bridges have started to disappear. Twelve-year-old Wren has a blank map that only draws the places that are real, and a fox who won't explain itself.",
+  "language": "en",
+  "authors": [
+    {
+      "name": "Rhea Castell",
+      "url": "https://yashjadeja7.github.io/open-serial/demo/rhea-castell/",
+      "profile": "https://yashjadeja7.github.io/open-serial/demo/rhea-castell/author.json",
+      "role": "author"
+    }
+  ],
+  "cover": "cover.svg",
+  "cover_alt": "A small orange fox sitting on a river bank under two stone bridges, on a dark blue night.",
+  "tags": [
+    "fantasy",
+    "adventure",
+    "middle-grade",
+    "maps"
+  ],
+  "warnings": [
+    "peril"
+  ],
+  "status": "ongoing",
+  "rating": "all",
+  "rights": "© 2026 Rhea Castell. Example novel for the Open Serial author app, licensed CC BY 4.0.",
+  "links": [
+    {
+      "type": "community",
+      "title": "Seven Bridges readers' club",
+      "url": "https://community.example/seven-bridges"
+    }
+  ],
+  "copies": {
+    "allowed": true,
+    "bundles": [
+      {
+        "url": "the-cartographers-fox.zip",
+        "updated": "2026-11-28T23:33:11Z"
+      }
+    ]
+  },
+  "volumes": [
+    {
+      "id": "book-one",
+      "number": 1,
+      "title": "Book One: The Dotted Bridges"
+    }
+  ],
+  "connect": {
+    "page": "https://yashjadeja7.github.io/open-serial/demo/the-cartographers-fox/unlock",
+    "token": "https://yashjadeja7.github.io/open-serial/demo/the-cartographers-fox/unlock/token"
+  },
+  "offers": [
+    {
+      "id": "lantern-club",
+      "type": "subscription",
+      "title": "Lantern Club",
+      "description": "Read every early-access chapter while you're a member.",
+      "period": "month",
+      "tier": 1,
+      "giftable": true,
+      "price": [
+        {
+          "amount": 9900,
+          "currency": "INR"
+        },
+        {
+          "amount": 299,
+          "currency": "USD"
+        }
+      ]
+    },
+    {
+      "id": "book-one-bundle",
+      "type": "bundle",
+      "title": "All of Book One",
+      "volume": "book-one",
+      "price": [
+        {
+          "amount": 2400,
+          "currency": "INR",
+          "was": 3000,
+          "until": "2026-12-31T23:59:59+05:30"
+        },
+        {
+          "amount": 99,
+          "currency": "USD"
+        }
+      ]
+    },
+    {
+      "id": "wait-free",
+      "type": "wait",
+      "title": "Free every 23 hours",
+      "interval": "PT23H"
+    },
+    {
+      "id": "tip",
+      "type": "tip",
+      "title": "Buy Rhea a cup of tea",
+      "flexible": true,
+      "price": [
+        {
+          "amount": 2000,
+          "currency": "INR"
+        },
+        {
+          "amount": 100,
+          "currency": "USD"
+        }
+      ]
+    }
+  ],
+  "signature": "novel.json.sig",
+  "updated": "2026-11-28T23:33:11Z",
+  "total_entries": 5,
+  "total_chapters": 4,
+  "entries": [
+    {
+      "id": "sunday-chapters",
+      "type": "notice",
+      "title": "New chapters every Sunday",
+      "published": "2026-10-04T17:00:00+01:00",
+      "access": "free",
+      "content": "notices/sunday-chapters.md",
+      "content_hash": "sha256-vhhXMPjBZJ5+cmol3zpR9V86pXHogN5v2GpSnOHHpWQ="
+    },
+    {
+      "id": "the-map-with-no-ink",
+      "number": 1,
+      "volume": "book-one",
+      "title": "The Map with No Ink",
+      "published": "2026-10-04T18:00:00+01:00",
+      "access": "free",
+      "content": "chapters/the-map-with-no-ink.md",
+      "word_count": 226,
+      "extras": {
+        "notes": [
+          {
+            "text": "Thank you for reading the first chapter! Come and say hello in the [Seven Bridges readers' club](https://community.example/seven-bridges).",
+            "position": "after"
+          }
+        ]
+      },
+      "content_hash": "sha256-UoKVO+dzhzV9zNqVF2RSoiKvUfM3io4bdCM6E3xJjqM="
+    },
+    {
+      "id": "bridges-that-move",
+      "number": 2,
+      "volume": "book-one",
+      "title": "Bridges That Move",
+      "published": "2026-10-11T18:00:00+01:00",
+      "access": "free",
+      "content": "chapters/bridges-that-move.md",
+      "word_count": 152,
+      "content_hash": "sha256-6pUPjHRpB1Rwp0fEnf2ieerMWsZDaoBE44hsCydl9/g="
+    },
+    {
+      "id": "wrens-first-map",
+      "type": "extra",
+      "number": 2.5,
+      "label": "Side Story",
+      "volume": "book-one",
+      "title": "Wren's First Map",
+      "published": "2026-10-14T18:00:00+01:00",
+      "access": "free",
+      "content": "chapters/wrens-first-map.md",
+      "word_count": 70,
+      "content_hash": "sha256-qLyzTUUVTLWMg0S8QP2xegIgyQJ5vUkHu1kasHwF474="
+    },
+    {
+      "id": "the-toll-keeper",
+      "number": 3,
+      "volume": "book-one",
+      "title": "The Toll Keeper",
+      "published": "2026-11-15T18:00:00+00:00",
+      "access": "locked",
+      "price": [
+        {
+          "amount": 1000,
+          "currency": "INR"
+        },
+        {
+          "amount": 25,
+          "currency": "USD"
+        }
+      ],
+      "tier": 1,
+      "free_on": "2027-01-10T18:00:00+00:00",
+      "word_count": 82
+    }
+  ]
+}

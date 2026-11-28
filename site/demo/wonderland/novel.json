@@ -1,0 +1,70 @@
+{
+  "spec": "1.0",
+  "kind": "book",
+  "id": "urn:uuid:eb8b4511-6d75-4129-a56d-60eba0550f11",
+  "self": "https://yashjadeja7.github.io/open-serial/demo/wonderland/novel.json",
+  "page": "https://yashjadeja7.github.io/open-serial/demo/wonderland/",
+  "title": "Alice’s Adventures in Wonderland",
+  "summary": "Alice follows a White Rabbit down a rabbit-hole into a world where nothing behaves as it should.",
+  "language": "en",
+  "authors": [
+    {
+      "name": "Lewis Carroll",
+      "url": "https://yashjadeja7.github.io/open-serial/demo/lewis-carroll/",
+      "profile": "https://yashjadeja7.github.io/open-serial/demo/lewis-carroll/author.json",
+      "role": "author"
+    }
+  ],
+  "cover": "cover.svg",
+  "cover_alt": "A plain book cover with the title “Alice’s Adventures in Wonderland” and the author’s name.",
+  "tags": [
+    "classic",
+    "fantasy",
+    "children"
+  ],
+  "status": "completed",
+  "rating": "all",
+  "rights": "Public domain (first published 1865). This copy holds only the opening of each chapter, as example data for testing Open Serial apps.",
+  "related": [
+    {
+      "rel": "sequel",
+      "url": "https://yashjadeja7.github.io/open-serial/demo/looking-glass/novel.json",
+      "title": "Through the Looking-Glass"
+    }
+  ],
+  "copies": {
+    "allowed": true,
+    "bundles": [
+      {
+        "url": "wonderland.zip",
+        "updated": "2026-11-28T23:33:11Z"
+      }
+    ]
+  },
+  "signature": "novel.json.sig",
+  "updated": "2026-11-28T23:33:11Z",
+  "total_entries": 2,
+  "total_chapters": 2,
+  "entries": [
+    {
+      "id": "down-the-rabbit-hole",
+      "number": 1,
+      "title": "Down the Rabbit-Hole",
+      "published": "2026-08-01T10:00:00+01:00",
+      "access": "free",
+      "content": "chapters/down-the-rabbit-hole.md",
+      "word_count": 160,
+      "content_hash": "sha256-EHHRtpEqss5EMyOhEDzqZvXeN1B9qYKasTLgOon9o6s="
+    },
+    {
+      "id": "the-pool-of-tears",
+      "number": 2,
+      "title": "The Pool of Tears",
+      "published": "2026-08-01T10:00:00+01:00",
+      "access": "free",
+      "content": "chapters/the-pool-of-tears.md",
+      "word_count": 35,
+      "content_hash": "sha256-GdvvtdNoLJNX2Sfi/Shlmw+pRllyHUiufIs1/vP0lAg="
+    }
+  ]
+}

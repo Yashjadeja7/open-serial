@@ -1,0 +1,31 @@
+{
+  "spec": "1.0",
+  "kind": "author",
+  "self": "https://yashjadeja7.github.io/open-serial/demo/jane-austen/author.json",
+  "name": "Jane Austen",
+  "bio": "English novelist (1775–1817). Example profile made from public-domain works, for testing Open Serial apps; not connected to any estate or organisation.",
+  "page": "https://yashjadeja7.github.io/open-serial/demo/jane-austen/",
+  "location": "Hampshire, England",
+  "languages": [
+    "en"
+  ],
+  "links": [
+    {
+      "type": "website",
+      "title": "About these editions",
+      "url": "https://yashjadeja7.github.io/open-serial/demo/jane-austen/"
+    }
+  ],
+  "novels": [
+    "https://yashjadeja7.github.io/open-serial/demo/northanger-abbey/novel.json",
+    "https://yashjadeja7.github.io/open-serial/demo/pride-and-prejudice/novel.json"
+  ],
+  "keys": [
+    {
+      "id": "main",
+      "type": "ed25519",
+      "public_key": "icNHRSKhmU7MgP3YxnVxJjsWdh3zPnJIc0_YKMdDDO8",
+      "created": "2026-08-01T00:00:00Z"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "spec": "1.0",
+  "kind": "archive",
+  "novel": "https://yashjadeja7.github.io/open-serial/demo/the-adventures-of-sherlock-holmes/novel.json",
+  "entries": [
+    {
+      "id": "a-scandal-in-bohemia",
+      "number": 1,
+      "title": "A Scandal in Bohemia",
+      "published": "2026-10-02T19:00:00+01:00",
+      "access": "free",
+      "content": "chapters/a-scandal-in-bohemia.md",
+      "word_count": 61,
+      "content_hash": "sha256-UIC2cOmUGnJR674P8Ud7gr1djW5TBB+U8hDQzSOfSD0="
+    },
+    {
+      "id": "the-red-headed-league",
+      "number": 2,
+      "title": "The Red-Headed League",
+      "published": "2026-10-09T19:00:00+01:00",
+      "access": "free",
+      "content": "chapters/the-red-headed-league.md",
+      "word_count": 75,
+      "content_hash": "sha256-nhXSLZfNqqLro5U4Y49Symt7sE6ZPyhzniim40O0qAY="
+    }
+  ]
+}

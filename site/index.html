@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Serial</title>
+<meta name="description" content="An open standard for web novels. Authors own their page and get paid directly. Readers follow novels from any app. Nobody is locked in.">
+<link rel="alternate" type="application/vnd.openserial+json" href="demo/featured.json" title="Stories to try">
+<style>
+:root {
+  --bg: #fbfaf7; --surface: #ffffff; --text: #1f1d1a; --muted: #5d5850; --line: #e6e1d8;
+  --accent: #2456a6; --accent-text: #ffffff; --accent-soft: #e8eefa; --good: #1d7a46;
+  --radius: 14px; --max: 68rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #161513; --surface: #1f1e1b; --text: #eeebe5; --muted: #aaa398; --line: #34312c; --accent: #8db4f0; --accent-text: #10131a; --accent-soft: #1d2a40; --good: #6fcf97; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); }
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 16px; }
+header.top { border-bottom: 1px solid var(--line); }
+header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: .8rem; padding-bottom: .8rem; flex-wrap: wrap; }
+.brand { font-weight: 700; text-decoration: none; color: var(--text); font-size: 1.1rem; }
+nav.top a { margin-left: 1rem; text-decoration: none; color: var(--muted); }
+nav.top a:hover { color: var(--accent); }
+.hero { padding: 4rem 0 3rem; }
+.hero h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1.15; margin: 0 0 1rem; max-width: 22ch; }
+.hero p.lead { font-size: 1.2rem; color: var(--muted); max-width: 46ch; margin: 0 0 1.8rem; }
+.actions { display: flex; gap: .8rem; flex-wrap: wrap; }
+.btn { display: inline-block; padding: .75rem 1.2rem; border-radius: 999px; text-decoration: none; font-weight: 600; border: 1px solid var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-text); }
+.btn.ghost { color: var(--accent); background: transparent; }
+section { padding: 2.8rem 0; border-top: 1px solid var(--line); }
+section h2 { font-family: Georgia, serif; font-size: 1.8rem; margin: 0 0 1rem; }
+.grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.3rem; }
+.card h3 { margin: 0 0 .4rem; font-size: 1.15rem; }
+.card p { margin: .3rem 0 .8rem; color: var(--muted); }
+.card .links a { margin-right: .9rem; font-weight: 600; }
+.steps { counter-reset: s; list-style: none; padding: 0; }
+.steps li { counter-increment: s; position: relative; padding-left: 2.6rem; margin-bottom: 1rem; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: .05rem; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; display: grid; place-items: center; }
+.vision { font-family: Georgia, serif; font-size: 1.15rem; max-width: 44rem; }
+.vision p { margin: 0 0 1rem; }
+.pill { display: inline-block; font-size: .8rem; padding: .1rem .55rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; margin-right: .3rem; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+th, td { text-align: left; padding: .55rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+.table-wrap { overflow-x: auto; }
+.novels { list-style: none; padding: 0; display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
+.novels li a { display: block; text-decoration: none; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .9rem 1rem; height: 100%; }
+.novels li a:hover { border-color: var(--accent); }
+.novels strong { display: block; }
+.novels span { color: var(--muted); font-size: .92rem; }
+.stat { font-size: 2rem; font-weight: 700; color: var(--good); line-height: 1; }
+code { background: var(--accent-soft); padding: .05rem .35rem; border-radius: 5px; font-size: .9em; }
+pre { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: .9rem 1rem; overflow-x: auto; font-size: .9rem; }
+footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; color: var(--muted); font-size: .95rem; }
+@media (max-width: 40rem) { nav.top a { margin: 0 .9rem 0 0; } .hero { padding: 2.5rem 0 2rem; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./">Open Serial</a>
+    <nav class="top" aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#projects">Projects</a>
+      <a href="#try">Try it</a>
+      <a href="#build">Build on it</a>
+      <a href="https://github.com/Yashjadeja7/open-serial">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <h1>An open standard for web novels.</h1>
+    <p class="lead">Authors own their novel page and get paid directly. Readers follow novels from any app and keep one Library. Nobody is locked in.</p>
+    <div class="actions">
+      <a class="btn primary" href="https://yashjadeja7.github.io/open-serial-reader/">Try the reader app</a>
+      <a class="btn ghost" href="https://github.com/Yashjadeja7/open-serial/blob/main/spec/README.md">Read the standard</a>
+      <a class="btn ghost" href="https://github.com/Yashjadeja7/open-serial-author">Get the author app</a>
+    </div>
+  </div>
+
+  <section id="why">
+    <div class="wrap">
+      <h2>Why this exists</h2>
+      <div class="vision">
+        <p>This project is my way of giving back to the web novel community.</p>
+        <p>Web novels are where I had my greatest adventures, where I found my calling, and the medium that has brought me the most joy. I want their future to be open and solid: a thriving ecosystem, not something locked inside a few apps until it fades away.</p>
+        <p>Anyone should be able to create and find readers easily. Creators should earn fairly, in the best way possible, without predatory contracts. And the stories should outlast us: the adventures we all love should never disappear because a platform shut down.</p>
+        <p>It all comes from a place of love, and nothing else.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p>Podcasts are the model: anyone can host a show, any app can follow it, and you can switch apps without losing anything. Open Serial does the same for serialized writing.</p>
+      <ol class="steps">
+        <li><strong>Authors publish files they own.</strong> A novel is a small table of contents (<code>novel.json</code>) plus chapter files, on any website, even free hosting. The author keeps every right and can move whenever they like, taking their readers along.</li>
+        <li><strong>Readers follow from any app.</strong> Paste the author's page link, press Follow, and new chapters show up in your Library. Export your Library at any time and take it to another app.</li>
+        <li><strong>Money goes straight to the author.</strong> Early access, subscriptions with tiers, passes, free-after-waiting, bundles, whole books, tips, paid narration, gifts, coins, in any combination. Reader apps never hold the money.</li>
+        <li><strong>Built to last.</strong> Signatures prove a copy really comes from its author, and authors can let anyone keep permanent copies (mirrors, peer to peer), so stories survive any website.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="wrap">
+      <h2>The three projects</h2>
+      <div class="grid">
+        <div class="card">
+          <span class="pill">Standard</span>
+          <h3>Open Serial spec</h3>
+          <p>The rules, in plain words: core files, chapter text, readers, community, monetization and permanence. Machine-checkable schemas, a validator, reference code, examples and end-to-end tests.</p>
+          <div class="links"><a href="https://github.com/Yashjadeja7/open-serial">Repository</a><a href="https://github.com/Yashjadeja7/open-serial/blob/main/spec/README.md">Read the spec</a></div>
+        </div>
+        <div class="card">
+          <span class="pill">Live</span>
+          <h3>Serial Reader</h3>
+          <p>A reader web app: follow novels from any author's site, read with read-aloud and dark mode, see new chapters, save and move your Library. Plain HTML, CSS and JavaScript.</p>
+          <div class="links"><a href="https://yashjadeja7.github.io/open-serial-reader/">Open the live app</a><a href="https://github.com/Yashjadeja7/open-serial-reader">Repository</a></div>
+        </div>
+        <div class="card">
+          <span class="pill">Run locally</span>
+          <h3>Writing desk (author app)</h3>
+          <p>Write chapters, schedule them, set prices, add your seal, and press Publish to get a folder you upload anywhere. It runs on your own computer, so your work never leaves it until you upload.</p>
+          <div class="links"><a href="https://github.com/Yashjadeja7/open-serial-author">Repository</a><a href="https://github.com/Yashjadeja7/open-serial-author#start-it">How to start it</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="try">
+    <div class="wrap">
+      <h2>Try it now</h2>
+      <p>These novels were published <em>by the author app</em> and are read <em>by the reader app</em>: two independent programs agreeing through the standard. Tap one to open it in the live reader, then press Follow.</p>
+      <ul class="novels" id="novels">
+        <li><a href="https://yashjadeja7.github.io/open-serial-reader/">Open the reader app <span>and choose "Stories to try"</span></a></li>
+      </ul>
+      <p style="margin-top:1.2rem">Want to publish your own? Start the author app on your computer:</p>
+      <pre>git clone https://github.com/Yashjadeja7/open-serial-author
+cd open-serial-author
+npm start          # then open http://localhost:5180</pre>
+    </div>
+  </section>
+
+  <section id="tested">
+    <div class="wrap">
+      <h2>Tested end to end</h2>
+      <div class="grid">
+        <div class="card"><div class="stat">340+</div><p>automated tests for the standard: schemas, chapter text, rules, signatures, money, metrics, scale.</p></div>
+        <div class="card"><div class="stat">720</div><p>random publishes in one run: after every one, the reader app saw exactly what the author intended.</p></div>
+        <div class="card"><div class="stat">2 apps</div><p>clicked through in a real browser: write, publish, follow, read, early access, schedules, edits, hostile text.</p></div>
+      </div>
+      <p>Every bug the tests found, and how it was fixed: <a href="https://github.com/Yashjadeja7/open-serial/blob/main/interop/FINDINGS.md">findings</a>. Every unusual situation and the test that checks it: <a href="https://github.com/Yashjadeja7/open-serial/blob/main/spec/edge-cases.md">edge cases</a>.</p>
+    </div>
+  </section>
+
+  <section id="build">
+    <div class="wrap">
+      <h2>Build on it</h2>
+      <p>No permission, account or payment is needed to build an app, host or tool for Open Serial.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>You are</th><th>Start here</th></tr></thead>
+          <tbody>
+            <tr><td>An author</td><td><a href="https://github.com/Yashjadeja7/open-serial/blob/main/docs/authors.md">Publishing guide</a> · <a href="https://github.com/Yashjadeja7/open-serial-author">Author app</a></td></tr>
+            <tr><td>A reader-app maker</td><td><a href="https://github.com/Yashjadeja7/open-serial/blob/main/docs/app-makers.md">App-maker guide</a> · <a href="https://github.com/Yashjadeja7/open-serial/blob/main/tests/vectors/serial-markdown.json">Text test vectors</a> · <a href="https://github.com/Yashjadeja7/open-serial-reader">Reader app source</a></td></tr>
+            <tr><td>A host or platform</td><td><a href="https://github.com/Yashjadeja7/open-serial/blob/main/spec/5-monetization.md">Monetization and the connect flow</a> · <a href="https://github.com/Yashjadeja7/open-serial/blob/main/spec/6-permanence.md">Permanence</a></td></tr>
+            <tr><td>Curious about the words</td><td><a href="https://github.com/Yashjadeja7/open-serial/blob/main/spec/terms.md">Terms in plain words</a></td></tr>
+            <tr><td>Checking files</td><td><code>node tools/validate.js &lt;folder&gt;</code> in the spec repo</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="status">
+    <div class="wrap">
+      <h2>Status</h2>
+      <p><strong>1.0 release candidate.</strong> The standard is complete and tested, and has been proven with two real apps. It becomes 1.0 final after more real-world use without breaking changes. Still to decide: the final name, whether a shared coin wallet is allowed (legal advice), how tax is shown, and age checks.</p>
+      <p><strong>License:</strong> free and open. The spec is under CC BY 4.0 and all code under Apache 2.0. Anyone may implement the standard, and authors always keep the rights to their own novels.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Open Serial (working name) · <a href="https://github.com/Yashjadeja7/open-serial">Standard</a> · <a href="https://github.com/Yashjadeja7/open-serial-reader">Reader</a> · <a href="https://github.com/Yashjadeja7/open-serial-author">Author app</a> · Made with love for the web novel community.</div>
+</footer>
+
+<script>
+  // Demo novels published by the author app; each opens in the live reader app.
+  fetch('demo-novels.json').then((r) => (r.ok ? r.json() : [])).then((novels) => {
+    if (!novels.length) return;
+    const list = document.getElementById('novels');
+    list.replaceChildren(...novels.map((n) => {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = 'https://yashjadeja7.github.io/open-serial-reader/#/open?link=' + encodeURIComponent(n.page);
+      const t = document.createElement('strong'); t.textContent = n.title;
+      const s = document.createElement('span'); s.textContent = 'by ' + n.author;
+      a.append(t, s); li.append(a); return li;
+    }));
+  }).catch(() => {});
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "spec": "1.0",
+  "kind": "author",
+  "self": "https://yashjadeja7.github.io/open-serial/demo/arthur-conan-doyle/author.json",
+  "name": "Arthur Conan Doyle",
+  "bio": "Scottish writer and doctor (1859–1930). Example profile made from public-domain works, for testing Open Serial apps; not connected to any estate or organisation.",
+  "page": "https://yashjadeja7.github.io/open-serial/demo/arthur-conan-doyle/",
+  "location": "Edinburgh, Scotland",
+  "languages": [
+    "en"
+  ],
+  "novels": [
+    "https://yashjadeja7.github.io/open-serial/demo/the-adventures-of-sherlock-holmes/novel.json"
+  ],
+  "keys": [
+    {
+      "id": "main",
+      "type": "ed25519",
+      "public_key": "icNHRSKhmU7MgP3YxnVxJjsWdh3zPnJIc0_YKMdDDO8",
+      "created": "2026-08-01T00:00:00Z"
+    }
+  ]
+}

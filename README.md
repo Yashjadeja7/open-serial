@@ -2,7 +2,9 @@
 
 **An open standard for web novels.** Authors own their novel page and get paid directly. Readers follow novels from any app. Nobody is locked in.
 
-> Status: **1.0 release candidate.** Complete and tested; becomes final once a real reader app and author host are built on it.
+> **Website and live demo:** https://yashjadeja7.github.io/open-serial/ · **Reader app:** [open-serial-reader](https://github.com/Yashjadeja7/open-serial-reader) ([live](https://yashjadeja7.github.io/open-serial-reader/)) · **Author app:** [open-serial-author](https://github.com/Yashjadeja7/open-serial-author)
+>
+> Status: **1.0 release candidate.** Complete, tested, and proven with two real apps.
 
 ## Why this exists
 
@@ -54,8 +56,8 @@ node tools/validate.js examples        # check the example files
 
 ## Roadmap
 
-1. **Spec**: 1.0 release candidate ← *we are here*
-2. **Reader app and author host** (separate repos): prove the spec in real use, then mark it 1.0 final
+1. **Spec**: 1.0 release candidate ← *done*
+2. **Reader app and author app** (separate repos, built and tested end to end) ← *done*; more real-world use, then 1.0 final
 3. **Payments**: connect pages, author dashboard, split payments
 
 ## License

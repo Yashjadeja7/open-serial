@@ -29,4 +29,4 @@ Every problem the cross-app tests found, where it was, and what was done. "Test 
 
 ## Round 2
 
-*(After the fixes above: everything re-run from scratch. See below once complete.)*
+Skipped for now at the project owner's request. After the fixes above, a quick regression run (journey and multi-author scenarios, 18 tests) passed. Re-run everything any time with `npm test` and `npm run test:ui` in this folder.

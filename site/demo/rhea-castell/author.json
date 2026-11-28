@@ -1,0 +1,37 @@
+{
+  "spec": "1.0",
+  "kind": "author",
+  "self": "https://yashjadeja7.github.io/open-serial/demo/rhea-castell/author.json",
+  "name": "Rhea Castell",
+  "bio": "Writes small adventures about maps, rivers and the animals who read them. Example author for the Open Serial author app.",
+  "avatar": "avatar.svg",
+  "avatar_alt": "A folded paper map with a red pin, drawn on a pale green circle.",
+  "page": "https://yashjadeja7.github.io/open-serial/demo/rhea-castell/",
+  "location": "Somewhere near a river",
+  "languages": [
+    "en"
+  ],
+  "links": [
+    {
+      "type": "newsletter",
+      "title": "Rhea's letters",
+      "url": "https://yashjadeja7.github.io/open-serial/demo/rhea-castell/letters"
+    },
+    {
+      "type": "support",
+      "title": "Support my writing",
+      "url": "https://yashjadeja7.github.io/open-serial/demo/rhea-castell/support"
+    }
+  ],
+  "novels": [
+    "https://yashjadeja7.github.io/open-serial/demo/the-cartographers-fox/novel.json"
+  ],
+  "keys": [
+    {
+      "id": "main",
+      "type": "ed25519",
+      "public_key": "icNHRSKhmU7MgP3YxnVxJjsWdh3zPnJIc0_YKMdDDO8",
+      "created": "2026-10-01T00:00:00Z"
+    }
+  ]
+}

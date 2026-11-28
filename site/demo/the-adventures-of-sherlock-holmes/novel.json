@@ -1,0 +1,77 @@
+{
+  "spec": "1.0",
+  "kind": "novel",
+  "id": "urn:uuid:92f9b340-92c0-4c59-a6f0-fc11d9eb27dc",
+  "self": "https://yashjadeja7.github.io/open-serial/demo/the-adventures-of-sherlock-holmes/novel.json",
+  "page": "https://yashjadeja7.github.io/open-serial/demo/the-adventures-of-sherlock-holmes/",
+  "title": "The Adventures of Sherlock Holmes",
+  "summary": "Twelve cases of the world’s first consulting detective, told by his friend Dr Watson.",
+  "language": "en",
+  "authors": [
+    {
+      "name": "Arthur Conan Doyle",
+      "url": "https://yashjadeja7.github.io/open-serial/demo/arthur-conan-doyle/",
+      "profile": "https://yashjadeja7.github.io/open-serial/demo/arthur-conan-doyle/author.json",
+      "role": "author"
+    }
+  ],
+  "cover": "cover.svg",
+  "cover_alt": "A plain book cover with the title “The Adventures of Sherlock Holmes” and the author’s name.",
+  "tags": [
+    "classic",
+    "mystery",
+    "detective"
+  ],
+  "warnings": [
+    "violence",
+    "death"
+  ],
+  "status": "ongoing",
+  "rating": "teen",
+  "rights": "Public domain (first published 1892). This copy holds only the opening of each chapter, as example data for testing Open Serial apps.",
+  "copies": {
+    "allowed": true,
+    "bundles": [
+      {
+        "url": "the-adventures-of-sherlock-holmes.zip",
+        "updated": "2026-11-28T23:33:11Z"
+      }
+    ]
+  },
+  "signature": "novel.json.sig",
+  "updated": "2026-11-28T23:33:11Z",
+  "total_entries": 4,
+  "total_chapters": 4,
+  "archives": [
+    {
+      "url": "archive-001.json",
+      "from": 1,
+      "to": 2,
+      "count": 2,
+      "updated": "2026-11-28T23:33:11Z",
+      "hash": "sha256-baMUUpYCpJYFI+emflvxmbKxSDhXq5EJWkx0MiV9qjk="
+    }
+  ],
+  "entries": [
+    {
+      "id": "a-case-of-identity",
+      "number": 3,
+      "title": "A Case of Identity",
+      "published": "2026-10-16T19:00:00+01:00",
+      "access": "free",
+      "content": "chapters/a-case-of-identity.md",
+      "word_count": 34,
+      "content_hash": "sha256-Ayr9m3AoikwiNaSl/OUfDRKgoCo10V3U8kxeWCCuuZ4="
+    },
+    {
+      "id": "the-boscombe-valley-mystery",
+      "number": 4,
+      "title": "The Boscombe Valley Mystery",
+      "published": "2026-10-23T19:00:00+01:00",
+      "access": "free",
+      "content": "chapters/the-boscombe-valley-mystery.md",
+      "word_count": 70,
+      "content_hash": "sha256-GRka6bPIn1eBOKlrRH2ZpUdr1MktocR93SoPTYm8B5g="
+    }
+  ]
+}
