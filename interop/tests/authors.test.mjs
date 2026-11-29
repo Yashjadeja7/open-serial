@@ -15,7 +15,7 @@ test('one author, three novels: the reader lists them all from the profile, each
   // The Arabic novel is an official translation of the first.
   w.update(a, (p) => { p.novel.translations = [{ language: 'ar', url: 'https://mira.example/ar/novel.json' }]; });
   w.update(c, (p) => { p.novel.original = { language: 'en', url: 'https://salt.example/novel.json' }; });
-  const res = w.publish(T0);
+  const res = await w.publish(T0);
   assert.equal(res.written, true, JSON.stringify(res.problems.filter((p) => p.level === 'error')));
   const v = w.validate(T0);
   assert.deepEqual(v.errors, []);
@@ -51,7 +51,7 @@ test('an author without a seal still publishes; the reader shows the novel as un
   try {
     const s = u.createNovel({ title: 'Unsigned Story', address: 'https://unsigned.example/', copies: { allowed: false, bundle: false } });
     u.addEntry(s, { title: 'Start', number: 1, published: at(T0, { days: -1 }) });
-    const res = u.publish(T0);
+    const res = await u.publish(T0);
     assert.equal(res.written, true, JSON.stringify(res.problems.filter((p) => p.level === 'error')));
     assert.deepEqual(u.validate(T0).errors, []);
     const loaded = await u.load('https://unsigned.example/novel.json');

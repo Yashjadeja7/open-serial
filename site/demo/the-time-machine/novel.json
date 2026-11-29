@@ -1,0 +1,96 @@
+{
+  "spec": "1.0",
+  "kind": "novel",
+  "id": "urn:uuid:6d465ee8-0857-4851-a396-9daf3f3aef1b",
+  "self": "https://yashjadeja7.github.io/open-serial/demo/the-time-machine/novel.json",
+  "page": "https://yashjadeja7.github.io/open-serial/demo/the-time-machine/",
+  "title": "The Time Machine",
+  "summary": "A Victorian inventor tells his dinner guests where he has been: eight hundred thousand years into the future.",
+  "language": "en",
+  "authors": [
+    {
+      "name": "H. G. Wells",
+      "url": "https://yashjadeja7.github.io/open-serial/demo/h-g-wells/",
+      "profile": "https://yashjadeja7.github.io/open-serial/demo/h-g-wells/author.json",
+      "role": "author"
+    }
+  ],
+  "cover": "cover.svg",
+  "cover_alt": "A plain book cover with the title “The Time Machine” and the author’s name.",
+  "tags": [
+    "classic",
+    "science fiction",
+    "time travel"
+  ],
+  "warnings": [
+    "peril"
+  ],
+  "status": "ongoing",
+  "rating": "teen",
+  "rights": "Public domain (first published 1895). This example copy holds the full text of the first chapters, for testing Open Serial apps.",
+  "copies": {
+    "allowed": true,
+    "bundles": [
+      {
+        "url": "the-time-machine.zip",
+        "updated": "2026-11-29T00:37:42Z"
+      }
+    ]
+  },
+  "signature": "novel.json.sig",
+  "updated": "2026-11-29T00:37:42Z",
+  "total_entries": 5,
+  "total_chapters": 5,
+  "entries": [
+    {
+      "id": "chapter-1",
+      "number": 1,
+      "title": "I",
+      "published": "2026-09-05T09:00:00+01:00",
+      "access": "free",
+      "content": "chapters/chapter-1.md",
+      "word_count": 3010,
+      "content_hash": "sha256-rU/DV2dNSHQCU6659xoLRKG+BEpGKYIzvzjK/3qJT/o="
+    },
+    {
+      "id": "chapter-2",
+      "number": 2,
+      "title": "II",
+      "published": "2026-09-12T09:00:00+01:00",
+      "access": "free",
+      "content": "chapters/chapter-2.md",
+      "word_count": 1987,
+      "content_hash": "sha256-OLp05fb9CKQsmDHU195PfCxSz/L90idWRhnjR/SvuwU="
+    },
+    {
+      "id": "chapter-3",
+      "number": 3,
+      "title": "III",
+      "published": "2026-09-19T09:00:00+01:00",
+      "access": "free",
+      "content": "chapters/chapter-3.md",
+      "word_count": 2085,
+      "content_hash": "sha256-tQrIxYqeST6XqSEVet6rZ5/+Aj1ROeGR93n0RApLLjk="
+    },
+    {
+      "id": "chapter-4",
+      "number": 4,
+      "title": "IV",
+      "published": "2026-09-26T09:00:00+01:00",
+      "access": "free",
+      "content": "chapters/chapter-4.md",
+      "word_count": 3832,
+      "content_hash": "sha256-2K8lu7KvMhBXef+4CsCyQIzyP+eQB1gnXaZqVZjh1iU="
+    },
+    {
+      "id": "chapter-5",
+      "number": 5,
+      "title": "V",
+      "published": "2026-10-03T09:00:00+01:00",
+      "access": "free",
+      "content": "chapters/chapter-5.md",
+      "word_count": 6482,
+      "content_hash": "sha256-wCK/7xLthiqbQ9UurnVCFvlrPn6s/nKyhgRE8PRuf60="
+    }
+  ]
+}

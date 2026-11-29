@@ -13,8 +13,8 @@ test.after(() => w.close());
 let slug;
 const ids = {};
 
-function publishOk(now, label) {
-  const res = w.publish(now);
+async function publishOk(now, label) {
+  const res = await w.publish(now);
   const errors = res.problems.filter((p) => p.level === 'error');
   assert.equal(res.written, true, `${label}: author app refused to publish: ${JSON.stringify(errors)}`);
   const v = w.validate(now);
@@ -30,7 +30,7 @@ test('1. author creates a novel; reader finds it from the web page, verifies it,
   ids.c1 = w.addEntry(slug, { title: 'The Lamplighter', number: 1, volume: 'book-one', published: at(T0, { days: -3 }), text: 'The *first* chapter.\n\n* * *\n\nA second scene.\n' });
   ids.c2 = w.addEntry(slug, { title: 'The Bridge', number: 2, volume: 'book-one', published: at(T0, { days: -2 }) });
   ids.side = w.addEntry(slug, { title: 'Before the Lamps', type: 'extra', label: 'Side Story', number: 2.5, volume: 'book-one', published: at(T0, { days: -1 }) });
-  const { v } = publishOk(T0, 'first publish');
+  const { v } = await publishOk(T0, 'first publish');
   assert.equal(v.signed.length, 1, 'novel is signed');
   assert.equal(v.verified.length, 1, 'novel is verified to its author profile');
 
@@ -60,7 +60,7 @@ test('1. author creates a novel; reader finds it from the web page, verifies it,
 
 test('2. publishing again with no changes changes nothing (no false "new" for readers)', async () => {
   const before = w.exportSnapshot();
-  publishOk(at(T0, { hours: 1 }), 'republish');
+  await publishOk(at(T0, { hours: 1 }), 'republish');
   const after = w.exportSnapshot();
   const changed = [...after].filter(([f, h]) => before.get(f) !== h).map(([f]) => f);
   assert.deepEqual(changed, [], 'byte-identical files');
@@ -70,7 +70,7 @@ test('2. publishing again with no changes changes nothing (no false "new" for re
 
 test('3. a new chapter shows up as new, and only it', async () => {
   ids.c3 = w.addEntry(slug, { title: 'The Ferry', number: 3, volume: 'book-one', published: at(T0, { days: 1 }) });
-  publishOk(at(T0, { days: 1 }), 'new chapter');
+  await publishOk(at(T0, { days: 1 }), 'new chapter');
   const loaded = await w.load(NOVEL);
   assert.deepEqual(titles(w.newFor(NOVEL, loaded.entries)), ['The Ferry']);
   w.see(NOVEL, loaded.entries);
@@ -78,7 +78,7 @@ test('3. a new chapter shows up as new, and only it', async () => {
 
 test('4. a small edit makes revision 2, not "revised", not new', async () => {
   w.editText(slug, ids.c2, 'The text of The Bridge, with a typo fixed.\n', { note: 'Typo' });
-  publishOk(at(T0, { days: 1, hours: 2 }), 'small edit');
+  await publishOk(at(T0, { days: 1, hours: 2 }), 'small edit');
   const loaded = await w.load(NOVEL);
   const c2 = loaded.entries.find((e) => e.id === ids.c2);
   assert.equal(c2.revision.number, 2);
@@ -91,7 +91,7 @@ test('4. a small edit makes revision 2, not "revised", not new', async () => {
 
 test('5. a story-changing edit is marked major, with the note', async () => {
   w.editText(slug, ids.c1, 'The *first* chapter, rewritten.\n\n* * *\n\nA second scene.\n', { note: 'New ending', major: true });
-  publishOk(at(T0, { days: 1, hours: 3 }), 'major edit');
+  await publishOk(at(T0, { days: 1, hours: 3 }), 'major edit');
   const loaded = await w.load(NOVEL);
   const c1 = loaded.entries.find((e) => e.id === ids.c1);
   assert.equal(c1.revision.major, true);
@@ -101,14 +101,14 @@ test('5. a story-changing edit is marked major, with the note', async () => {
 
 test('6. a scheduled chapter stays invisible (no text leak) until its time, then appears as new', async () => {
   ids.c4 = w.addEntry(slug, { title: 'The Signal', number: 4, volume: 'book-one', published: at(T0, { days: 3 }), text: 'SECRET-SCHEDULED-TEXT\n' });
-  publishOk(at(T0, { days: 2 }), 'before schedule');
+  await publishOk(at(T0, { days: 2 }), 'before schedule');
   let loaded = await w.load(NOVEL);
   assert.ok(!loaded.entries.some((e) => e.id === ids.c4), 'not listed early');
   for (const [file] of w.exportSnapshot()) {
     const bytes = w.exportFile('https://' + file.split(/[\\/]/).join('/'));
     if (bytes) assert.ok(!bytes.toString('utf8').includes('SECRET-SCHEDULED-TEXT'), `scheduled text leaked in ${file}`);
   }
-  publishOk(at(T0, { days: 3 }), 'at schedule');
+  await publishOk(at(T0, { days: 3 }), 'at schedule');
   loaded = await w.load(NOVEL);
   assert.deepEqual(titles(w.newFor(NOVEL, loaded.entries)), ['The Signal']);
   w.see(NOVEL, loaded.entries);
@@ -131,7 +131,7 @@ test('7. early access with every way to pay; text never public; becomes free on 
     price: [{ amount: 1000, currency: 'INR' }, { amount: 10, currency: 'coins', issuer: 'https://wallet.example' }], free_on: at(T0, { days: 10 }),
     text: 'SECRET-PAID-TEXT\n',
   });
-  publishOk(at(T0, { days: 4 }), 'early access');
+  await publishOk(at(T0, { days: 4 }), 'early access');
   let loaded = await w.load(NOVEL);
   const c5 = loaded.entries.find((e) => e.id === ids.c5);
   assert.equal(c5.access, 'locked');
@@ -145,7 +145,7 @@ test('7. early access with every way to pay; text never public; becomes free on 
   for (const o of reader.offers.unlockOptions(loaded.data, c5)) assert.equal(typeof reader.money.describeOption(o, { currency: 'INR' }, at(T0, { days: 4 })), 'object');
   w.see(NOVEL, loaded.entries);
 
-  publishOk(at(T0, { days: 11 }), 'after free_on');
+  await publishOk(at(T0, { days: 11 }), 'after free_on');
   loaded = await w.load(NOVEL);
   const freed = loaded.entries.find((e) => e.id === ids.c5);
   assert.equal(freed.access, 'free');
@@ -158,26 +158,26 @@ test('7. early access with every way to pay; text never public; becomes free on 
 test('8. deleting a chapter: the reader moves on by number; the old id is never reused', async () => {
   w.lib = reader.library.setProgress(w.lib, NOVEL, { entry: ids.c3, position: 0.5, now: at(T0, { days: 11 }) });
   w.deleteEntry(slug, ids.c3);
-  publishOk(at(T0, { days: 12 }), 'after delete');
+  await publishOk(at(T0, { days: 12 }), 'after delete');
   const loaded = await w.load(NOVEL);
   const ch = w.chapters(loaded).filter((e) => e.type !== 'extra');
   assert.ok(!ch.some((e) => e.id === ids.c3));
   assert.equal(reader.novel.nextAfterDeleted(ch, 3).id, ids.c4, 'next chapter by number');
   const again = w.addEntry(slug, { title: 'The Ferry', number: 3.1, volume: 'book-one', published: at(T0, { days: 12 }) });
   assert.notEqual(again, ids.c3, 'retired id not reused');
-  publishOk(at(T0, { days: 12, hours: 1 }), 'same title again');
+  await publishOk(at(T0, { days: 12, hours: 1 }), 'same title again');
 });
 
 test('9. hostile chapter text: the author app blocks what the spec forbids; the reader draws the rest safely', async () => {
   const bad = w.addEntry(slug, { title: 'Bad Pictures', number: 7, published: at(T0, { days: 13 }), text: '![x](/\\evil.example/a.png)\n' });
-  const refused = w.publish(at(T0, { days: 13 }));
+  const refused = await w.publish(at(T0, { days: 13 }));
   assert.equal(refused.written, false, 'picture link leaving the host must stop publishing');
   assert.ok(refused.problems.some((p) => p.level === 'error' && /relative link|same host/i.test(p.message)), JSON.stringify(refused.problems));
   w.editText(slug, bad, '![a cat](https://evil.example/cat.png)\n');
-  assert.equal(w.publish(at(T0, { days: 13 })).written, false, 'a picture from another site must stop publishing too');
+  assert.equal((await w.publish(at(T0, { days: 13 }))).written, false, 'a picture from another site must stop publishing too');
   // What remains is allowed (with warnings): HTML, story links, thousands of markers. The reader must draw it as text.
   w.editText(slug, bad, '<script>alert(1)</script>\n\n<img src=x onerror=alert(1)>\n\n[click](https://evil.example)\n\n' + '*a '.repeat(3000) + '\n');
-  publishOk(at(T0, { days: 13 }), 'hostile text with only warnings');
+  await publishOk(at(T0, { days: 13 }), 'hostile text with only warnings');
   const loaded = await w.load(NOVEL);
   const entry = loaded.entries.find((e) => e.id === bad);
   const t = await reader.service.loadChapterText(entry);
@@ -230,7 +230,7 @@ test('13. tampering with a published chapter is caught by the reader', async () 
   fs.appendFileSync(file, '\nBuy cheap coins at scam.example!\n');
   const t = await reader.service.loadChapterText(c2);
   assert.equal(t.error, 'altered');
-  publishOk(at(T0, { days: 15 }), 'repair by publishing again');
+  await publishOk(at(T0, { days: 15 }), 'repair by publishing again');
   assert.equal((await reader.service.loadChapterText(c2)).error, undefined);
 });
 

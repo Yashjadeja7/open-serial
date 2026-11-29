@@ -102,9 +102,10 @@ export async function makeWorld({ authorName = 'Test Author', authorHost = 'auth
         p.retiredIds = [...new Set([...(p.retiredIds || []), id])];
       });
     },
-    check: (now) => prepare(store, { now, keysDir }),
-    publish(now) {
-      const res = publish(store, { now, keysDir, outDir });
+    check: (now) => prepare(store, { now, keysDir }), // a promise in newer author app versions
+    // The author app's publish step is asynchronous (it also runs in the browser).
+    async publish(now) {
+      const res = await publish(store, { now, keysDir, outDir });
       reader.net.setTestHosts(server.hosts(), server.base);
       return res;
     },

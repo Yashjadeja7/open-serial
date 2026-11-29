@@ -1,6 +1,6 @@
 {
   "spec": "1.0",
-  "kind": "book",
+  "kind": "novel",
   "id": "urn:uuid:eb8b4511-6d75-4129-a56d-60eba0550f11",
   "self": "https://yashjadeja7.github.io/open-serial/demo/wonderland/novel.json",
   "page": "https://yashjadeja7.github.io/open-serial/demo/wonderland/",
@@ -22,29 +22,22 @@
     "fantasy",
     "children"
   ],
-  "status": "completed",
+  "status": "ongoing",
   "rating": "all",
-  "rights": "Public domain (first published 1865). This copy holds only the opening of each chapter, as example data for testing Open Serial apps.",
-  "related": [
-    {
-      "rel": "sequel",
-      "url": "https://yashjadeja7.github.io/open-serial/demo/looking-glass/novel.json",
-      "title": "Through the Looking-Glass"
-    }
-  ],
+  "rights": "Public domain (first published 1865). This example copy holds the full text of the first chapters, for testing Open Serial apps.",
   "copies": {
     "allowed": true,
     "bundles": [
       {
         "url": "wonderland.zip",
-        "updated": "2026-11-29T00:08:56Z"
+        "updated": "2026-11-29T00:37:42Z"
       }
     ]
   },
   "signature": "novel.json.sig",
-  "updated": "2026-11-29T00:08:56Z",
-  "total_entries": 2,
-  "total_chapters": 2,
+  "updated": "2026-11-29T00:37:42Z",
+  "total_entries": 6,
+  "total_chapters": 6,
   "entries": [
     {
       "id": "down-the-rabbit-hole",
@@ -53,8 +46,8 @@
       "published": "2026-08-01T10:00:00+01:00",
       "access": "free",
       "content": "chapters/down-the-rabbit-hole.md",
-      "word_count": 160,
-      "content_hash": "sha256-EHHRtpEqss5EMyOhEDzqZvXeN1B9qYKasTLgOon9o6s="
+      "word_count": 2168,
+      "content_hash": "sha256-6UAhqLLeYmR55ER2YqFPXcApkOtQj+v7YtNINgqcbUE="
     },
     {
       "id": "the-pool-of-tears",
@@ -63,8 +56,48 @@
       "published": "2026-08-01T10:00:00+01:00",
       "access": "free",
       "content": "chapters/the-pool-of-tears.md",
-      "word_count": 35,
-      "content_hash": "sha256-GdvvtdNoLJNX2Sfi/Shlmw+pRllyHUiufIs1/vP0lAg="
+      "word_count": 2093,
+      "content_hash": "sha256-XX3O2IZ1Cd4rMsORqy8Y9I4tHcqH3iAF1iDy/I54mGQ="
+    },
+    {
+      "id": "a-caucus-race-and-a-long-tale",
+      "number": 3,
+      "title": "A Caucus-Race and a Long Tale",
+      "published": "2026-08-01T10:00:00+01:00",
+      "access": "free",
+      "content": "chapters/a-caucus-race-and-a-long-tale.md",
+      "word_count": 1699,
+      "content_hash": "sha256-PpicWemaTKLizeQ5iPiRqgUQq9n88JHscelMwQjl0W8="
+    },
+    {
+      "id": "the-rabbit-sends-in-a-little-bill",
+      "number": 4,
+      "title": "The Rabbit Sends in a Little Bill",
+      "published": "2026-08-01T10:00:00+01:00",
+      "access": "free",
+      "content": "chapters/the-rabbit-sends-in-a-little-bill.md",
+      "word_count": 2608,
+      "content_hash": "sha256-6ATFULBm9Us3zssOAcoNkj90rhQlK1RmmbW36qhtJvk="
+    },
+    {
+      "id": "advice-from-a-caterpillar",
+      "number": 5,
+      "title": "Advice from a Caterpillar",
+      "published": "2026-08-01T10:00:00+01:00",
+      "access": "free",
+      "content": "chapters/advice-from-a-caterpillar.md",
+      "word_count": 2160,
+      "content_hash": "sha256-W08J7/BOktu1yqloQ/UFsmckE2Efctp3FgdZfJPfH0U="
+    },
+    {
+      "id": "pig-and-pepper",
+      "number": 6,
+      "title": "Pig and Pepper",
+      "published": "2026-08-01T10:00:00+01:00",
+      "access": "free",
+      "content": "chapters/pig-and-pepper.md",
+      "word_count": 2590,
+      "content_hash": "sha256-6XWlJHxDsQ0rvhjeWqqoBuByjFeU6jsg1elrKztzGVw="
     }
   ]
 }

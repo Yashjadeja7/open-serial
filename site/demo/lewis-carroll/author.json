@@ -10,19 +10,7 @@
     "en"
   ],
   "novels": [
-    "https://yashjadeja7.github.io/open-serial/demo/looking-glass/novel.json",
     "https://yashjadeja7.github.io/open-serial/demo/wonderland/novel.json"
-  ],
-  "series": [
-    {
-      "id": "alice",
-      "title": "Alice",
-      "summary": "Alice’s two journeys, in order.",
-      "novels": [
-        "https://yashjadeja7.github.io/open-serial/demo/wonderland/novel.json",
-        "https://yashjadeja7.github.io/open-serial/demo/looking-glass/novel.json"
-      ]
-    }
   ],
   "keys": [
     {

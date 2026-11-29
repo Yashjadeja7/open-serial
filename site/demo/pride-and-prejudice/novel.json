@@ -22,15 +22,15 @@
     "romance",
     "comedy of manners"
   ],
-  "status": "completed",
+  "status": "ongoing",
   "rating": "all",
-  "rights": "Public domain (first published 1813). This copy holds only the opening of each chapter, as example data for testing Open Serial apps.",
+  "rights": "Public domain (first published 1813). This example copy holds the full text of the first chapters, for testing Open Serial apps.",
   "copies": {
     "allowed": true,
     "bundles": [
       {
         "url": "pride-and-prejudice.zip",
-        "updated": "2026-11-29T00:08:56Z"
+        "updated": "2026-11-29T00:37:42Z"
       }
     ]
   },
@@ -42,42 +42,75 @@
     }
   ],
   "signature": "novel.json.sig",
-  "updated": "2026-11-29T00:08:56Z",
-  "total_entries": 3,
-  "total_chapters": 3,
+  "updated": "2026-11-29T00:37:42Z",
+  "total_entries": 6,
+  "total_chapters": 6,
   "entries": [
     {
       "id": "chapter-1",
       "number": 1,
       "volume": "volume-1",
-      "title": "Chapter I",
-      "published": "2026-09-05T10:00:00+01:00",
+      "title": "Chapter 1",
+      "published": "2026-10-03T10:00:00+01:00",
       "access": "free",
       "content": "chapters/chapter-1.md",
-      "word_count": 268,
-      "content_hash": "sha256-C4YJWgGE6gxTKuN3wBVV433g+5zkiqHznlvZjUoTcOQ="
+      "word_count": 853,
+      "content_hash": "sha256-uQtNoMT27uYDC2YIOQAJbqCgWMi62j7f1VCWaTFv9jw="
     },
     {
       "id": "chapter-2",
       "number": 2,
       "volume": "volume-1",
-      "title": "Chapter II",
-      "published": "2026-09-12T10:00:00+01:00",
+      "title": "Chapter 2",
+      "published": "2026-10-13T10:00:00+01:00",
       "access": "free",
       "content": "chapters/chapter-2.md",
-      "word_count": 100,
-      "content_hash": "sha256-tyQT1SJiBvZY+xLe/HbesQpEM73EnrgYZa03e9SrpFs="
+      "word_count": 798,
+      "content_hash": "sha256-zWxeGNkKaooSqcrrZyVnkxVWGelmLpwVlWPET3t0p+o="
     },
     {
       "id": "chapter-3",
       "number": 3,
       "volume": "volume-1",
-      "title": "Chapter III",
-      "published": "2026-09-19T10:00:00+01:00",
+      "title": "Chapter 3",
+      "published": "2026-10-24T10:00:00+01:00",
       "access": "free",
       "content": "chapters/chapter-3.md",
-      "word_count": 31,
-      "content_hash": "sha256-NbQgFTYxD/0dzPciKswfEAHRFef4lWK/EVf+R30lsxo="
+      "word_count": 1702,
+      "content_hash": "sha256-7Ldayi/csdDvLCKHDNocz1L+xcymfcrzpdOk8j3O2a4="
+    },
+    {
+      "id": "chapter-4",
+      "number": 4,
+      "volume": "volume-1",
+      "title": "Chapter 4",
+      "published": "2026-11-03T10:00:00+01:00",
+      "access": "free",
+      "content": "chapters/chapter-4.md",
+      "word_count": 1057,
+      "content_hash": "sha256-OxFp8jizXdASh3LsP1d8DPVxhCjGRa72ejCsMOF2PHw="
+    },
+    {
+      "id": "chapter-5",
+      "number": 5,
+      "volume": "volume-1",
+      "title": "Chapter 5",
+      "published": "2026-11-14T10:00:00+01:00",
+      "access": "free",
+      "content": "chapters/chapter-5.md",
+      "word_count": 941,
+      "content_hash": "sha256-ImHx8dC9RJ2Jvt4IxZdj4jPxwzZlEOYvOLN21Xo55UQ="
+    },
+    {
+      "id": "chapter-6",
+      "number": 6,
+      "volume": "volume-1",
+      "title": "Chapter 6",
+      "published": "2026-11-24T10:00:00+01:00",
+      "access": "free",
+      "content": "chapters/chapter-6.md",
+      "word_count": 2330,
+      "content_hash": "sha256-026xjA59j/w7TnSn7xF5xGFZ4shskq8KDiFWiu67SKs="
     }
   ]
 }

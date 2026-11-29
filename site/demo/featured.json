@@ -5,7 +5,7 @@
   "title": "Stories to try",
   "description": "Example novels published with the Open Serial author app. The classics are public domain and hold only the opening of each chapter.",
   "by": "Open Serial",
-  "updated": "2026-11-29T00:08:56.370Z",
+  "updated": "2026-11-29T00:37:42.137Z",
   "items": [
     {
       "novel": "https://yashjadeja7.github.io/open-serial/demo/the-cartographers-fox/novel.json",
@@ -18,19 +18,19 @@
       "note": "by Arthur Conan Doyle"
     },
     {
-      "novel": "https://yashjadeja7.github.io/open-serial/demo/northanger-abbey/novel.json",
-      "title": "Northanger Abbey",
-      "note": "by Jane Austen"
+      "novel": "https://yashjadeja7.github.io/open-serial/demo/the-time-machine/novel.json",
+      "title": "The Time Machine",
+      "note": "by H. G. Wells"
+    },
+    {
+      "novel": "https://yashjadeja7.github.io/open-serial/demo/the-war-of-the-worlds/novel.json",
+      "title": "The War of the Worlds",
+      "note": "by H. G. Wells"
     },
     {
       "novel": "https://yashjadeja7.github.io/open-serial/demo/pride-and-prejudice/novel.json",
       "title": "Pride and Prejudice",
       "note": "by Jane Austen"
-    },
-    {
-      "novel": "https://yashjadeja7.github.io/open-serial/demo/looking-glass/novel.json",
-      "title": "Through the Looking-Glass",
-      "note": "by Lewis Carroll"
     },
     {
       "novel": "https://yashjadeja7.github.io/open-serial/demo/wonderland/novel.json",
@@ -41,11 +41,6 @@
       "novel": "https://yashjadeja7.github.io/open-serial/demo/frankenstein/novel.json",
       "title": "Frankenstein",
       "note": "by Mary Shelley"
-    },
-    {
-      "novel": "https://yashjadeja7.github.io/open-serial/demo/gitanjali/novel.json",
-      "title": "Gitanjali",
-      "note": "by Rabindranath Tagore"
     }
   ]
 }

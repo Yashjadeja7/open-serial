@@ -17,7 +17,7 @@ const addMany = (from, to) => {
 test('260 chapters: archives appear, everything validates, the reader gets all 260 in order', async () => {
   slug = w.createNovel({ title: 'A Very Long Road', address: 'https://long.example/', copies: { allowed: false, bundle: false } });
   addMany(1, 260);
-  const res = w.publish(at(T0, { days: 20 }));
+  const res = await w.publish(at(T0, { days: 20 }));
   assert.equal(res.written, true, JSON.stringify(res.problems.filter((p) => p.level === 'error')));
   assert.deepEqual(w.validate(at(T0, { days: 20 })).errors, []);
   const main = JSON.parse(w.exportFile(NOVEL));
@@ -38,7 +38,7 @@ test('260 chapters: archives appear, everything validates, the reader gets all 2
 test('60 more chapters: old archive files never change; only the new ones are "new"', async () => {
   const before = w.exportSnapshot();
   addMany(261, 320);
-  const res = w.publish(at(T0, { days: 30 }));
+  const res = await w.publish(at(T0, { days: 30 }));
   assert.equal(res.written, true);
   assert.deepEqual(w.validate(at(T0, { days: 30 })).errors, []);
   const after = w.exportSnapshot();

@@ -64,7 +64,7 @@ for (let seed = 1; seed <= SEEDS; seed++) {
           everUsed.add(id);
         }
 
-        const res = w.publish(now);
+        const res = await w.publish(now);
         assert.equal(res.written, true, `step ${step} (${action}): ${JSON.stringify(res.problems.filter((x) => x.level === 'error'))}`);
         const v = w.validate(now);
         assert.deepEqual(v.errors, [], `step ${step} (${action})`);

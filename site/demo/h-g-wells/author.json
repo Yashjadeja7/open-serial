@@ -1,0 +1,24 @@
+{
+  "spec": "1.0",
+  "kind": "author",
+  "self": "https://yashjadeja7.github.io/open-serial/demo/h-g-wells/author.json",
+  "name": "H. G. Wells",
+  "bio": "English writer (1866–1946). Example profile made from public-domain works, for testing Open Serial apps; not connected to any estate or organisation.",
+  "page": "https://yashjadeja7.github.io/open-serial/demo/h-g-wells/",
+  "location": "Kent, England",
+  "languages": [
+    "en"
+  ],
+  "novels": [
+    "https://yashjadeja7.github.io/open-serial/demo/the-war-of-the-worlds/novel.json",
+    "https://yashjadeja7.github.io/open-serial/demo/the-time-machine/novel.json"
+  ],
+  "keys": [
+    {
+      "id": "main",
+      "type": "ed25519",
+      "public_key": "icNHRSKhmU7MgP3YxnVxJjsWdh3zPnJIc0_YKMdDDO8",
+      "created": "2026-08-01T00:00:00Z"
+    }
+  ]
+}

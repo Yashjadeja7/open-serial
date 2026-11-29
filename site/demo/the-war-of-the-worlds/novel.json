@@ -1,0 +1,110 @@
+{
+  "spec": "1.0",
+  "kind": "novel",
+  "id": "urn:uuid:a7006697-052a-42b2-aad4-8e73b75428b9",
+  "self": "https://yashjadeja7.github.io/open-serial/demo/the-war-of-the-worlds/novel.json",
+  "page": "https://yashjadeja7.github.io/open-serial/demo/the-war-of-the-worlds/",
+  "title": "The War of the Worlds",
+  "summary": "A cylinder falls on Horsell Common, and something unscrews the lid from the inside.",
+  "language": "en",
+  "authors": [
+    {
+      "name": "H. G. Wells",
+      "url": "https://yashjadeja7.github.io/open-serial/demo/h-g-wells/",
+      "profile": "https://yashjadeja7.github.io/open-serial/demo/h-g-wells/author.json",
+      "role": "author"
+    }
+  ],
+  "cover": "cover.svg",
+  "cover_alt": "A plain book cover with the title “The War of the Worlds” and the author’s name.",
+  "tags": [
+    "classic",
+    "science fiction",
+    "invasion"
+  ],
+  "warnings": [
+    "violence",
+    "death",
+    "peril"
+  ],
+  "status": "ongoing",
+  "rating": "teen",
+  "rights": "Public domain (first published 1898). This example copy holds the full text of the first chapters, for testing Open Serial apps.",
+  "copies": {
+    "allowed": true,
+    "bundles": [
+      {
+        "url": "the-war-of-the-worlds.zip",
+        "updated": "2026-11-29T00:37:42Z"
+      }
+    ]
+  },
+  "volumes": [
+    {
+      "id": "book-one",
+      "number": 1,
+      "title": "Book One: The Coming of the Martians"
+    }
+  ],
+  "signature": "novel.json.sig",
+  "updated": "2026-11-29T00:37:42Z",
+  "total_entries": 5,
+  "total_chapters": 5,
+  "entries": [
+    {
+      "id": "the-eve-of-the-war",
+      "number": 1,
+      "volume": "book-one",
+      "title": "The Eve of the War",
+      "published": "2026-11-02T20:00:00+00:00",
+      "access": "free",
+      "content": "chapters/the-eve-of-the-war.md",
+      "word_count": 2213,
+      "content_hash": "sha256-jB4Sw90zQL82i9/Uhtd5Y7vKaDyV2QjXLiz/YevEHp0="
+    },
+    {
+      "id": "the-falling-star",
+      "number": 2,
+      "volume": "book-one",
+      "title": "The Falling Star",
+      "published": "2026-11-05T20:00:00+00:00",
+      "access": "free",
+      "content": "chapters/the-falling-star.md",
+      "word_count": 1332,
+      "content_hash": "sha256-tmtAxFouG8amCDvZJK+DCC8abK7h0G0OC9xMbqpXILw="
+    },
+    {
+      "id": "on-horsell-common",
+      "number": 3,
+      "volume": "book-one",
+      "title": "On Horsell Common",
+      "published": "2026-11-09T20:00:00+00:00",
+      "access": "free",
+      "content": "chapters/on-horsell-common.md",
+      "word_count": 1008,
+      "content_hash": "sha256-yhlPLI7YofEjCvCirJ3Njuq2wuOkRn7CK2h+nLuXxV8="
+    },
+    {
+      "id": "the-cylinder-opens",
+      "number": 4,
+      "volume": "book-one",
+      "title": "The Cylinder Opens",
+      "published": "2026-11-12T20:00:00+00:00",
+      "access": "free",
+      "content": "chapters/the-cylinder-opens.md",
+      "word_count": 1109,
+      "content_hash": "sha256-d2MT9qBs7X62j8DOagTy5cH4DRtP+KtVjmLWfYTYuAQ="
+    },
+    {
+      "id": "the-heat-ray",
+      "number": 5,
+      "volume": "book-one",
+      "title": "The Heat-Ray",
+      "published": "2026-11-16T20:00:00+00:00",
+      "access": "free",
+      "content": "chapters/the-heat-ray.md",
+      "word_count": 1478,
+      "content_hash": "sha256-d+z2bXhf6YKV7fnjHDl6nC8AgAhO3QTM44bNK0ZbELE="
+    }
+  ]
+}

@@ -28,18 +28,18 @@
   ],
   "status": "ongoing",
   "rating": "teen",
-  "rights": "Public domain (first published 1892). This copy holds only the opening of each chapter, as example data for testing Open Serial apps.",
+  "rights": "Public domain (first published 1892). This example copy holds the full text of the first chapters, for testing Open Serial apps.",
   "copies": {
     "allowed": true,
     "bundles": [
       {
         "url": "the-adventures-of-sherlock-holmes.zip",
-        "updated": "2026-11-29T00:08:56Z"
+        "updated": "2026-11-29T00:37:42Z"
       }
     ]
   },
   "signature": "novel.json.sig",
-  "updated": "2026-11-29T00:08:56Z",
+  "updated": "2026-11-29T00:37:42Z",
   "total_entries": 4,
   "total_chapters": 4,
   "archives": [
@@ -48,8 +48,8 @@
       "from": 1,
       "to": 2,
       "count": 2,
-      "updated": "2026-11-29T00:08:56Z",
-      "hash": "sha256-baMUUpYCpJYFI+emflvxmbKxSDhXq5EJWkx0MiV9qjk="
+      "updated": "2026-11-29T00:37:42Z",
+      "hash": "sha256-aHL5Kwxi6NWjsQyrVv3L2/x07rtneprpp+mCf77jzpc="
     }
   ],
   "entries": [
@@ -60,8 +60,8 @@
       "published": "2026-10-16T19:00:00+01:00",
       "access": "free",
       "content": "chapters/a-case-of-identity.md",
-      "word_count": 34,
-      "content_hash": "sha256-Ayr9m3AoikwiNaSl/OUfDRKgoCo10V3U8kxeWCCuuZ4="
+      "word_count": 6972,
+      "content_hash": "sha256-NJtum1rOAQEIeECs9uMvr4PAedQPscZqnimfbfGBo3o="
     },
     {
       "id": "the-boscombe-valley-mystery",
@@ -70,8 +70,8 @@
       "published": "2026-10-23T19:00:00+01:00",
       "access": "free",
       "content": "chapters/the-boscombe-valley-mystery.md",
-      "word_count": 70,
-      "content_hash": "sha256-GRka6bPIn1eBOKlrRH2ZpUdr1MktocR93SoPTYm8B5g="
+      "word_count": 9625,
+      "content_hash": "sha256-loDqNnv0/ray4aIA7vuQyxyU52+8IsRbmfSt46VX8B8="
     }
   ]
 }

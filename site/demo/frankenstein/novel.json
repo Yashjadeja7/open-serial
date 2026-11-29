@@ -29,51 +29,95 @@
   ],
   "status": "ongoing",
   "rating": "teen",
-  "rights": "Public domain (first published 1818). This copy holds only the opening of each chapter, as example data for testing Open Serial apps.",
+  "rights": "Public domain (first published 1818). This example copy holds the full text of the first chapters, for testing Open Serial apps.",
   "copies": {
     "allowed": true,
     "bundles": [
       {
         "url": "frankenstein.zip",
-        "updated": "2026-11-29T00:08:56Z"
+        "updated": "2026-11-29T00:37:42Z"
       }
     ]
   },
   "signature": "novel.json.sig",
-  "updated": "2026-11-29T00:08:56Z",
-  "total_entries": 3,
-  "total_chapters": 2,
+  "updated": "2026-11-29T00:37:42Z",
+  "total_entries": 7,
+  "total_chapters": 6,
   "entries": [
     {
       "id": "reading-together",
       "type": "notice",
       "title": "Reading together this winter",
-      "published": "2026-10-31T20:00:00+00:00",
+      "published": "2026-10-02T20:00:00+00:00",
       "access": "free",
       "content": "notices/reading-together.md",
-      "content_hash": "sha256-odxu3qZs9urjBwJArIE1fngJQdaTS3AslzsN/9/9qlU="
+      "content_hash": "sha256-5n9lunlnUN2qdp8znZTgUTp3pOWIMq14YV52GyR2LLU="
     },
     {
       "id": "letter-1",
       "number": 1,
-      "label": "Letter",
-      "title": "Letter 1",
-      "published": "2026-10-31T21:00:00+00:00",
+      "label": "Letter 1",
+      "title": "To Mrs. Saville, England",
+      "published": "2026-10-03T21:00:00+00:00",
       "access": "free",
       "content": "chapters/letter-1.md",
-      "word_count": 58,
-      "content_hash": "sha256-P2nStKax96BMiwm1avTPNuj/n5wKUftSYfQycQXyQB4="
+      "word_count": 1197,
+      "content_hash": "sha256-P3Y613y8rIkIkv1fxp7XJool4GG7/Csrta+tr3EHlEQ="
     },
     {
       "id": "letter-2",
       "number": 2,
-      "label": "Letter",
-      "title": "Letter 2",
-      "published": "2026-11-07T21:00:00+00:00",
+      "label": "Letter 2",
+      "title": "To Mrs. Saville, England",
+      "published": "2026-10-10T21:00:00+00:00",
       "access": "free",
       "content": "chapters/letter-2.md",
-      "word_count": 23,
-      "content_hash": "sha256-AT0+acdTLchxoCTFIcbFqI64Nox7Rw+HZmuAtPFw3Yo="
+      "word_count": 1310,
+      "content_hash": "sha256-85WsJj7C+UYFnjf1MpadZ+jep4aYqvvbbRL79fsgIa0="
+    },
+    {
+      "id": "letter-3",
+      "number": 3,
+      "label": "Letter 3",
+      "title": "To Mrs. Saville, England",
+      "published": "2026-10-17T21:00:00+00:00",
+      "access": "free",
+      "content": "chapters/letter-3.md",
+      "word_count": 302,
+      "content_hash": "sha256-gNsV9sVBrEVmArxG2KGwrGK8MXALoqxYOxFYkngHgP4="
+    },
+    {
+      "id": "letter-4",
+      "number": 4,
+      "label": "Letter 4",
+      "title": "To Mrs. Saville, England",
+      "published": "2026-10-24T21:00:00+00:00",
+      "access": "free",
+      "content": "chapters/letter-4.md",
+      "word_count": 2723,
+      "content_hash": "sha256-xLwrKMQkuWFPmYy3uy9I60wjeFg3pRzTarFCqJgxIyQ="
+    },
+    {
+      "id": "chapter-1",
+      "number": 5,
+      "label": "Chapter 1",
+      "title": "I am by birth a Genevese",
+      "published": "2026-10-31T21:00:00+00:00",
+      "access": "free",
+      "content": "chapters/chapter-1.md",
+      "word_count": 1764,
+      "content_hash": "sha256-SIabWRE7l3gGyZbjK81BANZgsvU2RQVNAdmEZnrQnlk="
+    },
+    {
+      "id": "chapter-2",
+      "number": 6,
+      "label": "Chapter 2",
+      "title": "We were brought up together",
+      "published": "2026-11-07T21:00:00+00:00",
+      "access": "free",
+      "content": "chapters/chapter-2.md",
+      "word_count": 2201,
+      "content_hash": "sha256-zUNSdNnez/ZmReIqoUVUFCPW1A5/XQV5A/ayl48BLr0="
     }
   ]
 }

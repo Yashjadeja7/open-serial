@@ -10,8 +10,8 @@
       "published": "2026-10-02T19:00:00+01:00",
       "access": "free",
       "content": "chapters/a-scandal-in-bohemia.md",
-      "word_count": 61,
-      "content_hash": "sha256-UIC2cOmUGnJR674P8Ud7gr1djW5TBB+U8hDQzSOfSD0="
+      "word_count": 8529,
+      "content_hash": "sha256-R4RAEb4g0hjHsweEyiRbQ2caybK3nnD9GnwZ9KMhtTk="
     },
     {
       "id": "the-red-headed-league",
@@ -20,8 +20,8 @@
       "published": "2026-10-09T19:00:00+01:00",
       "access": "free",
       "content": "chapters/the-red-headed-league.md",
-      "word_count": 75,
-      "content_hash": "sha256-nhXSLZfNqqLro5U4Y49Symt7sE6ZPyhzniim40O0qAY="
+      "word_count": 9144,
+      "content_hash": "sha256-Ogb3mwxEPdvUINQl3AyLDjOEy7sGL1aAcJrwKKEdvrI="
     }
   ]
 }

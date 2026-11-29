@@ -7,12 +7,11 @@
   "novels": [
     "https://yashjadeja7.github.io/open-serial/demo/the-cartographers-fox/novel.json",
     "https://yashjadeja7.github.io/open-serial/demo/the-adventures-of-sherlock-holmes/novel.json",
-    "https://yashjadeja7.github.io/open-serial/demo/northanger-abbey/novel.json",
+    "https://yashjadeja7.github.io/open-serial/demo/the-time-machine/novel.json",
+    "https://yashjadeja7.github.io/open-serial/demo/the-war-of-the-worlds/novel.json",
     "https://yashjadeja7.github.io/open-serial/demo/pride-and-prejudice/novel.json",
-    "https://yashjadeja7.github.io/open-serial/demo/looking-glass/novel.json",
     "https://yashjadeja7.github.io/open-serial/demo/wonderland/novel.json",
-    "https://yashjadeja7.github.io/open-serial/demo/frankenstein/novel.json",
-    "https://yashjadeja7.github.io/open-serial/demo/gitanjali/novel.json"
+    "https://yashjadeja7.github.io/open-serial/demo/frankenstein/novel.json"
   ],
   "keys": [
     {
