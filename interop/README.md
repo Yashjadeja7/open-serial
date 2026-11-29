@@ -46,6 +46,10 @@ npm test               # scenarios
 npm run test:ui        # browser (E2E_HEADED=1 to watch it, E2E_BROWSER=chrome to use Chrome)
 ```
 
+## Developer helpers
+
+`dev/explore-author.mjs` and `dev/explore-reader.mjs` print what is on each app's screens (for writing new browser tests): `node dev/explore-reader.mjs "click:Open a link"`.
+
 ## Findings
 
 [`FINDINGS.md`](FINDINGS.md) records every bug these tests found, which app (or the spec) it was in, and how it was fixed.

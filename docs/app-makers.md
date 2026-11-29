@@ -99,6 +99,9 @@ Re-download an archive only when its `updated` or `hash` changes.
 - **Share:** `shareLink(novel, { entry, paragraph })`. It never includes a personal link. Quotes from locked chapters: 300 characters at most.
 - Register as a handler for `web+openserial:` links if your platform allows.
 
+- **Bookmarks, highlights, notes and shelves** are stored in the Library (`annotations`, `shelves`) so they move with the reader. Find highlights again after edits with `findQuote` ([readers §11–12](../spec/3-readers.md#11-bookmarks-highlights-and-notes)).
+- Show `license` in plain words and a link to `rights_contact` if present. Never describe "verified" as a real identity ([identity and rights](../spec/7-identity-and-rights.md)).
+
 *You now have a complete basic reader app.* Everything below is optional.
 
 ## Step 7: Accounts and sync

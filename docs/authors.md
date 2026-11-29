@@ -105,16 +105,24 @@ Every locked chapter needs at least one way to buy it; the checker makes sure. A
 
 To let people keep permanent copies, add `"copies": { "allowed": true }`, plus any mirrors or bundles. Read [permanence §1](../spec/6-permanence.md#1-what-this-can-and-cant-do-please-read) first: copies may outlive your own site.
 
-## 14. Moving or leaving
+## 14. Pen names, privacy and your rights
+
+- **Pen names are normal.** Nothing asks for your real name. Your seal is your identity: keep it backed up somewhere a trusted person could reach ([identity and rights](../spec/7-identity-and-rights.md)).
+- **Things that can reveal you:** your domain's ownership records (use your registrar's privacy option), your time zone in release times (the author app can hide it), location data inside photos (the author app removes it), and reusing one seal or website for several pen names.
+- **Say what readers may do** with `license` (all rights reserved, or a Creative Commons license) and give a `rights_contact` for copyright questions.
+- **If your paid chapters leak,** a host can trace the leak to one personal link and revoke it ([identity §5](../spec/7-identity-and-rights.md#5-piracy)).
+- **Chapter summaries** (`summary`) help readers returning after a break.
+
+## 15. Moving or leaving
 
 - **Moving hosts:** upload everything to the new host (new `self`, old address in `moved_from`), update your author profile, set `moved_to` in the old file, and ask the old host to redirect permanently. Readers follow you ([core 13.2](../spec/1-core.md#132-moving)).
 - **Taking a novel down:** replace `novel.json` with one marked `"gone": true` and no entries. Readers keep what they bought.
 
-## 15. Before you publish
+## 16. Before you publish
 
 - [ ] `node tools/validate.js my-novel` shows no errors
 - [ ] Every picture has a description; the cover has `cover_alt`
-- [ ] `rating`, `warnings` and `rights` are set
+- [ ] `rating`, `warnings`, `rights` and `license` are set
 - [ ] No drafts, locked text or not-yet-released text in the public folder
 - [ ] The page has the `<link rel="alternate" …>` tag
 - [ ] The host sends `Access-Control-Allow-Origin: *`
