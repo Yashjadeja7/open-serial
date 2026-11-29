@@ -185,6 +185,25 @@ Unusual situations, what should happen, which rule says so, and which test check
 | Highlight without its words | Error | readers §11 | library-merge |
 | Shelf renamed on another device | Newer name wins | readers §12 | library-merge |
 
+## Discovery
+
+| Case | What should happen | Rule | Tested by |
+|---|---|---|---|
+| Search by title, author, tag or blurb word; partial words; any case or accent | Found | discovery 3.1.1 | discovery (2 tests) |
+| Search in Japanese, Hindi, Arabic | Found | discovery 3.1.1 | discovery |
+| A search word that matches nothing | No irrelevant results | discovery 3.1 | discovery |
+| Filters: language, status, tags, length, free to start, recently updated, warnings | Applied | discovery 3.1 | discovery (2 tests) |
+| Unrated or adult novels | Hidden unless asked for | discovery 3.1 | discovery |
+| One 5-star review | Can't top the rating chart (needs 5+) | discovery 3.1.2 | discovery |
+| Paging | Every result exactly once | discovery 3.1 | discovery |
+| Same novel at two addresses | Listed once (by id) | discovery 3.1 | discovery |
+| Standard lists (new, updated, popular, rising, completed, free, genre) | Available everywhere | discovery 3.3 | discovery |
+| Signed catalog; tampered catalog | Accepted; rejected | discovery 2.2 | discovery (2 tests) |
+| Catalog searched offline | Works | discovery 2.3 | discovery |
+| Catalog link with key fingerprint | Key pinned on adding | discovery 2.1 | discovery |
+| Paid placement | Always labelled | discovery 8.3 | Spec only |
+| Announcement with a fake novel | Directory checks the novel itself | discovery 4.1 | Spec only |
+
 ## Community
 
 | Case | What should happen | Rule | Tested by |
@@ -193,6 +212,8 @@ Unusual situations, what should happen, which rule says so, and which test check
 | Paragraph comment after a revision | Shown at the end | community 2.4 | Spec only |
 | Spoilers | Hidden until tapped | community 2.5.2, 3.2.6 | Spec only |
 | Review of 0, 6 or 4.5 stars | Error | community 3.2.1 | schemas (3 cases) |
+| Review of one chapter | Allowed; kept out of the novel's overall rating | community 3.4 | discovery |
+| Author replies hosted somewhere else | Rejected | community 3.5.3 | discovery `E_REPLIES_ORIGIN` |
 | Novel without comments | App must not add its own | community 2.2 | Spec only |
 | Provider token sent to an author host | Never; hosts give their own tokens | readers 6.4–6.5 | Spec only |
 | Fake reviews | Weighted by verification and provider trust (known limit) | community 3.3 | Spec only |

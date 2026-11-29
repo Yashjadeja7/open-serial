@@ -40,6 +40,7 @@
     "page": "https://saltlantern.example/discuss",
     "api": "https://saltlantern.example/api/comments"
   },
+  "review_replies": "review-replies.json",
   "reported": {
     "views": 18430,
     "downloads": 5120,

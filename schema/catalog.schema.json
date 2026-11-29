@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openserial.example/schema/1/catalog.schema.json",
+  "title": "Open Serial catalog (v1.0)",
+  "description": "A downloadable, optionally signed list of novels with search summaries, published by anyone (a community, a publisher, a curator). Reader apps let readers add catalogs and search them on the device, even offline. Big catalogs are split into parts. See spec/8-discovery.md §2.",
+  "type": "object",
+  "required": ["spec", "kind", "self", "name", "updated"],
+  "properties": {
+    "spec": { "$ref": "novel.schema.json#/$defs/specVersion" },
+    "kind": { "const": "catalog" },
+    "self": { "$ref": "novel.schema.json#/$defs/url" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "description": { "type": "string", "maxLength": 2000 },
+    "maintainer": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "profile": { "$ref": "novel.schema.json#/$defs/url", "description": "A profile (kind author) holding the catalog's signing keys." },
+        "contact": { "$ref": "novel.schema.json#/$defs/rightsContact" }
+      }
+    },
+    "policy": { "$ref": "novel.schema.json#/$defs/url", "description": "What this catalog includes and removes, in plain words." },
+    "languages": { "type": "array", "items": { "$ref": "novel.schema.json#/$defs/language" } },
+    "updated": { "$ref": "novel.schema.json#/$defs/datetime" },
+    "signature": { "$ref": "novel.schema.json#/$defs/link", "description": "Where the signature file is (a hint only)." },
+    "total": { "type": "integer", "minimum": 0 },
+    "parts": {
+      "type": "array",
+      "description": "For big catalogs: the other files holding more items (each a catalog part).",
+      "items": {
+        "type": "object",
+        "required": ["url", "count", "updated"],
+        "properties": {
+          "url": { "$ref": "novel.schema.json#/$defs/link" },
+          "count": { "type": "integer", "minimum": 0 },
+          "updated": { "$ref": "novel.schema.json#/$defs/datetime" },
+          "hash": { "$ref": "novel.schema.json#/$defs/hash" }
+        }
+      }
+    },
+    "catalogs": {
+      "type": "array",
+      "description": "Other catalogs this one recommends (readers may add them too).",
+      "items": { "type": "object", "required": ["url"], "properties": { "url": { "$ref": "novel.schema.json#/$defs/url" }, "name": { "type": "string" } } }
+    },
+    "items": { "type": "array", "items": { "$ref": "search-results.schema.json#/properties/items/items" } }
+  }
+}

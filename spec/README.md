@@ -1,6 +1,6 @@
 # Open Serial 1.0 *(release candidate)*
 
-> **Status:** Release Candidate 1, 2026-11-29. The design is complete and the file formats are fully tested (357 automated tests, plus end-to-end tests between two real apps). Behaviour that needs a running app or server (about 40 items, marked "Spec only" in [edge cases](edge-cases.md)) will be tested in the first reader app and author host. After that, and once no breaking changes have been needed, this becomes **1.0 final**.
+> **Status:** Release Candidate 1, 2026-11-29. The design is complete and the file formats are fully tested (378 automated tests, plus end-to-end tests between two real apps). Behaviour that needs a running app or server (about 40 items, marked "Spec only" in [edge cases](edge-cases.md)) will be tested in the first reader app and author host. After that, and once no breaking changes have been needed, this becomes **1.0 final**.
 > **Working name:** "Open Serial" is a placeholder. **License:** spec CC BY 4.0, code Apache 2.0 ([LICENSING.md](../LICENSING.md)); implementing the standard is free for everyone.
 
 ## What this is
@@ -20,11 +20,12 @@ It works like podcasts in one way: **the author hosts the files, and any app can
 | 5 | [Monetization](5-monetization.md) | Every way creators earn, how routes combine, private copies, the connect flow |
 | 6 | [Permanence](6-permanence.md) | Signatures, key pinning, permanent copies, peer-to-peer sharing |
 | 7 | [Identity and rights](7-identity-and-rights.md) | Pen names and anonymity, what can reveal an author, copyright and licenses, complaints, piracy and tracing |
+| 8 | [Discovery](8-discovery.md) | Catalogs, directories and search, standard lists (new, updated, popular, genres), announcements, fairness |
 | | [Scenarios](scenarios.md) | Everyday situations for readers, authors and others, and how each is handled |
 | | [Edge cases](edge-cases.md) | Unusual situations, what should happen, and the test that checks each one |
 | | [Terms](terms.md) | Plain-words explanations of every technical term |
 
-Practical guides: [for app makers](../docs/app-makers.md) and [for authors](../docs/authors.md).
+Practical guides: [how money works](../docs/earning.md), [FAQ](../docs/faq.md), [for app makers](../docs/app-makers.md) and [for authors](../docs/authors.md).
 
 ## How to read the rules
 
@@ -58,6 +59,8 @@ One person or company can play several roles. No role needs anyone's permission:
 | A shareable reading list | `list` | [list](../schema/list.schema.json) |
 | `/.well-known/openserial.json`: an account provider | `account-provider` | [provider](../schema/provider.schema.json) |
 | A reader app's client info | `client` | [client](../schema/client.schema.json) |
+| A catalog of novels; a directory's info; search results | `catalog`, `directory`, `search-results` | [catalog](../schema/catalog.schema.json), [directory](../schema/directory.schema.json), [search results](../schema/search-results.schema.json) |
+| An author's replies to reviews | `review-replies` | [review replies](../schema/review-replies.schema.json) |
 | Comments, reviews, popularity totals (API responses) | `comments`, `reviews`, `stats` | [comments](../schema/comments.schema.json), [reviews](../schema/reviews.schema.json), [stats](../schema/stats.schema.json) |
 
 Every JSON file starts with `"spec"` (version) and `"kind"` (file type).
@@ -111,6 +114,7 @@ None of these change the file format.
   - **New:** author profiles and series; volumes, side stories and notices; revisions, drafts and scheduling; archives for long novels; translations and related novels; ratings and warnings; links; images; right-to-left text; author notes with links; sharing and reading lists; Library sync; comments and reviews; every monetization route and their combinations, coins, regional prices and sales; the connect flow; signatures with key pinning; permanent copies; versions and extensions.
   - **Then hardened** after an independent review: picture-link and redirect security, move and private-copy hijack protection, open value lists, private copies as overlays, safer Library merging.
   - **Then tested in real apps**: an author app and a reader app built on the spec, plus end-to-end tests between them ([interop](../interop/README.md)). Their feedback added `total_chapters`, a `signature` hint, `wait_until`, the reading position `number`, CORS expose headers, the "automatic vs deliberate check" rule, safe upload order, and clearer rules for archives, imports, unchecked copies and bundles.
+  - **Discovery and community**: catalogs (signed, searchable offline), directories with a standard search and standard lists (new, updated, popular, rising, completed, free, genres), announcements shared between directories, open indexes, a shared genre vocabulary, web-search guidance and fairness rules; chapter reviews and author replies to reviews. Reference search tool.
   - **Identity, rights and everyday use** (from an everyday-scenarios review): pen names and anonymity guidance, `license` and `rights_contact`, fan-work credit (`based-on`), a reference tracing tool for leaked chapters, no DRM; bookmarks, highlights, notes and shelves in the Library; tap-a-name glossary links; chapter summaries; account deletion.
   - **Popularity metrics**: followers, readers, chapters and minutes read, caught up, finished, readers per chapter, rating breakdown, reading lists (from account providers, as privacy-protected totals), plus author-reported views, downloads, supporters, unlocks, comments and likes.
 - **0.1 (2026-11-29).** First draft (git commit `231ecd5`).

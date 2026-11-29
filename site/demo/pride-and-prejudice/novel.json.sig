@@ -3,6 +3,6 @@
   "kind": "signature",
   "key": "https://yashjadeja7.github.io/open-serial/demo/jane-austen/author.json#main",
   "algorithm": "ed25519",
-  "signature": "WoggSbp_B4LiO4WtSHJoe8ftDuK337CRnmm0J75-omv_gEh0sjCej5-CpOjVnCgZ-NQVxdXsZYCQ3udtJ30-DA",
-  "signed": "2026-11-28T23:33:11Z"
+  "signature": "TlzOPYFmdDPcwvQohwiEwIJge5USW9cfXcknE2W7xAnUEEWBY45Tr29kEUwg-RL-fL2pFH0K6SoWUKz0EJGCAA",
+  "signed": "2026-11-29T00:08:56Z"
 }

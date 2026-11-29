@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openserial.example/schema/1/directory.schema.json",
+  "title": "Open Serial directory info (v1.0)",
+  "description": "Published by a directory (a search and discovery service) at /.well-known/openserial-directory.json. See spec/8-discovery.md.",
+  "type": "object",
+  "required": [
+    "spec",
+    "kind",
+    "name",
+    "search"
+  ],
+  "properties": {
+    "spec": {
+      "$ref": "novel.schema.json#/$defs/specVersion"
+    },
+    "kind": {
+      "const": "directory"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "search": {
+      "$ref": "novel.schema.json#/$defs/url",
+      "description": "The search address (spec/8-discovery.md §3)."
+    },
+    "submit": {
+      "$ref": "novel.schema.json#/$defs/url",
+      "description": "Where authors and hosts announce a novel (§4)."
+    },
+    "lists": {
+      "$ref": "novel.schema.json#/$defs/url",
+      "description": "Standard lists: GET {lists}/new, /updated, /popular, /rising, /completed, /free, /genre/<word> return search results (spec/8-discovery.md §3.3)."
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "$ref": "novel.schema.json#/$defs/language"
+      }
+    },
+    "policy": {
+      "$ref": "novel.schema.json#/$defs/url",
+      "description": "What the directory lists and removes, in plain words. Required for public directories (§5)."
+    },
+    "ranking": {
+      "$ref": "novel.schema.json#/$defs/url",
+      "description": "How its sort orders and charts are worked out (§5)."
+    },
+    "stats_from": {
+      "type": "array",
+      "items": {
+        "$ref": "novel.schema.json#/$defs/url"
+      },
+      "description": "Account providers whose popularity totals it uses."
+    },
+    "sponsored": {
+      "type": "boolean",
+      "description": "true if any results can be paid placements (always labelled, §5.3)."
+    },
+    "known": {
+      "$ref": "novel.schema.json#/$defs/url",
+      "description": "The full list of novels this directory knows about, as a catalog anyone may download (an open index, spec/8-discovery.md §3.4), so others can build competing directories."
+    },
+    "peers": {
+      "type": "array",
+      "items": {
+        "$ref": "novel.schema.json#/$defs/url"
+      },
+      "description": "Other directories it shares announcements with (§4.3)."
+    },
+    "catalog": {
+      "$ref": "novel.schema.json#/$defs/url",
+      "description": "A catalog of this directory's picks, for adding to reader apps."
+    },
+    "push": {
+      "$ref": "novel.schema.json#/$defs/url",
+      "description": "A WebSub hub announcing changes to the standard lists."
+    }
+  }
+}

@@ -66,6 +66,8 @@ footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; color: var(--m
     <a class="brand" href="./">Open Serial</a>
     <nav class="top" aria-label="Sections">
       <a href="#how">How it works</a>
+      <a href="#earn">Earning</a>
+      <a href="#find">Finding stories</a>
       <a href="#projects">Projects</a>
       <a href="#try">Try it</a>
       <a href="#build">Build on it</a>
@@ -107,6 +109,34 @@ footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; color: var(--m
         <li><strong>Money goes straight to the author.</strong> Early access, subscriptions with tiers, passes, free-after-waiting, bundles, whole books, tips, paid narration, gifts, coins, in any combination. Reader apps never hold the money.</li>
         <li><strong>Built to last.</strong> Signatures prove a copy really comes from its author, and authors can let anyone keep permanent copies (mirrors, peer to peer), so stories survive any website.</li>
       </ol>
+    </div>
+  </section>
+
+  <section id="earn">
+    <div class="wrap">
+      <h2>How creators earn</h2>
+      <p><strong>Readers pay authors directly, and the author sets the prices.</strong> A reader taps a locked chapter in any app, sees every way to get it, and pays once on the author's own checkout page. The chapter then unlocks in whatever app they use. Apps never hold the money.</p>
+      <div class="grid">
+        <div class="card"><h3>Early access &amp; subscriptions</h3><p>New chapters for paying readers first, free for everyone later. Monthly memberships with tiers that read further ahead.</p></div>
+        <div class="card"><h3>Chapters, coins, passes</h3><p>One chapter at a time in money or coins, a day pass for binge readers, or one free early chapter every 23 hours.</p></div>
+        <div class="card"><h3>Bundles, books, tips</h3><p>A volume at a discount, the whole story, pay-what-you-want tips, paid audiobooks, gifts and sales.</p></div>
+      </div>
+      <p style="margin-top:1rem">Money goes reader → payment service → author, minus a fee the checkout page must show. <a href="https://github.com/Yashjadeja7/open-serial/blob/main/docs/earning.md">How money works, step by step</a> · <a href="https://github.com/Yashjadeja7/open-serial/blob/main/docs/faq.md">FAQ</a></p>
+    </div>
+  </section>
+
+  <section id="find">
+    <div class="wrap">
+      <h2>How readers find stories</h2>
+      <p>No single company decides who gets seen.</p>
+      <ol class="steps">
+        <li><strong>Catalogs</strong>: signed lists of novels anyone can publish. Add one to your app like an app-store repository and search it on your device, even offline. <a href="https://yashjadeja7.github.io/open-serial/demo/catalog.json">The demo catalog</a></li>
+        <li><strong>Directories</strong>: search over everything, with the same lists in every app: new, recently updated, popular, rising, completed, free, and every genre.</li>
+        <li><strong>Announcements</strong>: authors announce a novel once; directories share it with each other.</li>
+        <li><strong>Social</strong>: share links to a chapter or a line, reading lists, follow an author, series, reviews (with author replies).</li>
+        <li><strong>Web search</strong>: every novel has a normal web page.</li>
+      </ol>
+      <p><a href="https://github.com/Yashjadeja7/open-serial/blob/main/spec/8-discovery.md">Discovery in the standard</a></p>
     </div>
   </section>
 
@@ -154,7 +184,7 @@ npm start          # then open http://localhost:5180</pre>
     <div class="wrap">
       <h2>Tested end to end</h2>
       <div class="grid">
-        <div class="card"><div class="stat">350+</div><p>automated tests for the standard: schemas, chapter text, rules, signatures, money, metrics, scale.</p></div>
+        <div class="card"><div class="stat">378</div><p>automated tests for the standard: schemas, chapter text, rules, signatures, money, search, metrics, scale.</p></div>
         <div class="card"><div class="stat">720</div><p>random publishes in one run: after every one, the reader app saw exactly what the author intended.</p></div>
         <div class="card"><div class="stat">2 apps</div><p>clicked through in a real browser: write, publish, follow, read, early access, schedules, edits, hostile text.</p></div>
       </div>

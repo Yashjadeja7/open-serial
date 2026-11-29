@@ -59,7 +59,7 @@ for (const { tmp, ws, store } of work) {
   rewrite(path.join(ws, 'profile.json'));
   for (const slug of store.slugs()) rewrite(path.join(ws, 'novels', slug, 'project.json'));
   const outDir = path.join(tmp, 'export');
-  const res = publish(store, { now, keysDir: path.join(tmp, 'keys'), outDir });
+  const res = await publish(store, { now, keysDir: path.join(tmp, 'keys'), outDir });
   if (!res.written) throw new Error(`Publishing ${ws} failed: ${JSON.stringify(res.problems.filter((p) => p.level === 'error'))}`);
   const published = path.join(outDir, new URL(SITE_ORIGIN).host, ...SITE_PATH.split('/').filter(Boolean), 'demo');
   fs.cpSync(published, OUT, { recursive: true });
@@ -78,7 +78,35 @@ fs.writeFileSync(path.join(OUT, 'featured.json'), JSON.stringify({
 }, null, 2) + '\n');
 fs.writeFileSync(path.join(HERE, 'demo-novels.json'), JSON.stringify(novels, null, 2) + '\n');
 
+// A signed catalog of every demo novel (spec/8-discovery.md §2), like an app-store repository:
+// reader apps can add it and search it on the device. Signed with the clearly marked public example key.
+const { summarize, Index, toCatalog, catalogLink } = require(path.join(SPEC, 'tools', 'lib', 'directory.js'));
+const { exampleKey, sign } = require(path.join(SPEC, 'tools', 'lib', 'integrity.js'));
+const key = exampleKey();
+const maintainerUrl = `${DEMO}catalog-maintainer.json`;
+fs.writeFileSync(path.join(OUT, 'catalog-maintainer.json'), JSON.stringify({
+  spec: '1.0', kind: 'author', self: maintainerUrl, name: 'Open Serial demo catalog',
+  bio: 'Maintains the demo catalog of example novels. Signed with the public example key: for demonstration only.',
+  novels: novels.map((n) => n.novel),
+  keys: [{ id: 'main', type: 'ed25519', public_key: key.publicKeyB64, created: '2026-11-29T00:00:00Z' }],
+}, null, 2) + '\n');
+const idx = new Index();
+for (const n of novels) {
+  const file = path.join(OUT, new URL(n.novel).pathname.split('/').slice(3).join(path.sep));
+  idx.add(summarize(JSON.parse(fs.readFileSync(file, 'utf8')), { signed: true }));
+}
+const catalog = toCatalog(idx, {
+  self: `${DEMO}catalog.json`, name: 'Open Serial demo catalog',
+  description: 'Every example novel published with the Open Serial author app.',
+  maintainer: { name: 'Open Serial', profile: maintainerUrl }, languages: ['en'], updated: now,
+});
+catalog.signature = 'catalog.json.sig';
+const catalogBytes = Buffer.from(JSON.stringify(catalog, null, 2) + '\n');
+fs.writeFileSync(path.join(OUT, 'catalog.json'), catalogBytes);
+fs.writeFileSync(path.join(OUT, 'catalog.json.sig'), JSON.stringify({ spec: '1.0', kind: 'signature', key: `${maintainerUrl}#main`, algorithm: 'ed25519', signature: sign(catalogBytes, key.privateKey), signed: now.replace(/\.\d+Z$/, 'Z') }, null, 2) + '\n');
+
 const { results, signed, verified } = validateFolder(OUT, { now });
 const errors = results.flatMap((r) => r.problems.filter((p) => p.level === 'error').map((p) => `${r.file}: ${p.message}`));
 if (errors.length) throw new Error('Demo files have errors:\n' + errors.join('\n'));
 console.log(`Demo built: ${novels.length} novels, ${signed.length} signed, ${verified.length} verified, 0 errors -> ${path.relative(SPEC, OUT)}`);
+console.log(`Catalog link (add it in a reader app): ${catalogLink(catalog.self, key.publicKeyB64)}`);

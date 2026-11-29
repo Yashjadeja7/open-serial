@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openserial.example/schema/1/search-results.schema.json",
+  "title": "Open Serial search results (v1.0)",
+  "description": "One page of results from a directory's search address. Each result is a summary copied from the novel's own file; apps open the novel file itself before showing details. See spec/8-discovery.md §3.",
+  "type": "object",
+  "required": [
+    "spec",
+    "kind",
+    "items"
+  ],
+  "properties": {
+    "spec": {
+      "$ref": "novel.schema.json#/$defs/specVersion"
+    },
+    "kind": {
+      "const": "search-results"
+    },
+    "query": {
+      "type": "object",
+      "description": "The search as the directory understood it."
+    },
+    "total": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Roughly how many results there are in all."
+    },
+    "next": {
+      "type": "string",
+      "description": "Pass as ?after= for the next page. Missing = last page."
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "novel",
+          "title"
+        ],
+        "properties": {
+          "novel": {
+            "$ref": "novel.schema.json#/$defs/url",
+            "description": "The novel file's public address."
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^urn:uuid:"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "authors": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "cover": {
+            "$ref": "novel.schema.json#/$defs/url"
+          },
+          "language": {
+            "$ref": "novel.schema.json#/$defs/language"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 50
+            }
+          },
+          "status": {
+            "$ref": "novel.schema.json#/$defs/word"
+          },
+          "rating": {
+            "$ref": "novel.schema.json#/$defs/word"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 50
+            }
+          },
+          "chapters": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "words": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "started": {
+            "$ref": "novel.schema.json#/$defs/datetime",
+            "description": "When the first entry was released."
+          },
+          "updated": {
+            "$ref": "novel.schema.json#/$defs/datetime",
+            "description": "When the newest entry was released."
+          },
+          "free_chapters": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "has_early_access": {
+            "type": "boolean"
+          },
+          "followers": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Sum of provider totals the directory uses (approximate)."
+          },
+          "stars": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "ratings": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "signed": {
+            "type": "boolean",
+            "description": "The directory checked the author's signature."
+          },
+          "sponsored": {
+            "type": "boolean",
+            "description": "A paid placement. Apps MUST label it."
+          },
+          "score": {
+            "type": "number",
+            "description": "The directory's own relevance score, for this search only."
+          }
+        }
+      }
+    }
+  }
+}

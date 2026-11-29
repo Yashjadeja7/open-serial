@@ -1,0 +1,17 @@
+{
+  "spec": "1.0",
+  "kind": "review-replies",
+  "novel": "https://saltlantern.example/novel.json",
+  "items": [
+    {
+      "review": "https://accounts.readers.example/reviews/r-61",
+      "text": "Thank you for reading! Chapters get **longer** from Part Two.",
+      "published": "2026-11-28T09:00:00+05:30"
+    },
+    {
+      "review": "https://accounts.readers.example/reviews/r-77",
+      "text": "That line was the first thing I wrote for the chapter.",
+      "published": "2026-11-10T12:00:00+05:30"
+    }
+  ]
+}

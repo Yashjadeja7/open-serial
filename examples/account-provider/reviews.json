@@ -29,6 +29,20 @@
       "text": "Lovely writing, but I wish the chapters were longer.",
       "read_up_to": "what-ilse-kept",
       "published": "2026-11-27T11:30:00+05:30"
+    },
+    {
+      "id": "https://accounts.readers.example/reviews/r-77",
+      "novel": "https://saltlantern.example/novel.json",
+      "novel_id": "urn:uuid:5a1e7a4e-2c1b-4d6e-9f3a-8b0c1d2e3f40",
+      "entry": "second-path",
+      "reviewer": {
+        "name": "quietreader",
+        "id": "u-0907"
+      },
+      "rating": 5,
+      "text": "This chapter is the best one so far. That last line!",
+      "read_up_to": "second-path",
+      "published": "2026-11-10T08:00:00+05:30"
     }
   ]
 }

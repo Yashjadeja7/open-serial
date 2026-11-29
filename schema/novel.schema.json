@@ -137,6 +137,10 @@
     "comments": {
       "$ref": "#/$defs/comments"
     },
+    "review_replies": {
+      "$ref": "#/$defs/link",
+      "description": "The author's replies to readers' reviews (community §3.5). Must be on the novel's own host."
+    },
     "reported": {
       "type": "object",
       "description": "Numbers the author (or their host) reports. Apps label them as reported by the author, never as verified.",

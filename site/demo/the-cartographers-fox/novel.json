@@ -30,6 +30,9 @@
   "status": "ongoing",
   "rating": "all",
   "rights": "© 2026 Rhea Castell. Example novel for the Open Serial author app, licensed CC BY 4.0.",
+  "license": {
+    "id": "CC-BY-4.0"
+  },
   "links": [
     {
       "type": "community",
@@ -42,7 +45,7 @@
     "bundles": [
       {
         "url": "the-cartographers-fox.zip",
-        "updated": "2026-11-28T23:33:11Z"
+        "updated": "2026-11-29T00:08:56Z"
       }
     ]
   },
@@ -119,7 +122,7 @@
     }
   ],
   "signature": "novel.json.sig",
-  "updated": "2026-11-28T23:33:11Z",
+  "updated": "2026-11-29T00:08:56Z",
   "total_entries": 5,
   "total_chapters": 4,
   "entries": [
@@ -156,6 +159,7 @@
       "number": 2,
       "volume": "book-one",
       "title": "Bridges That Move",
+      "summary": "The morning after the map wakes up, a bridge goes missing, and only Wren seems to notice.",
       "published": "2026-10-11T18:00:00+01:00",
       "access": "free",
       "content": "chapters/bridges-that-move.md",

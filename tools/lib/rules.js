@@ -76,6 +76,10 @@ function checkNovel(novel, opts = {}) {
   for (const r of novel.related || []) checkKnown(out, 'rel', r.rel, 'related rel');
   for (const l of novel.links || []) checkKnown(out, 'linkType', l.type, `Link "${l.title}" type`);
 
+  if (novel.review_replies) {
+    const repliesAt = resolveUrl(novel.review_replies, novel.self);
+    if (originOf(repliesAt) !== originOf(novel.self)) out.push(problem('error', 'E_REPLIES_ORIGIN', 'Author replies to reviews must be on the novel\x27s own host, so only the author can publish them'));
+  }
   if (novel.moved_to && novel.moved_to === novel.self) out.push(problem('error', 'E_MOVED_TO_SELF', 'moved_to points at this same file'));
   if (isPrivate && novel.public === novel.self) out.push(problem('error', 'E_PUBLIC_IS_SELF', 'A private copy must live at a different address from the public copy'));
   for (const tr of novel.translations || []) if (tr.url === novel.self) out.push(problem('error', 'E_TRANSLATION_SELF', 'A translation points at this same file'));

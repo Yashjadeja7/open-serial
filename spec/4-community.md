@@ -86,6 +86,21 @@ Apps and directories collect reviews from the providers they know. A review's `i
 
 **Known limit:** fake reviews. Collectors SHOULD weight reviews by `verified_reader` and by how much they trust each provider. A file format can't solve this alone.
 
+### 3.4 Chapter reviews
+
+A review MAY be about **one chapter** instead of the whole novel: it then has `entry` (the chapter's id). One review per reader per chapter. Apps SHOULD show chapter reviews on that chapter, and SHOULD NOT mix their stars into the novel's overall rating. (Quick reactions and discussion on a chapter are comments, §2.)
+
+### 3.5 Author replies to reviews
+
+Reviews belong to readers, and replies belong to the author: each stays under its owner's control.
+
+- **3.5.1** The author publishes replies on the **novel's own host**, at the address named by `review_replies` in the novel file ([schema](../schema/review-replies.schema.json), [example](../examples/the-salt-lantern/review-replies.json)). Each reply names the review it answers by the review's permanent `id`.
+- **3.5.2** Apps showing a review SHOULD show the author's reply under it, labelled as the author's.
+- **3.5.3** Apps MUST only accept replies from the novel's own host (the validator checks `E_REPLIES_ORIGIN`). A reply can't change or hide the review.
+- **3.5.4** Authors write replies in their author tool; the reader's provider is never involved.
+
+*Why this way?* Neither side can silence the other. The reader's opinion stays with the reader, and the author's answer stays with the author.
+
 ---
 
 ## 4. Popularity metrics
@@ -149,4 +164,4 @@ Rankings and charts are built by **directories and apps**, not by this spec, so 
 
 ## 5. Outside this spec, on purpose
 
-Discovery features (search, recommendations), forums and chat groups (linked with `links`), reader-to-reader messages, and author replies to reviews (a possible extension).
+Personal recommendations (directories and apps decide; search and lists are in [discovery](8-discovery.md)), forums and chat groups (linked with `links`), and reader-to-reader messages.

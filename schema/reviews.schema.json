@@ -44,6 +44,10 @@
             "pattern": "^urn:uuid:",
             "description": "The novel permanent id, so reviews stay together if the novel moves."
           },
+          "entry": {
+            "type": "string",
+            "description": "Set when the review is about one chapter (its entry id) rather than the whole novel."
+          },
           "reviewer": {
             "type": "object",
             "required": [

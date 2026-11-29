@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openserial.example/schema/1/review-replies.schema.json",
+  "title": "Open Serial author replies to reviews (v1.0)",
+  "description": "Published by the author (on the novel's own host) at the novel's 'review_replies' address. Reviews stay with readers' providers; replies stay with the author. Apps show each reply under the review it answers. See spec/4-community.md §3.5.",
+  "type": "object",
+  "required": ["spec", "kind", "novel", "items"],
+  "properties": {
+    "spec": { "$ref": "novel.schema.json#/$defs/specVersion" },
+    "kind": { "const": "review-replies" },
+    "novel": { "$ref": "novel.schema.json#/$defs/url" },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["review", "text", "published"],
+        "properties": {
+          "review": { "type": "string", "format": "uri", "description": "The review's permanent id (its address at the reader's provider)." },
+          "text": { "type": "string", "minLength": 1, "maxLength": 5000, "description": "Inline styles only, like comments." },
+          "published": { "$ref": "novel.schema.json#/$defs/datetime" },
+          "edited": { "$ref": "novel.schema.json#/$defs/datetime" }
+        }
+      }
+    },
+    "next": { "type": "string" }
+  }
+}

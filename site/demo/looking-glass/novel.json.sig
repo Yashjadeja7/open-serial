@@ -3,6 +3,6 @@
   "kind": "signature",
   "key": "https://yashjadeja7.github.io/open-serial/demo/lewis-carroll/author.json#main",
   "algorithm": "ed25519",
-  "signature": "Wk_-Btu5ejEBusLL7J3tt5LIvD491jf7jITu_fiFddrv1YBQX7x49s-WFC0_nDIf4oCGbVnkhOz0_5Ntyq7MCA",
-  "signed": "2026-11-28T23:33:11Z"
+  "signature": "hSa5Oq-EWNSzyG7CS4-zO0UokIMtTW7Xu-Usa3NzuRLf6WK68n4zEFL212Mf7AcpNXT9_obyRou442JZZDzBDA",
+  "signed": "2026-11-29T00:08:56Z"
 }

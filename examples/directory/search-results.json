@@ -1,0 +1,46 @@
+{
+  "spec": "1.0",
+  "kind": "search-results",
+  "query": {
+    "q": "lantern",
+    "max_rating": "teen",
+    "sort": "relevance"
+  },
+  "total": 1,
+  "items": [
+    {
+      "novel": "https://saltlantern.example/novel.json",
+      "title": "The Salt Lantern",
+      "authors": [
+        "Tamsin Vale"
+      ],
+      "chapters": 5,
+      "words": 1863,
+      "free_chapters": 4,
+      "has_early_access": true,
+      "signed": true,
+      "summary": "In the marsh town of Saltmere, the lighthouse burns salt instead of oil, and its beam shows one safe path home. When sixteen-year-old Maren digs a drowned church bell out of the mud, a second path appears, leading somewhere the town has spent two hundred years forgetting.",
+      "language": "en",
+      "tags": [
+        "fantasy",
+        "mystery",
+        "coastal",
+        "ghosts"
+      ],
+      "status": "ongoing",
+      "rating": "teen",
+      "warnings": [
+        "death",
+        "peril"
+      ],
+      "id": "urn:uuid:5a1e7a4e-2c1b-4d6e-9f3a-8b0c1d2e3f40",
+      "cover": "https://saltlantern.example/cover.svg",
+      "started": "2026-11-01T12:30:00.000Z",
+      "updated": "2026-11-23T04:30:00.000Z",
+      "followers": 1240,
+      "stars": 4,
+      "ratings": 2,
+      "score": 10
+    }
+  ]
+}

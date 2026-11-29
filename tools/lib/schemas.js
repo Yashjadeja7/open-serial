@@ -18,6 +18,10 @@ const KIND_TO_FILE = {
   signature: 'signature.schema.json',
   list: 'list.schema.json',
   stats: 'stats.schema.json',
+  directory: 'directory.schema.json',
+  'search-results': 'search-results.schema.json',
+  catalog: 'catalog.schema.json',
+  'review-replies': 'review-replies.schema.json',
   client: 'client.schema.json',
 };
 

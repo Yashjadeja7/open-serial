@@ -34,12 +34,12 @@
     "bundles": [
       {
         "url": "the-adventures-of-sherlock-holmes.zip",
-        "updated": "2026-11-28T23:33:11Z"
+        "updated": "2026-11-29T00:08:56Z"
       }
     ]
   },
   "signature": "novel.json.sig",
-  "updated": "2026-11-28T23:33:11Z",
+  "updated": "2026-11-29T00:08:56Z",
   "total_entries": 4,
   "total_chapters": 4,
   "archives": [
@@ -48,7 +48,7 @@
       "from": 1,
       "to": 2,
       "count": 2,
-      "updated": "2026-11-28T23:33:11Z",
+      "updated": "2026-11-29T00:08:56Z",
       "hash": "sha256-baMUUpYCpJYFI+emflvxmbKxSDhXq5EJWkx0MiV9qjk="
     }
   ],

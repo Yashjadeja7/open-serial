@@ -1,0 +1,23 @@
+{
+  "spec": "1.0",
+  "kind": "directory",
+  "name": "Example Story Finder",
+  "description": "Finds Open Serial novels in English and Hindi. Lists every novel that follows the standard, except illegal content.",
+  "search": "https://finder.example/api/search",
+  "submit": "https://finder.example/api/submit",
+  "lists": "https://finder.example/lists/",
+  "languages": [
+    "en",
+    "hi"
+  ],
+  "policy": "https://finder.example/policy",
+  "ranking": "https://finder.example/how-ranking-works",
+  "stats_from": [
+    "https://accounts.readers.example"
+  ],
+  "sponsored": false,
+  "known": "https://finder.example/known.json",
+  "peers": [
+    "https://another-finder.example/"
+  ]
+}

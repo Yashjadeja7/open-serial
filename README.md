@@ -19,6 +19,35 @@ The goal is simple:
 
 It all comes from a place of love, and nothing else.
 
+## How creators earn
+
+**Readers pay authors directly, and the author sets the prices.** A reader taps a locked chapter in any reader app, sees every way to get it, and pays once on the **author's own checkout page** (run by the author's host). The chapter then unlocks in whatever app they use. Reader apps never hold money and never take a cut of other people's sales.
+
+| Way to earn | In one line |
+|---|---|
+| Early access | New chapters for paying readers first, free for everyone later |
+| Subscription, with tiers | Monthly: read all early chapters; higher tiers read further ahead and get audio |
+| One chapter at a time | In money or in coins |
+| Day pass · free after waiting | Binge for a day · one free early chapter every 23 hours |
+| Bundles · whole book | A volume at a discount · everything, including future chapters |
+| Tips · paid narration · gifts · sales | Pay what you want · audiobooks · buy for a friend · prices on sale until a date |
+| Membership across all your novels | One subscription for everything you write |
+| Your own links | Support pages, merchandise, print books |
+
+Money goes **reader → payment service → author**, minus a fee the checkout page must show. **Built today:** every route in the format, the author app sets prices, the reader app shows every option. **Next:** a host that runs the checkout and pays authors. Full explanation: **[How money works](docs/earning.md)**.
+
+## How readers find stories
+
+No single company decides who gets seen. Discovery works in [five layers](spec/8-discovery.md):
+
+1. **Catalogs:** signed lists of novels anyone can publish (communities, publishers, curators). Readers add them to their app like an app-store repository and search them on the device, even offline.
+2. **Directories:** search services over everything, with standard lists in every app: **new, recently updated, popular, rising, completed, free, and every genre**.
+3. **Announcements:** authors announce a novel once and directories share it with each other.
+4. **Social:** share links, reading lists, following authors, series, reviews, popularity totals.
+5. **Web search:** every novel has a normal web page that search engines find.
+
+Questions? See the **[FAQ](docs/faq.md)**.
+
 ## The problem
 
 Most web novels live inside closed apps. The app keeps a large share of the money (up to ~70%), often takes broad rights to the book, and holds authors and readers in place.
@@ -37,13 +66,13 @@ Podcasts are the model: anyone can host a show, any app can follow it, and you c
 
 | Folder | Inside |
 |---|---|
-| [`spec/`](spec/README.md) | **The standard:** core, chapter text, readers, community, monetization, permanence, edge cases, terms |
-| [`docs/`](docs/) | Guides for [app makers](docs/app-makers.md) and [authors](docs/authors.md) |
+| [`spec/`](spec/README.md) | **The standard:** core, chapter text, readers, community, monetization, permanence, identity and rights, discovery, scenarios, edge cases, terms |
+| [`docs/`](docs/) | [How money works](docs/earning.md), the [FAQ](docs/faq.md), and guides for [app makers](docs/app-makers.md) and [authors](docs/authors.md) |
 | [`site/`](site/) | The website and its live demo novels (built with the author app) |
 | [`schema/`](schema/) | Machine-checkable rules for every file type |
 | [`examples/`](examples/) | A complete example novel, an author with three novels, a Library, a reading list, an account provider, a reader app's client info |
 | [`tools/`](tools/) | Reference code: text parser, offers, sharing, Library merge, rule checker, validator, signing tool |
-| [`tests/`](tests/) | 357 automated tests, plus language-neutral test vectors |
+| [`tests/`](tests/) | 378 automated tests, plus language-neutral test vectors |
 | [`interop/`](interop/README.md) | End-to-end tests: the author app publishes, the reader app reads, in code and in a real browser |
 
 ## Try it

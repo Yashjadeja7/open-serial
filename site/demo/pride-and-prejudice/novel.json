@@ -30,7 +30,7 @@
     "bundles": [
       {
         "url": "pride-and-prejudice.zip",
-        "updated": "2026-11-28T23:33:11Z"
+        "updated": "2026-11-29T00:08:56Z"
       }
     ]
   },
@@ -42,7 +42,7 @@
     }
   ],
   "signature": "novel.json.sig",
-  "updated": "2026-11-28T23:33:11Z",
+  "updated": "2026-11-29T00:08:56Z",
   "total_entries": 3,
   "total_chapters": 3,
   "entries": [
