@@ -6,7 +6,9 @@ const { check } = require('./schema-check');
 
 const isLocal = (u) => ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname);
 
-// Is this a client_id we may fetch? https only (http://localhost in development mode).
+// Is this a client_id we may fetch? https only. The schema also allows http://localhost for testing
+// (core 1.3.1), but a provider on the internet fetching "localhost" would be fetching from itself,
+// so local addresses are only used in development mode (dev.allow_localhost).
 function clientIdProblem(clientId, { allowLocalhost = false } = {}) {
   let u;
   try { u = new URL(clientId); } catch { return 'client_id must be the address of the app\'s client info file'; }
@@ -30,11 +32,7 @@ function makeClientInfo({ fetchFile, allowLocalhost = false, cacheSeconds = 600 
       if (res.status !== 200) throw new Error(`the app's client info answered ${res.status}`);
       let info;
       try { info = JSON.parse(res.body); } catch { throw new Error('the app\'s client info is not valid JSON'); }
-      let errors = check(info, 'client');
-      // In development, an http://localhost app may list http://localhost addresses.
-      if (allowLocalhost && errors.length && info && typeof info.client_id === 'string' && /^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(info.client_id)) {
-        errors = check({ ...info, client_id: info.client_id.replace(/^http:/, 'https:') }, 'client');
-      }
+      const errors = check(info, 'client'); // http://localhost is valid there while testing (core 1.3.1)
       if (errors.length) throw new Error(`the app's client info is not valid (${errors[0]})`);
       if (info.client_id !== clientId) throw new Error('the app\'s client info names a different client_id');
       result = { info, until: Date.now() + cacheSeconds * 1000 };

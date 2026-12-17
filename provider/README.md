@@ -34,7 +34,7 @@ From the repository root:
 OPENSERIAL_ISSUER=http://localhost:7200 OPENSERIAL_DEV_LOCALHOST=1 node provider/server.mjs
 ```
 
-Open <http://localhost:7200/>, create an account, and point a reader app at `http://localhost:7200`. On first run it creates `provider-data/` (your data) and `provider-data/secrets.json` (your keys) in the current folder. `OPENSERIAL_DEV_LOCALHOST=1` allows plain `http://localhost` addresses, for development only.
+Open <http://localhost:7200/>, create an account, and point a reader app at `http://localhost:7200`. On first run it creates `provider-data/` (your data) and `provider-data/secrets.json` (your keys) in the current folder. `OPENSERIAL_DEV_LOCALHOST=1` allows plain `http://localhost` (and `127.0.0.1`) addresses for the provider and for apps' client info, for development only. The spec allows them while testing (core 1.3.1), so the provider's `openserial.json` and a local app's client info are valid files; without this setting a provider never fetches local addresses, since on a real server that would mean fetching from itself.
 
 With a config file (paths in it are relative to the file):
 
@@ -130,7 +130,7 @@ Environment variables win over the config file. Every setting in the file has a 
 | – | `OPENSERIAL_COOKIE_SECRET` | – | Base64, at least 32 bytes. Keys the CSRF tokens of sign-in forms and the Library ETags. |
 | `signing_alg` | – | `ES256` | Algorithm for keys made on first run (`ES256`, `EdDSA`, `RS256`). |
 | `admin.token_sha256` | `OPENSERIAL_ADMIN_TOKEN_SHA256` | off | SHA-256 (hex) of the moderator token. |
-| `dev.allow_localhost` | `OPENSERIAL_DEV_LOCALHOST=1` | `false` | Allow `http://localhost` for the issuer and apps. Development only. |
+| `dev.allow_localhost` | `OPENSERIAL_DEV_LOCALHOST=1` | `false` | Allow `http://localhost` for the issuer and fetch client info from local addresses. Development only. |
 | `tokens.code_seconds` | – | `300` | Sign-in code lifetime (at most 600). |
 | `tokens.access_seconds`, `tokens.refresh_days`, `tokens.id_seconds` | – | `3600`, `60`, `3600` | Token lifetimes. |
 | `sessions.days` | – | `30` | How long a reader stays signed in on the provider's own pages. |

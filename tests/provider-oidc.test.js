@@ -4,6 +4,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('crypto');
+const http = require('http');
 const { validate } = require('../tools/lib/schemas');
 const rules = require('../tools/lib/rules');
 const { makeSigner, generateSigningKey, verifyWithJwks } = require('../provider/lib/tokens');
@@ -177,6 +178,38 @@ test('client info is fetched safely: https only, never private network addresses
   await assert.rejects(guardedGet('https://localhost:1/c.json'), /private network/, 'checked on the address a name resolves to');
   assert.equal(cspSourceFor('https://reader.test/back?x=1'), 'https://reader.test');
   assert.equal(cspSourceFor('testreader://signed-in'), 'testreader:');
+});
+
+test('testing on localhost: valid files on both sides in development mode, refused on a real deployment (core 1.3.1)', async (t) => {
+  // A reader app under development, serving its client info from a real local server.
+  const files = http.createServer((req, res) => {
+    res.writeHead(req.url === '/openserial-client.json' ? 200 : 404, { 'content-type': 'application/json', connection: 'close' });
+    res.end(JSON.stringify(devApp));
+  });
+  await new Promise((r) => files.listen(0, '127.0.0.1', r));
+  t.after(() => new Promise((r) => files.close(r)));
+  const origin = `http://127.0.0.1:${files.address().port}`;
+  const devApp = { spec: '1.0', kind: 'client', client_id: `${origin}/openserial-client.json`, name: 'App In Progress', return_to: [`${origin}/signed-in`] };
+  assert.deepEqual(validate(devApp), [], 'the schema accepts a localhost app now');
+
+  const dev = await startProvider({ overrides: { issuer: 'http://localhost:7299', dev: { allow_localhost: true } }, fetchFile: guardedGet });
+  t.after(() => dev.close());
+  const info = (await api(dev.base, 'GET', '/.well-known/openserial.json')).json;
+  assert.deepEqual(validate(info), [], 'a provider on localhost publishes a valid openserial.json');
+  assert.deepEqual(rules.checkProvider(info), []);
+  const b = new Browser(dev.base, { origin: 'http://localhost:7299' });
+  await signUp(b);
+  const tokens = await signInApp(dev.base, b, { client: devApp });
+  assert.match(tokens.consent.text, /App In Progress wants to use your/);
+  assert.equal(tokens.scope, 'openid profile openserial:library');
+
+  // The same app against a provider on the internet: refused before anything is fetched.
+  const real = await startProvider({ fetchFile: guardedGet });
+  t.after(() => real.close());
+  const page = await new Browser(real.base).get(authorizePath({ client: devApp, redirectUri: devApp.return_to[0], challenge: pkce().challenge }));
+  assert.equal(page.status, 400);
+  assert.equal(page.location, null, 'never sent anywhere');
+  assert.match(page.text, /client_id must use https/);
 });
 
 test('audiences: only this provider\'s access tokens work here (readers 6.4)', async (t) => {

@@ -45,10 +45,11 @@ function clock(start = Date.parse('2026-12-01T10:00:00Z')) {
 }
 
 // clients: { client_id: client info } served by the fake "fetch the app's file" function.
-async function startProvider({ overrides, clients = [APP], now, store } = {}) {
+// realFetch: use this instead of the pretend files (for example the real guarded fetch).
+async function startProvider({ overrides, clients = [APP], now, store, fetchFile: realFetch } = {}) {
   const cfg = testConfig(overrides);
   const files = new Map(clients.map((c) => [c.client_id, c]));
-  const fetchFile = async (url) => (files.has(url) ? { status: 200, body: JSON.stringify(files.get(url)) } : { status: 404, body: 'not found' });
+  const fetchFile = realFetch || (async (url) => (files.has(url) ? { status: 200, body: JSON.stringify(files.get(url)) } : { status: 404, body: 'not found' }));
   const errors = [];
   const provider = createProvider(cfg, { fetchFile, now, store, log: (level, err) => errors.push(err) });
   const server = http.createServer(provider.handle);
