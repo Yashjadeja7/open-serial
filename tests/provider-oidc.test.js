@@ -378,7 +378,9 @@ test('deleting the account: export offered first, then everything goes (readers 
   const data = JSON.parse(exported.text);
   assert.deepEqual(validate(data), [], 'the export is a valid Library file');
   assert.equal(data.follows[0].private, lib.follows[0].private, 'with personal links');
-  assert.equal(Object.values(data.extensions)[0].reviews.items.length, 1, 'and the reader\'s reviews');
+  assert.deepEqual(Object.keys(data.extensions), [`${p.cfg.issuer}/about#export`], 'an extension documented on the provider\'s own about page');
+  assert.equal(data.extensions[`${p.cfg.issuer}/about#export`].reviews.items.length, 1, 'and the reader\'s reviews');
+  assert.deepEqual(validate(data.extensions[`${p.cfg.issuer}/about#export`].reviews), [], 'as a standard reviews file');
   assert.equal((await b.post('/account/delete', { csrf: field(page.text, 'csrf'), password: 'correct horse battery' })).status, 400, 'must confirm');
   assert.equal((await b.post('/account/delete', { csrf: field(page.text, 'csrf'), password: 'wrong one', confirm: '1' })).status, 401);
   const gone = await b.post('/account/delete', { csrf: field(page.text, 'csrf'), password: 'correct horse battery', confirm: '1' });

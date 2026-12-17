@@ -124,12 +124,27 @@ test('settings from environment variables: keys printed by "server.mjs keys" wor
   assert.equal(cfg.secrets.encryption_keys[0].id, 'k1');
   assert.throws(() => loadConfig({ env: { ...env, OPENSERIAL_ISSUER: 'http://accounts.example.org' } }), /https/);
   assert.throws(() => loadConfig({ env: { ...env, OPENSERIAL_ISSUER: 'https://a.example/accounts' } }), /no path/);
-  assert.throws(() => loadConfig({ env: { OPENSERIAL_ISSUER: 'https://a.example' } }), /No signing key/);
+  const emptyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'osp-nokeys-'));
+  assert.throws(() => loadConfig({ env: { OPENSERIAL_ISSUER: 'https://a.example', OPENSERIAL_DATA_DIR: emptyDir } }), /No signing key/);
   assert.throws(() => testConfig({ stats: { threshold: 5 } }), /at least 10/);
   assert.throws(() => testConfig({ tokens: { code_seconds: 3600 } }), /at most 600/);
   assert.throws(() => testConfig({ library: { max_bytes: 1024 } }), /5 MB/);
   const dev = loadConfig({ env: { ...env, OPENSERIAL_ISSUER: 'http://localhost:7200', OPENSERIAL_DEV_LOCALHOST: '1' } });
   assert.equal(dev.secure, false);
+});
+
+test('a server with no keys makes them once, next to its data, readable only by itself', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'osp-keys-'));
+  const env = { OPENSERIAL_ISSUER: 'https://accounts.example.org', OPENSERIAL_DATA_DIR: dir };
+  const first = loadConfig({ env, generateSecrets: true });
+  const file = path.join(dir, 'secrets.json');
+  assert.equal(first.generated_secrets, file);
+  if (process.platform !== 'win32') assert.equal(fs.statSync(file).mode & 0o777, 0o600);
+  const again = loadConfig({ env, generateSecrets: true });
+  assert.equal(again.generated_secrets, undefined, 'not made twice');
+  assert.deepEqual(again.secrets, first.secrets);
+  // A function host never writes keys: they must be given.
+  assert.throws(() => loadConfig({ env: { ...env, OPENSERIAL_DATA_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'osp-keys-')) } }), /No signing key/);
 });
 
 function serverlessEnv(redis) {

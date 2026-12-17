@@ -269,7 +269,9 @@ async function exportPost(ctx, req, res) {
   checkCsrf(ctx, req, form, current);
   const data = await exportData(ctx, current.user);
   const day = new Date(ctx.now()).toISOString().slice(0, 10);
-  send(res, 200, JSON.stringify({ ...data.library, extensions: { ...(data.library.extensions || {}), 'https://openserial.example/ext/provider-export/v1': { reviews: data.reviews } } }, null, 2), {
+  // Reviews travel in an extension (spec V5), keyed by the page that documents it.
+  const extension = `${ctx.cfg.issuer}/about#export`;
+  send(res, 200, JSON.stringify({ ...data.library, extensions: { ...(data.library.extensions || {}), [extension]: { reviews: data.reviews } } }, null, 2), {
     'Content-Type': 'application/json; charset=utf-8',
     'Content-Disposition': `attachment; filename="library-${day}.json"`,
     'Cache-Control': 'no-store',

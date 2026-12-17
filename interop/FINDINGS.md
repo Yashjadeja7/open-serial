@@ -30,3 +30,19 @@ Every problem the cross-app tests found, where it was, and what was done. "Test 
 ## Round 2
 
 Skipped for now at the project owner's request. After the fixes above, a quick regression run (journey and multi-author scenarios, 18 tests) passed. Re-run everything any time with `npm test` and `npm run test:ui` in this folder.
+
+## Reference account provider: questions for the spec (not yet decided)
+
+> **Note, not a spec change.** Found while building `provider/` and its end-to-end test (`tests/provider-sync.test.mjs`). Each row says what the provider does for now; the spec text is unchanged.
+
+| # | Where | Problem | What the provider does for now |
+|---|---|---|---|
+| 1 | `schema/provider.schema.json` | `issuer`, `library`, `reviews` and `stats` must start with `https://`, unlike the shared `url` rule that also allows `http://localhost`. A provider running locally for development can't publish a valid `openserial.json`. | Publishes the same shape on localhost (dev mode only); it fails the schema there. |
+| 2 | Community 3.1 | `PUT {reviews}/{id}`: is `{id}` the review's full `id` address or a last path segment? The example review ids (`…/reviews/r-58`) aren't under the example `reviews` address (`…/api/reviews`). | A review's `id` is `{reviews}/<rid>`, so `PUT`/`DELETE` on the `id` works either way. |
+| 3 | Community 3.2.7, 4.2 | A review's `novel_id` is only the reviewer's claim. Collectors that accept reviews by `novel_id` can be fed reviews for any novel, and a provider can't safely join a novel's addresses by id without fetching the novel file. | `?novel_id=` finds reviews naming it; addresses are never joined by id; stats need `?novel=` (an id alone answers 400). |
+| 4 | Community 4.2 | The Library carries no reading time or novel state, so a provider can't compute `reading_minutes`, `caught_up` or `finished` without fetching every novel; `lists` needs public lists, which don't exist yet. Also undefined: whether early-access chapters count as "released". | Leaves those totals out. |
+| 5 | Readers 7.3 | Says apps without the private scope send follows without `private`, but not what a provider does if one *does* send `private`, or drops a follow holding one (the app can't know it holds one, so 8.8 can't protect it). | Ignores `private` from such apps, and keeps stored follows holding a private address even when such an app drops them. |
+| 6 | Readers 7 | One stored Library has two views (with and without private addresses). Should they share an ETag? | Same ETag for both (it versions the stored copy), with `Vary: Authorization` and `no-store`. |
+| 7 | Readers 6.3, community 3.1 | `openserial:reviews` is used by the community section and app makers' guide, but readers 6.3 lists only the Library scopes. | Supports `openserial:reviews`, asked for separately. |
+| 8 | Readers 6.1 | OpenID Connect Core makes RS256 support mandatory for providers; the spec doesn't say which algorithms apps must accept. | Defaults to ES256 (EdDSA and RS256 available); apps should use the key's `alg` from the JWKS. |
+| 9 | Readers 6 | Strict refresh-token rotation (reuse ends the sign-in) can sign out an app that refreshes from two tabs at once. Worth a note for app makers: refresh from one place. | Strict rotation, no grace period. |

@@ -94,7 +94,9 @@ function loadConfig({ file = null, env = process.env, overrides = {}, generateSe
 
   // ---------- secrets ----------
   let secrets = {};
-  const secretsFile = env.OPENSERIAL_SECRETS_FILE ? path.resolve(env.OPENSERIAL_SECRETS_FILE) : rel(c.secrets_file);
+  // Where keys live on a server: the secrets file, by default next to the data (made on first run).
+  const secretsFile = env.OPENSERIAL_SECRETS_FILE ? path.resolve(env.OPENSERIAL_SECRETS_FILE)
+    : c.secrets_file ? rel(c.secrets_file) : c.store.type === 'file' ? path.join(c.store.dir, 'secrets.json') : null;
   if (secretsFile) {
     if (fs.existsSync(secretsFile)) secrets = JSON.parse(fs.readFileSync(secretsFile, 'utf8'));
     else if (generateSecrets && !env.OPENSERIAL_SIGNING_KEY) {
