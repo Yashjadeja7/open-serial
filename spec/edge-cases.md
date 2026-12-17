@@ -94,7 +94,7 @@ Unusual situations, what should happen, which rule says so, and which test check
 | Old host refuses or disappears | Re-find through the author profile (same id + key) | core 13.4 | Spec only |
 | Copied file claiming another novel's `self` | Fetched address used | core 2.2.1 | Spec only |
 | Host down (404), rate limits (429/503) | Back off; 30 days, then copies | core 12.3 | Spec only |
-| Novel taken down | Not shown; owned chapters stay | core 13.3 | Spec only |
+| Novel taken down | Not shown; owned chapters stay | core 13.3 | host `static` (410); app part Spec only |
 | Tampered novel file / chapter / archive | Signature or hash fails | permanence 3–4 | integrity (3 tests) |
 | Mirror copy | Verifies like the original | permanence 5.1.2 | integrity |
 | Domain takeover with a new key | Rejected (pinned key) | permanence 4.2 | integrity |
@@ -154,12 +154,16 @@ Unusual situations, what should happen, which rule says so, and which test check
 | Fake personal link on another host | Rejected | monetization 6.3 | rules, validator |
 | Private copy inventing chapters / carrying payment details | Error / ignored | monetization 6.2–6.3 | rules (2 tests) |
 | Unknown subscription offer | Error | monetization §5 | rules |
-| Stolen unlock code; unlisted return address | Blocked (state + PKCE + client info) | monetization 7.1 | Spec only |
-| Website tricking a signed-in reader into "restore" | Blocked (consent screen, listed return address) | monetization 7.1, steps 2–3 | Spec only |
-| Two anonymous purchases on two devices | One private copy | monetization 7.4 | Spec only |
-| Price change, edit, refund, subscription end, host shutdown | See the table | monetization §8 | Spec only |
-| Leaked personal link | 401/403/410; app offers Restore | monetization 9.1 | Spec only |
-| Gift link used twice | Second use refused | monetization 7.7 | Spec only |
+| Stolen unlock code; unlisted return address | Blocked (state + PKCE + client info) | monetization 7.1 | host `connect` (PKCE, single use, 10-minute expiry, exact return address) |
+| Website tricking a signed-in reader into "restore" | Blocked (consent screen, listed return address) | monetization 7.1, steps 2–3 | host `connect` (explicit Allow, form tokens, Origin, same browser) |
+| Two anonymous purchases on two devices | One private copy | monetization 7.4 | host `connect` (7.4); app part Spec only |
+| Price change, edit, refund, subscription end, host shutdown | See the table | monetization §8 | host (refund, subscription and pass end, wait offer withdrawn); rest Spec only |
+| Leaked personal link | 401/403/410; app offers Restore | monetization 9.1 | host `connect`, interop `host` (reader app shows it stopped; Restore) |
+| Gift link used twice | Second use refused | monetization 7.7 | host `connect` |
+| Free-after-waiting used again too soon | Refused until the interval has passed; needs an account | monetization §2 | host `access`, `connect` |
+| Subscription tier lower than the chapter's tier | Not unlocked | monetization 2.1.4 | host `access` |
+| Sale price after its end date, not yet republished | Usual price charged | monetization 4.4 | host `basics` |
+| Chapter, file or `..` path outside the export folder; dotfiles | Never served | core 13.1 | host `static` |
 
 ## Identity, rights and piracy
 
@@ -208,7 +212,9 @@ Unusual situations, what should happen, which rule says so, and which test check
 
 | Case | What should happen | Rule | Tested by |
 |---|---|---|---|
-| Deleted comment with replies | "Comment removed", replies kept | community 2.3 | schemas (2 cases) |
+| Deleted comment with replies | "Comment removed", replies kept | community 2.3 | schemas (2 cases), host `comments` |
+| Reply to a reply | Attached to the first comment (two levels) | community 2.3 | host `comments` |
+| Link in a comment, over 10,000 characters | Refused | community 2.5.1 | host `basics`, `comments` |
 | Paragraph comment after a revision | Shown at the end | community 2.4 | Spec only |
 | Spoilers | Hidden until tapped | community 2.5.2, 3.2.6 | Spec only |
 | Review of 0, 6 or 4.5 stars | Error | community 3.2.1 | schemas (3 cases) |
@@ -226,7 +232,7 @@ Unusual situations, what should happen, which rule says so, and which test check
 
 ## Publishing checks
 
-Cross-app checks (the author app publishes, the reader app reads) are in [`interop/`](../interop/README.md), with every bug they found in [`interop/FINDINGS.md`](../interop/FINDINGS.md).
+Cross-app checks (the author app publishes, the reader app reads) are in [`interop/`](../interop/README.md), with every bug they found in [`interop/FINDINGS.md`](../interop/FINDINGS.md). "host `…`" means the reference author host's tests in [`host/tests/`](../host/tests/) (`connect`, `access`, `static`, `comments`, `basics`).
 
 | Case | What should happen | Tested by |
 |---|---|---|

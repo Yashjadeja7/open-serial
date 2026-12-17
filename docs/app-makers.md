@@ -120,9 +120,22 @@ Re-download an archive only when its `updated` or `hash` changes.
 6. Keep owned chapters readable offline; remove borrowed ones when the private copy drops them (unless the host is gone).
 7. Never log or share personal links.
 
+**Try it against a real host.** The [reference author host](../host/README.md#for-app-makers-the-addresses-and-what-they-answer) runs the whole flow in test mode (card `4242 4242 4242 4242`). Its token address answers exactly:
+
+```
+POST {connect.token}   { "code", "client_id", "return_to", "code_verifier", "private"? }
+200 { "private": "https://author.example/r/<secret>/novel.json" }                     unlock, restore
+200 { "access_token": "…", "token_type": "Bearer", "expires_in": 2592000 }            signin
+200 { "gift_link": "https://author.example/unlock?action=unlock&novel=…&gift=…" }     gift
+400 { "error": "invalid_grant", "error_description": "…" }    wrong, used or expired code
+```
+
+A gift link opens the connect page: add your own `client_id`, `return_to`, `state` and PKCE values to it. [`interop/tests/host.test.mjs`](../interop/tests/host.test.mjs) is a complete app-side example in about a hundred lines.
+
 ## Step 9: Comments and reviews
 
 - Comments only if the novel has `comments`. Posting needs the host's own token (step 8, `action=signin`). Hide spoilers. Show a paragraph comment at the end if the revision doesn't match.
+- With the reference host: `POST {api}` answers `201` with the comment; likes answer `200 { "id", "likes", "liked" }`; reports `202 { "reported": true }`; delete `204`. Replies to replies come back attached to the first comment (two levels).
 - Reviews: post to the reader's provider (scope `openserial:reviews`); read from providers you know, by `novel_id` when available.
 
 ## Step 10: Permanence

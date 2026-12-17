@@ -34,7 +34,7 @@ It all comes from a place of love, and nothing else.
 | Membership across all your novels | One subscription for everything you write |
 | Your own links | Support pages, merchandise, print books |
 
-Money goes **reader → payment service → author**, minus a fee the checkout page must show. **Built today:** every route in the format, the author app sets prices, the reader app shows every option. **Next:** a host that runs the checkout and pays authors. Full explanation: **[How money works](docs/earning.md)**.
+Money goes **reader → payment service → author**, minus a fee the checkout page must show. **Built today:** every route in the format, the author app sets prices, the reader app shows every option, and a [reference author host](host/README.md) runs the checkout page, personal links and comments on the author's own domain (test payments). **Next:** a finished payment adapter, so that host pays authors real money. Full explanation: **[How money works](docs/earning.md)**.
 
 ## How readers find stories
 
@@ -73,6 +73,7 @@ Podcasts are the model: anyone can host a show, any app can follow it, and you c
 | [`examples/`](examples/) | A complete example novel, an author with three novels, a Library, a reading list, an account provider, a reader app's client info |
 | [`tools/`](tools/) | Reference code: text parser, offers, sharing, Library merge, rule checker, validator, signing tool |
 | [`tests/`](tests/) | 378 automated tests, plus language-neutral test vectors |
+| [`host/`](host/README.md) | The reference author host: checkout pages, personal links, comments and an author API on the author's own domain; runs on any Node server, Docker, Vercel or Netlify (83 tests) |
 | [`interop/`](interop/README.md) | End-to-end tests: the author app publishes, the reader app reads, in code and in a real browser |
 
 ## Try it
@@ -83,13 +84,14 @@ You need [Node.js](https://nodejs.org) 20 or newer.
 npm install
 npm test                               # run all tests
 node tools/validate.js examples        # check the example files
+npm run host -- --config host.config.json   # run an author host (see host/README.md)
 ```
 
 ## Roadmap
 
 1. **Spec**: 1.0 release candidate ← *done*
 2. **Reader app and author app** (separate repos, built and tested end to end) ← *done*; more real-world use, then 1.0 final
-3. **Payments**: connect pages, author dashboard, split payments
+3. **Payments**: connect pages, personal links, comments and the author API in the [reference author host](host/README.md) ← *built, test mode*; next: a real payment adapter with split payments, and a dashboard in the author app
 
 ## Contributing
 

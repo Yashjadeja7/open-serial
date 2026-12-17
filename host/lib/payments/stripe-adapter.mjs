@@ -1,4 +1,4 @@
-// ⚠️ UNTESTED SKELETON. Not used unless the configuration says "adapter": "stripe".
+// WARNING: UNTESTED SKELETON. Not used unless the configuration says "adapter": "stripe".
 //
 // A sketch of a Stripe adapter using Stripe Checkout and Connect (split payments: the money goes to
 // the author's connected account, and the host's fee is taken as an "application fee"). It has
