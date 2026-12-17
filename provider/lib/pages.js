@@ -93,7 +93,7 @@ function consent(cfg, { user, csrf, request, app, scopes, privateRequested, priv
 
 function account(cfg, { user, csrf, apps, message, error }) {
   const appList = apps.length
-    ? `<ul class="apps">${apps.map((a) => `<li><span><strong>${esc(a.client_name)}</strong><br><span class="muted">${esc(new URL(a.client_id).host)} · since ${esc(a.created.slice(0, 10))}${a.scope.includes('openserial:library-private') ? ' · has your personal links' : ''}</span></span>
+    ? `<ul class="apps">${apps.map((a) => `<li><span><strong>${esc(a.client_name)}</strong><br><span class="muted">${esc(new URL(a.client_id).host)} · since ${esc(a.created.slice(0, 10))}${a.scope.includes('openserial:library-private') ? ' · has your personal links' : ''}${a.scope.includes('openserial:reviews') ? ' · can post reviews' : ''}</span></span>
 <form method="post" action="/account/apps/revoke">${hidden('csrf', csrf)}${hidden('grant', a.id)}<button type="submit" class="secondary">Remove</button></form></li>`).join('')}</ul>`
     : '<p class="muted">No apps yet. Sign in from a reading app to sync your Library.</p>';
   return layout(cfg, 'Your account', `<h1>Your account</h1>${message ? `<p class="card" role="status">${esc(message)}</p>` : ''}${errorBox(error)}

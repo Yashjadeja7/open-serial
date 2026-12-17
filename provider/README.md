@@ -197,7 +197,7 @@ Rate-limited requests answer `429` with `Retry-After`. Missing or bad tokens ans
 | Request | Response |
 |---|---|
 | `GET /.well-known/openserial.json` | `200` `{ "spec": "1.0", "kind": "account-provider", "name", "issuer", "library": "{issuer}/api/library", "reviews": "{issuer}/api/reviews", "stats": "{issuer}/api/stats" }`, cacheable for an hour |
-| `GET /.well-known/openid-configuration` | `200` OpenID provider metadata: `issuer`, `authorization_endpoint` (`/authorize`), `token_endpoint` (`/token`), `userinfo_endpoint` (`/userinfo`), `revocation_endpoint` (`/revoke`), `jwks_uri` (`/jwks.json`), `scopes_supported`, `response_types_supported: ["code"]`, `grant_types_supported: ["authorization_code", "refresh_token"]`, `code_challenge_methods_supported: ["S256"]`, `token_endpoint_auth_methods_supported: ["none"]`, `id_token_signing_alg_values_supported`, `authorization_response_iss_parameter_supported: true`, `client_id_metadata_document_supported: true` |
+| `GET /.well-known/openid-configuration` | `200` OpenID provider metadata: `issuer`, `authorization_endpoint` (`/authorize`), `token_endpoint` (`/token`), `userinfo_endpoint` (`/userinfo`), `revocation_endpoint` (`/revoke`), `jwks_uri` (`/jwks.json`), `scopes_supported: ["openid", "profile", "openserial:library", "openserial:library-private", "openserial:reviews"]`, `response_types_supported: ["code"]`, `grant_types_supported: ["authorization_code", "refresh_token"]`, `code_challenge_methods_supported: ["S256"]`, `token_endpoint_auth_methods_supported: ["none"]`, `id_token_signing_alg_values_supported`, `authorization_response_iss_parameter_supported: true`, `client_id_metadata_document_supported: true` |
 | `GET /jwks.json` | `200` `{ "keys": [ { "kty", "crv", "x", "y"?, "kid", "alg", "use": "sig" } ] }` (`application/jwk-set+json`). `kid` is the RFC 7638 thumbprint. |
 
 ### Sign-in (OpenID Connect)
@@ -205,7 +205,7 @@ Rate-limited requests answer `429` with `Retry-After`. Missing or bad tokens ans
 **`GET /authorize`**, query as in [step 2](#for-reader-apps-sign-in-and-sync-step-by-step), plus optional `prompt=none` (answer at once: a code if the reader is signed in and already allowed these scopes, else `error=login_required` or `consent_required`) or `prompt=login` (ask for the password again).
 
 - `client_id` is fetched over HTTPS (no redirects, 64 KB, 5 s, never to private network addresses), must be a valid [client info file](../schema/client.schema.json) whose `client_id` is its own address, and `redirect_uri` must be one of its `return_to` addresses **exactly**. If not, the reader sees an error page and is **not** sent anywhere.
-- Other problems are sent back to the app: `303` to `redirect_uri?error=…&error_description=…&state=…&iss={issuer}`, with `error` one of `unsupported_response_type`, `invalid_request` (no S256 PKCE), `invalid_scope` (no `openid`), `request_not_supported`. Unknown scopes are left out.
+- Other problems are sent back to the app: `303` to `redirect_uri?error=…&error_description=…&state=…&iss={issuer}`, with `error` one of `unsupported_response_type`, `invalid_request` (no S256 PKCE), `invalid_scope` (no `openid`), `request_not_supported`. Scopes the provider doesn't know are left out, never refused (readers 6.3.1): read the granted `scope` in the token answer.
 - Allowed: `303` to `redirect_uri?code=…&state=…&iss={issuer}`. Refused: `error=access_denied`.
 
 The pages in between (`/signin`, `/signup`, `/authorize/continue`, `POST /authorize/decision`) are for the reader's browser, not for apps.

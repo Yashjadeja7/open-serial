@@ -41,7 +41,7 @@ test('discovery: the provider file is valid, on the issuer\'s own host, and Open
   assert.equal(oc.issuer, ISSUER);
   assert.deepEqual(oc.code_challenge_methods_supported, ['S256']);
   assert.deepEqual(oc.response_types_supported, ['code']);
-  assert.ok(oc.scopes_supported.includes('openserial:library-private') && oc.scopes_supported.includes('openserial:reviews'));
+  assert.deepEqual(oc.scopes_supported, ['openid', 'profile', 'openserial:library', 'openserial:library-private', 'openserial:reviews'], 'every scope of readers 6.3.1');
   for (const k of ['authorization_endpoint', 'token_endpoint', 'userinfo_endpoint', 'jwks_uri', 'revocation_endpoint']) assert.equal(new URL(oc[k]).origin, ISSUER);
   const jwks = (await api(p.base, 'GET', '/jwks.json')).json;
   assert.equal(jwks.keys.length, 1);
@@ -124,6 +124,19 @@ test('codes expire within 10 minutes, and must be swapped by the same app and re
   assert.equal((await swap(p.base, a.code, a.verifier, { redirect_uri: APP.return_to[1] })).json.error, 'invalid_grant');
   const c = await getCode(p.base, b);
   assert.equal((await swap(p.base, c.code, c.verifier, { client_id: 'https://other.test/client.json' })).json.error, 'invalid_grant');
+});
+
+test('scopes this provider doesn\'t know are left out, not refused (readers 6.3.1)', async (t) => {
+  const p = await startProvider();
+  t.after(() => p.close());
+  const b = new Browser(p.base);
+  await signUp(b);
+  const tokens = await signInApp(p.base, b, { scope: 'openid openserial:reading-lists profile openserial:library https://future.example/scope openserial:reviews', allowPrivate: false });
+  assert.equal(tokens.scope, 'openid profile openserial:library openserial:reviews', 'granted: the known ones, which the app reads back');
+  assert.match(tokens.consent.text, /Post, edit and delete reviews in your name/);
+  assert.doesNotMatch(tokens.consent.text, /reading-lists|future\.example/, 'nothing unknown is shown to the reader');
+  const account = await b.get('/account');
+  assert.match(account.text, /can post reviews/, 'the reader sees what each app may do');
 });
 
 test('return addresses: only ones the app lists; unknown apps and unlisted addresses never redirect', async (t) => {
