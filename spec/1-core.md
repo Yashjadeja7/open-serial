@@ -11,6 +11,7 @@ Examples: [`examples/the-salt-lantern/`](../examples/the-salt-lantern/) (a novel
 - **1.1** Files are UTF-8. JSON files have `spec` and `kind` at the top level.
 - **1.2** Dates and times are full date-times with a timezone: `2026-11-01T18:00:00+05:30`.
 - **1.3** Web addresses MUST be `https` (plain `http` only for `localhost` while testing).
+- **1.3.1** This applies to every address in every file of this spec, including an account provider's addresses ([readers 6.2](3-readers.md#6-accounts-one-login-across-apps-optional)) and a reader app's client info ([monetization §7](5-monetization.md#7-the-connect-flow)); the schemas accept the same two forms everywhere. The `localhost` exception is for testing on one computer: apps, hosts and providers SHOULD accept it only when set up for development.
 - **1.4** Links MAY be relative (`chapters/001.md`). A relative link is worked out from the address of the file it appears in, as on web pages, so authors can move a whole folder without editing links. Links MUST NOT contain backslashes (`\`).
 - **1.5** Pictures outside chapter text (cover, avatar, glossary art) SHOULD be on the same host as the file that links them. Apps MAY fetch others through their own server so readers aren't tracked.
 - **1.6** `id` values (entries, volumes, offers…) use letters, digits, `.`, `_` and `-`, up to 64 characters.
@@ -110,6 +111,8 @@ Examples: [`examples/the-salt-lantern/`](../examples/the-salt-lantern/) (a novel
   *Why:* otherwise scheduled chapters leak early.
 - **3.5.3** So an entry appears in the public file when it's first released: as `free`, or as `locked` (early access). To announce future chapters, publish a `notice`.
 - **3.5.4** Releasing at a set time is the host's job: the host updates the files when the time comes ([author guide](../docs/authors.md#5-scheduling-chapters)).
+- **3.5.5** `access` decides what's free. A `locked` entry whose `free_on` has passed is still locked until the host republishes the file with `"access": "free"` and a `content` link, because apps can't open text the public file doesn't link to. Hosts SHOULD republish at `free_on`, like any scheduled release (3.5.4). Until they do, apps keep showing the entry as locked (they MAY say "free soon"), and a host MAY already include it in every private copy ([monetization §6](5-monetization.md#6-private-copies)).
+  *Why:* the public file stays the one place that says what's free, so no app ever shows text as free that the host hasn't released.
 
 ### 3.6 Drafts, beta readers and editors
 
@@ -272,7 +275,7 @@ A web page with that tag · a novel file · an author profile · a share link ([
 - **13.1.1** HTTPS, and `Access-Control-Allow-Origin: *` on every file, including private copies, so web-based reader apps can load them. Hosts SHOULD also send `Access-Control-Expose-Headers: ETag, Last-Modified, Retry-After`: browsers hide these headers from web apps otherwise, and web apps need `Retry-After` to back off politely.
 - **13.1.2** Chapter files as `text/markdown; charset=utf-8`, JSON as `application/json`.
 - **13.1.3** Size guidance: novel and archive files under 1 MB, chapters under 1 MB, pictures under 2 MB and 4096 px.
-- **13.1.4** Free novels are plain static files that any web host can serve. Paid chapters need a host with a server ([monetization §6](5-monetization.md#6-private-copies)).
+- **13.1.4** Free novels are plain static files that any web host can serve. Paid chapters need a host with a server ([monetization §6](5-monetization.md#6-private-copies)). How a writing tool hands locked text and its pictures to that host (an upload, a private folder) is between the tool and the host, like drafting (§3.6): locked text is never in the public files or in a bundle.
 - **13.1.5** Publishing tools SHOULD replace files in a way that never leaves the host half-updated (for example upload new chapter files first and the novel file last), so a reader checking mid-upload never sees links to missing files.
 
 ### 13.2 Moving
