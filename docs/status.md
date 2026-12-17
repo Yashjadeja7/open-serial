@@ -39,16 +39,15 @@ A living record of the push to make Open Serial the best place to read and publi
 
 | Where | Being built now |
 |---|---|
-| Serial Reader | Keyboard, swipe and tap navigation, auto-scroll, keeping the screen on; then listen mode (sentence highlight, next chapter, sleep timer, lock-screen controls), "Up next" card, reading stats and goals, Library search/sort/filters, new-chapter alerts, find in a novel, on-device translation, quote pictures |
-| Writing desk | Daily writing goals and streaks; then manuscript import (Word, EPUB, Markdown, text), cover maker, release calendar, glossary editor |
-| `host/`, `provider/` | Final docs and polish |
+| Serial Reader | Connecting to the servers: buy, restore and gift chapters through the connect flow; comments with paragraph comments; sign in to an account provider and sync the Library; reviews; "Download as EPUB". Then the rest of the reading features: keyboard, swipe and tap navigation, listen mode with sentence highlight and sleep timer, "Up next", reading stats and goals, Library search and filters, new-chapter alerts, find in a novel, on-device translation, quote pictures |
+| Writing desk | Daily writing goals and streaks; then "Your host" settings (fills in `connect` and `comments`, lays out locked text for the host, cleans pictures in locked chapters), a readers and money dashboard from the host, and "Export as EPUB"; then manuscript import, cover maker, release calendar, glossary editor |
+| The standard | Release Candidate 2: settling the questions the two servers raised (in `interop/FINDINGS.md`) as additive clarifications |
 
 ## Next
 
-1. **Wire the apps to the servers.** Serial Reader: buy and unlock through the connect flow, read and post comments (paragraph comments, likes, spoilers), sign in to a provider and sync the Library, write reviews. Writing desk: "Your host" settings that fill in `connect` and `comments`, and a dashboard of sales, supporters and comments with moderation.
-2. **"Download as EPUB"** in both apps, using `tools/lib/epub.js`.
-3. **Repair the browser end-to-end test** (`interop/ui/two-apps.test.mjs`). It was already out of step with the writing desk's last redesign before this work began (it looks for old labels). It can now run on any Chromium: `E2E_BROWSER_PATH=/path/to/chromium npm run test:ui`.
-4. Update the website (`site/`) to show the new features, and the README test counts.
+1. **Check the whole loop in a real browser**: write → publish to a local host → buy in the reader → comment → sync on a second device.
+2. **Repair the browser end-to-end test** (`interop/ui/two-apps.test.mjs`). It was already out of step with the writing desk's last redesign before this work began (it looks for old labels). It can now run on any Chromium: `E2E_BROWSER_PATH=/path/to/chromium npm run test:ui`.
+3. Update the website (`site/`) to show the new features, and the README test counts.
 
 ## Known issues
 
@@ -58,7 +57,6 @@ A living record of the push to make Open Serial the best place to read and publi
 - Real payments need a payment account and the Stripe adapter finished and tested; the host runs in test mode by default.
 - The account provider has no email sending yet, so no email check and no password reset; its totals leave out the figures a Library can't show (minutes read, caught up, finished, lists).
 - Building the host and provider surfaced spec questions (provider addresses on localhost, review ids, what an app without the private scope may send, refresh tokens used from two tabs, and more). They are written up in [`interop/FINDINGS.md`](../interop/FINDINGS.md) for a decision; no spec text was changed.
-- The root `package.json` and `README.md` still need a line each for `host/` and `provider/` (`npm run provider`, `npm run host`).
 
 ## How to pick this up
 
