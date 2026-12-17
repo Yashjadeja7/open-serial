@@ -20,6 +20,7 @@
 ```
 
 - **2.1** `page` is a normal web page that apps open in a browser. `api` lets apps show and post comments inside the app. At least one is present. An entry can have its own `comments`.
+- **2.1.1** A comments `api` belongs to one novel. Its requests name entries by id, and ids are only unique within a novel (no request names the novel), so a host with several novels gives each its own `api` address, for example `<novel folder>/api/comments`.
 - **2.2** If a novel has no `comments`, apps MUST NOT add their own public comment section for it.
   *Why:* comments are the author's space, and an app can't take that over.
 
@@ -51,6 +52,7 @@ The reader first signs in to the author's host through the connect flow ([moneti
   *Why no links?* Comment spam is mostly links.
 - **2.5.2** `spoiler: true` comments MUST stay hidden until the reader taps to show them.
 - **2.5.3** Hosts decide rate limits, moderation and who may comment. Hosts SHOULD let authors hide, delete and pin comments, and block readers.
+- **2.5.4 Answers.** Posting answers `201` with the comment. Deleting answers `204`. Like and unlike answer `200` with `{ "id", "likes", "liked" }`: the comment's new number of likes, and whether this reader likes it now; liking twice or unliking twice isn't an error. Reporting answers `202` (received, for the author and host to look at); apps rely on the status, not on a body. `401` means the host's sign-in has ended or was never made: the app signs in again with `action=signin` ([monetization 7.9](5-monetization.md#7-the-connect-flow)).
 
 ### 2.6 Private feedback
 
@@ -68,7 +70,9 @@ The reader's provider publishes reviews at its `reviews` address ([readers 6.2](
 |---|---|
 | `GET {reviews}?novel=<public address>` or `?novel_id=<id>` | Public list of reviews, with `next` paging |
 | `POST {reviews}` `{ novel, novel_id, rating, title, text, spoiler, read_up_to }` | Write a review (token with scope `openserial:reviews`) |
-| `PUT {reviews}/{id}`, `DELETE {reviews}/{id}` | Edit or delete your own review |
+| `PUT {id}`, `DELETE {id}` | Edit or delete your own review, at its own address (3.1.1) |
+
+- **3.1.1 A review's address.** A review's `id` is its own permanent address, and apps edit or delete a review by sending `PUT` or `DELETE` to that `id` (written `{reviews}/{id}` in 1.0-rc.1). Providers SHOULD give reviews addresses under their `reviews` address (`{reviews}/<review>`), so that both readings name the same address. Writing answers `201` with the review. Writing a second review of the same novel or chapter (3.2.2) SHOULD answer `409` with the existing review's address in `Location`, so the app can edit that one instead.
 
 ### 3.2 Rules
 
@@ -79,6 +83,8 @@ The reader's provider publishes reviews at its `reviews` address ([readers 6.2](
 - **3.2.5** `reviewer.id` is a stable public id at that provider, never an email.
 - **3.2.6** `spoiler: true` reviews stay hidden until tapped.
 - **3.2.7** `novel_id` (the novel's permanent id) keeps reviews together when a novel moves.
+- **3.2.8** A review's `novel` and `novel_id` are what the reviewer's app said; providers don't fetch novels to check them. So a matching `novel_id` alone doesn't show that a review is about a novel. Collectors SHOULD count a review for a novel only if its `novel` is one of that novel's addresses: its current address, or one it moved from where the move is confirmed ([core 13.2.1](1-core.md#132-moving)). Asking a provider for `?novel_id=` finds reviews written under older addresses; collectors then check each review's `novel` the same way.
+  *Why:* anyone can name any id. Without this, a reader who really read a copy at another address, or a fake novel claiming a popular novel's id, could add "verified" reviews to the real one.
 
 ### 3.3 Collecting reviews
 
@@ -122,7 +128,7 @@ Readers want to find popular novels, and authors want to know how they're doing.
 
 ### 4.2 Provider totals
 
-A provider publishes totals at its `stats` address ([readers 6.2](3-readers.md#6-accounts-one-login-across-apps-optional)): `GET {stats}?novel=<public address>` (or `?novel_id=<id>`) returns one file ([schema](../schema/stats.schema.json), [example](../examples/account-provider/stats.json)):
+A provider publishes totals at its `stats` address ([readers 6.2](3-readers.md#6-accounts-one-login-across-apps-optional)): `GET {stats}?novel=<public address>` (apps MAY add `&novel_id=<id>`; for `novel_id` alone see 4.2.5) returns one file ([schema](../schema/stats.schema.json), [example](../examples/account-provider/stats.json)):
 
 ```json
 { "spec": "1.0", "kind": "stats", "novel": "https://saltlantern.example/novel.json", "provider": "https://accounts.readers.example",
@@ -139,6 +145,12 @@ A provider publishes totals at its `stats` address ([readers 6.2](3-readers.md#6
   *Why:* "1 reader, 340 minutes" in a small novel could reveal what one person reads.
 - **4.2.3** Readers SHOULD be able to opt out of being counted. Being counted never needs an account to be public.
 - **4.2.4** Totals must be consistent: the 7-day number never exceeds the 30-day number, and the star breakdown adds up to the count and matches the average (the validator checks these).
+- **4.2.5 Counted by address.** Libraries hold novels' addresses, not their ids, so providers count by address: a reader counts for `?novel=` if a follow's `novel` or `previous` is that address, and counts once however many of their addresses match. Because a `novel_id` is only a claim (3.2.8), providers SHOULD NOT add different addresses together just because something says they share an id. Apps SHOULD always send `novel`. With `novel_id` alone, a provider answers only if it has tied that id to addresses itself (for example by checking the novel's signature against a key it pinned); otherwise it answers `400` and the app asks again with `novel`.
+- **4.2.6 What each total means.** Every total is optional. A missing total means "not counted here" or "below the threshold", never zero, and apps SHOULD NOT show it as zero. A reader has **finished** a chapter when `read_through` covers it or `read` lists it ([readers §5](3-readers.md#5-library-export-and-import)). Some totals need more than the Library, and a provider that can't count one well leaves it out:
+  - `reading_minutes` needs reading time, which the Library doesn't record.
+  - `caught_up` counts followers who have finished the newest chapter that is **free for everyone**. Early-access chapters don't count as released here, since most readers can't read them yet. It needs the novel's chapter list.
+  - `finished` counts, for a novel whose `status` is `completed`, readers who have finished its last chapter (the highest-numbered `chapter`). It needs the novel file too.
+  - `lists` counts public reading lists ([readers 10.4](3-readers.md#104-reading-lists)) published through this provider that include the novel. A provider that doesn't publish reading lists leaves it out.
 
 ### 4.3 Author-reported numbers
 

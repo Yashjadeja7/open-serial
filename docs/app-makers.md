@@ -106,24 +106,39 @@ Re-download an archive only when its `updated` or `hash` changes.
 
 ## Step 7: Accounts and sync
 
-- Sign in with OpenID Connect at the provider's `issuer`. Ask for `openserial:library-private` only if the reader wants paid links synced.
-- `GET` the Library, merge (`mergeLibraries`), `PUT` with `If-Match`; on `412`, repeat.
+- Sign in with OpenID Connect at the provider's `issuer`. Ask for `openserial:library-private` only if the reader wants paid links synced, and `openserial:reviews` only if you post reviews; then read the granted `scope` ([readers 6.3.1](../spec/3-readers.md#6-accounts-one-login-across-apps-optional)).
+- The ID token comes straight from the provider over HTTPS, so you may rely on that; if you check its signature, support `ES256` and `RS256` and use the algorithm of the provider's published key (readers 6.1.1).
+- Refresh tokens change at every use: refresh from one place at a time (one tab, under a lock), and save the new refresh token first (readers 6.7).
+- `GET` the Library, merge (`mergeLibraries`), `PUT` with `If-Match`; on `412`, repeat. After your granted scopes change, `GET` once without `If-None-Match` (readers 7.4).
 - **Never send the provider's token anywhere except that provider.**
 
 ## Step 8: Buying and signing in at author hosts
 
 1. Publish your [client info](../spec/5-monetization.md#7-the-connect-flow) file listing your return addresses.
 2. Open the **system browser** at `connect.page` with `action`, `novel`, `entry`/`offer`, `client_id`, `return_to`, `state` and a PKCE challenge.
-3. On return: check `state`; `POST` to `connect.token` with `code`, `client_id`, `return_to`, `code_verifier`, and the reader's existing personal link (if any).
-4. Store the returned `private` link in the follow (with `private_updated`), or the host's own `access_token` for comments.
+3. On return: check `state`; `POST` to `connect.token`, as a form (`application/x-www-form-urlencoded`, [monetization 7.8](../spec/5-monetization.md#7-the-connect-flow)), with `code`, `client_id`, `return_to`, `code_verifier`, and the reader's existing personal link (if any). `error=cancelled` is the reader's choice; `error=failed` deserves a short message (7.10).
+4. Store the returned `private` link in the follow (with `private_updated`), or the host's own `access_token` for comments: send it only to that host, and sign in again when it answers `401` (no refresh tokens, 7.9).
 5. Personal link answers 401/403/410 → "Your access link stopped working" + **Restore**. (404: retry later.)
 6. Keep owned chapters readable offline; remove borrowed ones when the private copy drops them (unless the host is gone).
 7. Never log or share personal links.
 
+**Try it against a real host.** The [reference author host](../host/README.md#for-app-makers-the-addresses-and-what-they-answer) runs the whole flow in test mode (card `4242 4242 4242 4242`). Its token address answers exactly:
+
+```
+POST {connect.token}   { "code", "client_id", "return_to", "code_verifier", "private"? }
+200 { "private": "https://author.example/r/<secret>/novel.json" }                     unlock, restore
+200 { "access_token": "…", "token_type": "Bearer", "expires_in": 2592000 }            signin
+200 { "gift_link": "https://author.example/unlock?action=unlock&novel=…&gift=…" }     gift
+400 { "error": "invalid_grant", "error_description": "…" }    wrong, used or expired code
+```
+
+A gift link opens the connect page: check it is the novel's own `connect.page`, then add your own `client_id`, `return_to`, `state` and PKCE values to it ([monetization 7.7.1](../spec/5-monetization.md#7-the-connect-flow)). For free after waiting, send `entry` (every route is shown) or `entry` plus the wait offer's id (7.11). [`interop/tests/host.test.mjs`](../interop/tests/host.test.mjs) is a complete app-side example in about a hundred lines.
+
 ## Step 9: Comments and reviews
 
 - Comments only if the novel has `comments`. Posting needs the host's own token (step 8, `action=signin`). Hide spoilers. Show a paragraph comment at the end if the revision doesn't match.
-- Reviews: post to the reader's provider (scope `openserial:reviews`); read from providers you know, by `novel_id` when available.
+- With the reference host: `POST {api}` answers `201` with the comment; likes answer `200 { "id", "likes", "liked" }`; reports `202 { "reported": true }`; delete `204`. Replies to replies come back attached to the first comment (two levels).
+- Reviews: post to the reader's provider (scope `openserial:reviews`); edit and delete at the review's own `id` address. Read from providers you know, by the novel's address; `?novel_id=` also finds reviews written under older addresses, but count a review only if its `novel` is one of the novel's own or confirmed-moved addresses ([community 3.2.8](../spec/4-community.md#32-rules)).
 
 ## Step 10: Permanence
 

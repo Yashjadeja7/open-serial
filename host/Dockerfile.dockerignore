@@ -1,0 +1,5 @@
+# Only what the image needs (used by BuildKit for host/Dockerfile).
+*
+!tools/lib/*.js
+!host/lib/**
+!host/server.mjs

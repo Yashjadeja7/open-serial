@@ -1,0 +1,6 @@
+{
+  "name": "open-serial-author-host",
+  "private": true,
+  "description": "An Open Serial author host on Vercel: the novel's public files, unlocks, personal links and comments, all answered by one function (api/host.mjs).",
+  "engines": { "node": ">=20" }
+}

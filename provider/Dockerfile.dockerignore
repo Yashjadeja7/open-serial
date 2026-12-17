@@ -1,0 +1,6 @@
+# Only what the image needs (used by BuildKit for provider/Dockerfile).
+*
+!schema/*.json
+!tools/lib/*.js
+!provider/lib/*.js
+!provider/server.mjs

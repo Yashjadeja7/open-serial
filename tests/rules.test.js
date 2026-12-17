@@ -116,6 +116,12 @@ test('private copy can only add drafts, not invent chapters', () => {
   assert.ok(!privateCheck((p) => p.entries.push({ ...p.entries[0], id: 'beta-5', draft: true })).includes('E_PRIVATE_UNKNOWN_ENTRY'));
 });
 
+test('private copy may keep an owned entry the author removed, marked "removed" (monetization 6.9)', () => {
+  const removed = (p) => p.entries.push({ ...p.entries[0], id: 'cut-chapter', number: 3.5, removed: true });
+  assert.ok(!privateCheck(removed).includes('E_PRIVATE_UNKNOWN_ENTRY'));
+  assert.ok(privateCheck((p) => p.entries.push({ ...p.entries[0], id: 'cut-chapter', removed: 'yes' })).includes('E_PRIVATE_UNKNOWN_ENTRY'));
+});
+
 test('payment and community details in a private copy are ignored (taken from the public copy)', () => {
   assert.ok(privateCheck((p) => (p.connect = { page: 'https://attacker.example/pay', token: 'https://attacker.example/t' })).includes('W_PRIVATE_IGNORED_FIELD'));
 });
@@ -145,6 +151,16 @@ test('author profile: a novel that claims an author who does not list it is not 
   author.series = [];
   const novels = new Map([['https://tamsinvale.example/glass-orchard/novel.json', readJson('tamsin-vale/glass-orchard/novel.json')]]);
   assert.equal(rules.checkAuthorLinks(author, novels).verified.length, 0);
+});
+
+test('author profile: an author-wide offer with the same id as a novel\'s offer is warned about (monetization 2.4.1)', () => {
+  const author = clone(readJson('tamsin-vale/author.json'));
+  const novels = new Map([['https://saltlantern.example/novel.json', readJson('the-salt-lantern/novel.json')]]);
+  author.connect = { page: 'https://tamsinvale.example/unlock', token: 'https://tamsinvale.example/unlock/token' };
+  author.offers = [{ id: 'membership', type: 'subscription', title: 'All my novels', period: 'month', price: [{ amount: 29900, currency: 'INR' }] }];
+  assert.deepEqual(codes(rules.checkAuthorLinks(author, novels).problems), []);
+  author.offers[0].id = 'privilege';
+  assert.deepEqual(codes(rules.checkAuthorLinks(author, novels).problems), ['W_AUTHOR_OFFER_ID_CLASH']);
 });
 
 test('author profile: series and duplicate rules', () => {
