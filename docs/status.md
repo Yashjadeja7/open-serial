@@ -58,7 +58,7 @@ A living record of the push to make Open Serial the best place to read and publi
 - Nothing was deployed to a real Vercel, Netlify or Cloudflare account, and no Docker image was built (no access from the build machine). The setups were checked by serving the same files with the same headers locally.
 - Real payments need a payment account and the Stripe adapter finished and tested; the host runs in test mode by default.
 - The account provider has no email sending yet, so no email check and no password reset; its totals leave out the figures a Library can't show (minutes read, caught up, finished, lists).
-- Building the host and provider surfaced spec questions (provider addresses on localhost, review ids, what an app without the private scope may send, refresh tokens used from two tabs, and more). They are written up in [`interop/FINDINGS.md`](../interop/FINDINGS.md) for a decision; no spec text was changed.
+- Building the host and provider surfaced spec questions (provider addresses on localhost, review ids, what an app without the private scope may send, refresh tokens used from two tabs, and more). All are settled in **Release Candidate 2** ([changes since RC1](../spec/CHANGES.md)); [`interop/FINDINGS.md`](../interop/FINDINGS.md) links each to its rule and lists the few code changes the host and provider should make to match.
 
 ## How to pick this up
 
