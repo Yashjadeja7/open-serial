@@ -43,7 +43,7 @@ A living record of the push to make Open Serial the best place to read and publi
 |---|---|
 | Serial Reader | Connecting to the servers: buy, restore and gift chapters through the connect flow; comments with paragraph comments; sign in to an account provider and sync the Library; reviews; "Download as EPUB". Then the rest of the reading features: keyboard, swipe and tap navigation, listen mode with sentence highlight and sleep timer, "Up next", reading stats and goals, Library search and filters, new-chapter alerts, find in a novel, on-device translation, quote pictures |
 | Writing desk | A readers and money dashboard from the host (sales, supporters, comments inbox with moderation, personal links), then "Export as EPUB"; then manuscript import, cover maker, release calendar, glossary editor |
-| The standard | Release Candidate 2: settling the questions the two servers raised (in `interop/FINDINGS.md`) as additive clarifications |
+| The standard | Release Candidate 2 is settled (2026-12-17): every question the two servers raised, as additive clarifications ([changes since RC1](../spec/CHANGES.md)). Next: the few host and provider code changes it suggests (listed in `interop/FINDINGS.md`) |
 
 ## Next
 
