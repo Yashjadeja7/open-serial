@@ -45,19 +45,23 @@ app's `.open-serial-author-export` marker) or anything outside the folder.
 **Locked chapters are never in the export** (the author app leaves them out on purpose). The host
 reads them from a private folder you give it, and serves them only through a reader's personal link:
 
-| What | Where the host looks | In the author app |
-|---|---|---|
-| Locked chapter text | `<locked>/<entry id>.md` | `workspace/novels/<slug>/texts/` |
-| Pictures in locked chapters (`![…](images/x.png)`) | `<pictures>/images/x.png` | `workspace/novels/<slug>/files/` |
-| Paid narration (`extras.narration` with `access: "locked"`) | `<audio>/<entry id>.mp3` (or `.m4a`, `.ogg`, `.opus`) | not made by the author app yet |
+The easiest way: in the author app, open a novel's **Readers & money** tab and give the host's
+address. From then on, publishing also writes the released locked chapters, with their pictures
+already cleaned of hidden details, to `workspace/private/<host>/`, laid out exactly as the host
+expects (in the web version, a second ZIP). Point the site's `private` at that folder. The author
+app refuses a private folder inside the export (or one that holds it).
 
-Set these per novel in `novels` (see the example configuration), or give the site one `private`
-folder laid out like the public one: `private/<novel folder>/texts/<entry id>.md`,
-`private/<novel folder>/images/…`, `private/<novel folder>/audio/<entry id>.mp3` (for a novel at
-`/novel.json` the novel folder is empty: `private/texts/…`). A private folder inside the public one
-is refused. Pictures in locked chapters are served only to readers who may open a chapter that
-uses them. The author app does not clean metadata from pictures in locked chapters; do that before
-uploading them.
+| What | Where the host looks | Written by the author app to |
+|---|---|---|
+| Locked chapter text | `private/<novel folder>/texts/<entry id>.md` | `workspace/private/<host>/<novel folder>/texts/` |
+| Pictures in locked chapters (`![…](images/x.png)`) | `private/<novel folder>/images/x.png` | `workspace/private/<host>/<novel folder>/images/` |
+| Paid narration (`extras.narration` with `access: "locked"`) | `private/<novel folder>/audio/<entry id>.mp3` (or `.m4a`, `.ogg`, `.opus`) | not made by the author app yet |
+
+For a novel at `/novel.json` the novel folder is empty: `private/texts/…`. You can also set the
+folders per novel in `novels` (see the example configuration), for example to read straight from
+`workspace/novels/<slug>/texts/` and `files/`; pictures there are not cleaned, so prefer the
+`private` folder above. A private folder inside the public one is refused. Pictures in locked
+chapters are served only to readers who may open a chapter that uses them.
 
 `GET /admin/api/overview` lists locked chapters the host has no text for.
 
@@ -84,8 +88,8 @@ In the author app (or in `novel.json`), the novel needs:
 and locked entries with `"access": "locked"` and a `price` and/or `tier`. The connect addresses are
 always `/unlock` and `/unlock/token` on the novel's own site. The comments API of a novel at
 `<folder>/novel.json` is `<folder>/api/comments` (one per novel, since the API has no novel
-parameter). The author app sets `connect` and `offers` today but does not write `comments` or
-`reported` yet; until it does, add them by hand or have the app use the address above.
+parameter). Once the novel has a host, the author app writes `connect`, `comments` and (when
+you give it numbers) `reported` for you.
 `GET /admin/api/reported?novel=…` gives numbers ready to copy into `reported`.
 
 **Author-wide memberships** (offers in `author.json`) work when the author profile is on the same
