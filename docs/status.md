@@ -10,7 +10,7 @@ A living record of the push to make Open Serial the best place to read and publi
 |---|---|---|
 | **open-serial** (standard, reference code, servers) | E-book builder, reference **author host**, reference **account provider**, both hostable anywhere, end-to-end tests for selling and syncing | 525 unit + interop scenarios |
 | **open-serial-reader** | Storage that holds whole novels, installable offline app, reading settings and page-turn mode, host anywhere, preview from the writing desk | 265 |
-| **open-serial-author** | Better editor, host anywhere, preview in Serial Reader, find and replace across a novel, version history, writing goals and streaks, connection to an author host | 85 |
+| **open-serial-author** | Better editor, host anywhere, preview in Serial Reader, find and replace across a novel, version history, writing goals and streaks, connection to an author host, readers & money dashboard, EPUB export | 93 |
 
 ## Done
 
@@ -35,6 +35,8 @@ A living record of the push to make Open Serial the best place to read and publi
 - **Host anywhere**: the web version works at a site's root or under a sub-path without rebuilding; Vercel, Netlify, Cloudflare Pages, GitHub Pages, Docker; editable `config.json` for the Serial Reader address.
 - **Preview in Serial Reader**: sends the novel's download copy to the reader app's window; nothing is uploaded. **Open in Serial Reader** for live novels.
 - **Writing goals and streaks**: "Your writing" on the home page: today against a daily goal, current and best streak, a 30-day chart (with a table view). Only typed words count; restoring, tidying and replacing don't.
+- **Readers & money dashboard**: from the host's author API: money for today, 7 and 30 days in the author's own time zone, per currency, after fees (never added across currencies), a net-per-day chart with a table view, supporters by level, recent sales, a comments inbox (answer, pin, hide, delete, block), personal links with leak warnings and Stop, and "Use these numbers" for `reported`. The host's admin key stays outside the workspace and never reaches the page.
+- **Export an e-book (EPUB)**: "Published chapters" (what readers see) or "Everything, drafts included" for beta readers and editors, with cover, volumes, notes and cleaned pictures; the same bytes in the browser and on the computer.
 - **Connected to an author host**: a novel's "Readers & money" tab takes the host's address; publishing then writes `connect`, `comments` and `reported`, and lays out released locked chapters (pictures cleaned of hidden details) in a private folder for the host. Checked against the real reference host.
 
 ## In progress
@@ -42,7 +44,7 @@ A living record of the push to make Open Serial the best place to read and publi
 | Where | Being built now |
 |---|---|
 | Serial Reader | Connecting to the servers: buy, restore and gift chapters through the connect flow; comments with paragraph comments; sign in to an account provider and sync the Library; reviews; "Download as EPUB". Then the rest of the reading features: keyboard, swipe and tap navigation, listen mode with sentence highlight and sleep timer, "Up next", reading stats and goals, Library search and filters, new-chapter alerts, find in a novel, on-device translation, quote pictures |
-| Writing desk | A readers and money dashboard from the host (sales, supporters, comments inbox with moderation, personal links), then "Export as EPUB"; then manuscript import, cover maker, release calendar, glossary editor |
+| Writing desk | Manuscript import (Word, EPUB, Markdown, text), a warning when card fees would eat a cheap chapter's price; then manuscript import, cover maker, release calendar, glossary editor |
 | The standard | Release Candidate 2 is settled (2026-12-17): every question the two servers raised, as additive clarifications ([changes since RC1](../spec/CHANGES.md)). Next: the few host and provider code changes it suggests (listed in `interop/FINDINGS.md`) |
 
 ## Next
@@ -56,6 +58,7 @@ A living record of the push to make Open Serial the best place to read and publi
 - The browser end-to-end test above fails at its first author step until it is updated.
 - One interop scenario run failed once and passed on re-run; worth watching for a flaky test.
 - Nothing was deployed to a real Vercel, Netlify or Cloudflare account, and no Docker image was built (no access from the build machine). The setups were checked by serving the same files with the same headers locally.
+- Card fees (about 30¢ + 2.9% per payment) swallow per-chapter micro-prices like 25¢. Until the shared coin wallet exists (monetization §10, "later"), the writing desk will warn and suggest bundles or subscriptions.
 - Real payments need a payment account and the Stripe adapter finished and tested; the host runs in test mode by default.
 - The account provider has no email sending yet, so no email check and no password reset; its totals leave out the figures a Library can't show (minutes read, caught up, finished, lists).
 - Building the host and provider surfaced spec questions (provider addresses on localhost, review ids, what an app without the private scope may send, refresh tokens used from two tabs, and more). All are settled in **Release Candidate 2** ([changes since RC1](../spec/CHANGES.md)); [`interop/FINDINGS.md`](../interop/FINDINGS.md) links each to its rule and lists the few code changes the host and provider should make to match.
