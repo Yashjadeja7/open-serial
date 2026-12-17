@@ -1,0 +1,6 @@
+{
+  "name": "open-serial-provider-vercel",
+  "private": true,
+  "description": "Vercel deployment of the Open Serial reference account provider (code in ../lib).",
+  "engines": { "node": ">=20" }
+}
