@@ -1,6 +1,6 @@
 // End-to-end in a real browser: a person uses the author app's screens to write and publish, and another
 // person uses the reader app's screens to follow and read. Nothing is called directly: only clicks and typing.
-// Needs Microsoft Edge (or set E2E_BROWSER=chrome). Run: npm run test:ui
+// Needs Microsoft Edge (or set E2E_BROWSER=chrome, or E2E_BROWSER_PATH=/path/to/chromium). Run: npm run test:ui
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
@@ -26,7 +26,11 @@ const authorServer = spawn(process.execPath, ['server.js'], {
 await new Promise((r) => setTimeout(r, 1500));
 fs.mkdirSync(path.join(WS, 'export'), { recursive: true });
 const host = await startHostServer({ exportDir: path.join(WS, 'export'), appDir: path.join(READER_APP, 'app') });
-const browser = await chromium.launch({ channel: process.env.E2E_BROWSER || 'msedge', headless: !process.env.E2E_HEADED });
+// E2E_BROWSER_PATH runs any Chromium build instead (for example on a Linux server with no Edge or Chrome).
+const browser = await chromium.launch({
+  ...(process.env.E2E_BROWSER_PATH ? { executablePath: process.env.E2E_BROWSER_PATH } : { channel: process.env.E2E_BROWSER || 'msedge' }),
+  headless: !process.env.E2E_HEADED,
+});
 const author = await (await browser.newContext()).newPage();
 const readerCtx = await browser.newContext({ acceptDownloads: true });
 const reader = await readerCtx.newPage();
