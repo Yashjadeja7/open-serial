@@ -1,0 +1,202 @@
+'use strict';
+// The provider's two stores (JSON files, Redis REST) behave the same, and the same handler runs as a
+// server, as a Vercel function and as a Netlify (web Request/Response) function.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const http = require('http');
+const { FileStore } = require('../provider/lib/store-file');
+const { RedisRestStore } = require('../provider/lib/store-redis');
+const { newSecrets, secretsAsEnv, loadConfig } = require('../provider/lib/config');
+const { nodeHandler, webHandler, restorePath } = require('../provider/lib/serverless');
+const { startFakeRedis, testConfig } = require('../provider/test-support');
+const { check } = require('../provider/lib/schema-check');
+
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'osp-store-'));
+
+async function sameBehaviour(store) {
+  assert.equal(await store.get('a'), null);
+  await store.put('a', { x: 1 });
+  assert.deepEqual(await store.get('a'), { x: 1 });
+  assert.deepEqual(await store.getMany(['a', 'missing']), [{ x: 1 }, null]);
+  assert.equal(await store.add('a', 2), false, 'add never overwrites');
+  assert.equal(await store.add('b', 2), true);
+  assert.equal(await store.take('b'), 2);
+  assert.equal(await store.take('b'), null, 'take is single-use');
+  await store.del('a');
+  assert.equal(await store.get('a'), null);
+
+  assert.equal(await store.incr('rl:x', 60), 1);
+  assert.equal(await store.incr('rl:x', 60), 2);
+
+  assert.deepEqual(await store.getVersioned('lib:u1'), { value: null, version: null });
+  assert.equal(await store.putIfVersion('lib:u1', 'nope', { n: 1 }, 'v1'), false, 'nothing stored: only "absent" matches');
+  assert.equal(await store.putIfVersion('lib:u1', null, { n: 1 }, 'v1'), true);
+  assert.equal(await store.putIfVersion('lib:u1', null, { n: 2 }, 'v2'), false, 'now it exists');
+  assert.equal(await store.putIfVersion('lib:u1', 'v0', { n: 2 }, 'v2'), false, 'wrong version');
+  assert.equal(await store.putIfVersion('lib:u1', 'v1', { n: 2 }, 'v2'), true);
+  assert.deepEqual(await store.getVersioned('lib:u1'), { value: { n: 2 }, version: 'v2' });
+  // Two writers racing from the same version: exactly one wins.
+  const race = await Promise.all([store.putIfVersion('lib:u1', 'v2', { n: 3 }, 'v3a'), store.putIfVersion('lib:u1', 'v2', { n: 3 }, 'v3b')]);
+  assert.deepEqual(race.filter(Boolean).length, 1);
+  await store.delVersioned('lib:u1');
+  assert.deepEqual(await store.getVersioned('lib:u1'), { value: null, version: null });
+
+  await store.setAdd('s', 'a', 'b');
+  await store.setAdd('s', 'b', 'c');
+  assert.deepEqual((await store.setMembers('s')).sort(), ['a', 'b', 'c']);
+  await store.setRemove('s', 'a', 'c');
+  assert.deepEqual(await store.setMembers('s'), ['b']);
+  assert.deepEqual(await store.setMembers('none'), []);
+
+  await store.put('short', 1, { ttl: 1 });
+  assert.equal(await store.get('short'), 1);
+}
+
+test('file store: the shared behaviour, saved atomically and read back after a restart', async () => {
+  const dir = tmp();
+  const store = new FileStore(dir);
+  await sameBehaviour(store);
+  await store.put('user:1', { name: 'Mira' });
+  await store.putIfVersion('lib:u9', null, { big: 'x'.repeat(1000) }, 'v1');
+  await store.close();
+  assert.ok(fs.existsSync(path.join(dir, 'state.json')));
+  assert.equal(fs.readdirSync(dir).filter((f) => f.endsWith('.tmp')).length, 0, 'no temporary files left');
+  assert.equal(fs.readdirSync(path.join(dir, 'lib')).length, 1, 'each Library in its own file');
+  const again = new FileStore(dir);
+  assert.deepEqual(await again.get('user:1'), { name: 'Mira' });
+  assert.deepEqual(await again.getVersioned('lib:u9'), { value: { big: 'x'.repeat(1000) }, version: 'v1' });
+  assert.equal(await again.get('rl:x'), null, 'rate-limit counters are memory only');
+  await again.close();
+});
+
+test('file store: one process per folder', async () => {
+  const dir = tmp();
+  const a = new FileStore(dir);
+  fs.writeFileSync(path.join(dir, '.lock'), String(process.ppid)); // pretend another live process holds it
+  assert.throws(() => new FileStore(dir), /Another provider/);
+  fs.writeFileSync(path.join(dir, '.lock'), String(process.pid));
+  await a.close();
+  const b = new FileStore(dir); // a lock left by a stopped process is taken over
+  await b.close();
+});
+
+test('file store: many writes at once are saved together, and the last one wins', async () => {
+  const dir = tmp();
+  const store = new FileStore(dir);
+  await Promise.all(Array.from({ length: 200 }, (_, i) => store.put(`k:${i % 10}`, i)));
+  await store.close();
+  const again = new FileStore(dir);
+  assert.deepEqual(await again.getMany(Array.from({ length: 10 }, (_, i) => `k:${i}`)), Array.from({ length: 10 }, (_, i) => 190 + i));
+  await again.close();
+});
+
+test('Redis REST store: the shared behaviour against a Redis REST server', async () => {
+  const redis = await startFakeRedis();
+  try {
+    await sameBehaviour(new RedisRestStore({ url: redis.url, token: redis.token, prefix: 'osp:' }));
+    assert.ok([...redis.data.keys()].every((k) => k.startsWith('osp:')), 'every key has the prefix');
+    assert.ok(redis.log.includes('EVAL'), 'compare-and-swap ran as a script');
+    await assert.rejects(new RedisRestStore({ url: redis.url, token: 'wrong' }).get('a'), /Redis REST GET failed/);
+    assert.throws(() => new RedisRestStore({ url: 'http://kv.example', token: 't' }), /https/);
+  } finally {
+    await redis.close();
+  }
+});
+
+test('settings from environment variables: keys printed by "server.mjs keys" work, and Redis is chosen when configured', () => {
+  const env = Object.fromEntries(secretsAsEnv(newSecrets('EdDSA')).split('\n').map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
+  const cfg = loadConfig({ env: { ...env, OPENSERIAL_ISSUER: 'https://accounts.example.org', KV_REST_API_URL: 'https://kv.example', KV_REST_API_TOKEN: 't' } });
+  assert.equal(cfg.issuer, 'https://accounts.example.org');
+  assert.equal(cfg.store.type, 'redis');
+  assert.equal(cfg.secrets.signing_keys[0].crv, 'Ed25519');
+  assert.equal(cfg.secrets.encryption_keys[0].id, 'k1');
+  assert.throws(() => loadConfig({ env: { ...env, OPENSERIAL_ISSUER: 'http://accounts.example.org' } }), /https/);
+  assert.throws(() => loadConfig({ env: { ...env, OPENSERIAL_ISSUER: 'https://a.example/accounts' } }), /no path/);
+  assert.throws(() => loadConfig({ env: { OPENSERIAL_ISSUER: 'https://a.example' } }), /No signing key/);
+  assert.throws(() => testConfig({ stats: { threshold: 5 } }), /at least 10/);
+  assert.throws(() => testConfig({ tokens: { code_seconds: 3600 } }), /at most 600/);
+  assert.throws(() => testConfig({ library: { max_bytes: 1024 } }), /5 MB/);
+  const dev = loadConfig({ env: { ...env, OPENSERIAL_ISSUER: 'http://localhost:7200', OPENSERIAL_DEV_LOCALHOST: '1' } });
+  assert.equal(dev.secure, false);
+});
+
+function serverlessEnv(redis) {
+  const env = Object.fromEntries(secretsAsEnv(newSecrets()).split('\n').map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
+  return { ...env, OPENSERIAL_ISSUER: 'https://provider.example', UPSTASH_REDIS_REST_URL: redis.url, UPSTASH_REDIS_REST_TOKEN: redis.token, VERCEL: '1' };
+}
+
+test('the Vercel function answers through a Node server, with the original path restored from the rewrite', async () => {
+  const redis = await startFakeRedis();
+  const fn = nodeHandler(serverlessEnv(redis)); // what provider/vercel/api/provider.js exports
+  const server = http.createServer((req, res) => fn(req, res));
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    // vercel.json rewrites /.well-known/openserial.json to /api/provider?__path=/.well-known/openserial.json
+    const res = await fetch(`${base}/api/provider?__path=/.well-known/openserial.json`);
+    const info = await res.json();
+    assert.equal(res.status, 200);
+    assert.deepEqual(check(info, 'account-provider'), []);
+    assert.equal(info.library, 'https://provider.example/api/library');
+    const lib = await fetch(`${base}/api/provider?__path=/api/library`);
+    assert.equal(lib.status, 401, 'the API needs a token');
+    const page = await fetch(`${base}/api/provider?__path=/signin&request=abc`);
+    assert.equal(page.status, 200);
+    assert.match(await page.text(), /Sign in/);
+    const reviews = await fetch(`${base}/api/provider?__path=/api/reviews&novel=${encodeURIComponent('https://tale.example/novel.json')}`);
+    assert.equal(reviews.status, 200);
+    assert.deepEqual(check(await reviews.json(), 'reviews'), []);
+    assert.ok(redis.log.includes('EVAL') && redis.log.includes('SMEMBERS'), 'rate limits and indexes live in the Redis store, not in memory');
+  } finally {
+    await new Promise((r) => server.close(r));
+    await redis.close();
+  }
+});
+
+test('a function host without a Redis store explains what is missing', async () => {
+  const env = Object.fromEntries(secretsAsEnv(newSecrets()).split('\n').map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
+  const fn = webHandler({ ...env, OPENSERIAL_ISSUER: 'https://provider.example' });
+  const res = await fn(new Request('https://provider.example/.well-known/openserial.json'));
+  assert.equal(res.status, 500);
+  assert.match(await res.text(), /Redis REST store/);
+});
+
+test('the Netlify function (web Request -> Response) runs the same handler', async () => {
+  const redis = await startFakeRedis();
+  try {
+    const fn = webHandler(serverlessEnv(redis)); // what provider/netlify/functions/provider.mjs exports
+    const res = await fn(new Request('https://provider.example/.well-known/openid-configuration'), { ip: '203.0.113.9' });
+    assert.equal(res.status, 200);
+    assert.equal((await res.json()).issuer, 'https://provider.example');
+    const preflight = await fn(new Request('https://provider.example/api/library', { method: 'OPTIONS', headers: { origin: 'https://reader.example', 'access-control-request-method': 'PUT' } }));
+    assert.equal(preflight.status, 204);
+    assert.match(preflight.headers.get('access-control-allow-headers'), /If-Match/);
+    const signup = await fn(new Request('https://provider.example/signup'));
+    assert.equal(signup.status, 200);
+    assert.ok(signup.headers.getSetCookie().some((c) => c.startsWith('__Host-osp_csrf=')), 'cookies come through');
+    const bad = await fn(new Request('https://provider.example/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'grant_type=password' }));
+    assert.equal(bad.status, 400);
+    assert.equal((await bad.json()).error, 'unsupported_grant_type');
+  } finally {
+    await redis.close();
+  }
+});
+
+test('the Netlify and Vercel entry files load and export the handler', async () => {
+  const vercel = require('../provider/vercel/api/provider.js');
+  assert.equal(typeof vercel, 'function');
+  const netlify = await import('../provider/netlify/functions/provider.mjs');
+  assert.equal(typeof netlify.default, 'function');
+  assert.equal(netlify.config.path, '/*');
+  const vercelJson = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'provider', 'vercel', 'vercel.json'), 'utf8'));
+  assert.equal(vercelJson.rewrites[0].destination, '/api/provider?__path=/$1');
+  const req = { url: '/api/provider?__path=/authorize&client_id=x&state=1' };
+  restorePath(req);
+  assert.equal(req.url, '/authorize?client_id=x&state=1');
+  const plain = { url: '/authorize?client_id=x' };
+  restorePath(plain);
+  assert.equal(plain.url, '/authorize?client_id=x', 'hosts that keep the original path are left alone');
+});
