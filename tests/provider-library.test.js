@@ -60,6 +60,13 @@ test('GET, PUT with If-Match, and 412 when another device changed it', async (t)
   const notChanged = await get(full, { 'if-none-match': saved.etag });
   assert.equal(notChanged.status, 304);
   assert.equal(notChanged.etag, saved.etag);
+  // Every answer about the Library is private to the token that asked (readers 7.4).
+  const signedOut = await get({});
+  for (const [what, r] of Object.entries({ first, saved, stale, notChanged, signedOut, tooLate: await put(full, lib, null) })) {
+    assert.equal(r.headers.get('cache-control'), 'no-store', `${what}: no-store`);
+    assert.equal(r.headers.get('vary'), 'Authorization', `${what}: Vary: Authorization`);
+  }
+  assert.equal(signedOut.status, 401);
 });
 
 test('If-Match parsing', () => {

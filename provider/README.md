@@ -175,6 +175,8 @@ Environment variables win over the config file. Every setting in the file has a 
    3. If the merge changed nothing compared with what you downloaded, stop: there's nothing to upload.
    4. `PUT {library}` with `If-Match: <the ETag from step 1>`. The first save ever uses `If-Match: "empty"`.
    5. `204` with a new `ETag`: done; keep it. `412`: another device saved in between, so go back to step 1.
+
+   After signing in again with different scopes (for example adding personal links), GET once without `If-None-Match`: a `304` would hide links you can now see (readers 7.4).
 7. **Refresh** with `grant_type=refresh_token&refresh_token=…&client_id=…` before or when the access token expires (`401`). You get a **new refresh token every time**; the old one stops working, and if an old one is ever used again the whole sign-in ends (it may have been stolen). Save the new one before using the new access token.
 8. **Sign out**: `POST {revocation_endpoint}` with `token=<refresh token>&client_id=…`. That ends this app's sign-in.
 
@@ -234,7 +236,7 @@ Errors: `400` with `error` `invalid_request`, `invalid_grant` (wrong, used or ex
 
 `PUT` errors: `428 precondition_required` (no `If-Match`: saving blind could erase another device's changes), `412 conflict` (with the current `ETag`), `413 too_large`, `400 invalid_json`, `422 invalid_library` with `"problems": ["…"]` (fails the schema, or follows the same novel twice).
 
-The ETag is the same whichever permission the app has (it versions the stored copy). Weak ETags (`W/"…"`) never match.
+The ETag is the same whichever permission the app has (it versions the stored copy, readers 7.4). Every Library answer, errors included, has `Cache-Control: no-store` and `Vary: Authorization`. Weak ETags (`W/"…"`) never match.
 
 ### Reviews (community §3)
 

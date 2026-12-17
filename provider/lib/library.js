@@ -92,7 +92,12 @@ function makeLibrary(ctx) {
     return { stored: value, version };
   }
 
+  // Two apps with different scopes see different views of one Library: never cached anywhere,
+  // whatever the answer, errors included (readers 7.4).
+  const private_ = (res) => { res.setHeader('Cache-Control', 'no-store'); res.setHeader('Vary', 'Authorization'); };
+
   async function get(req, res) {
+    private_(res);
     const auth = await ctx.authenticate(req, 'openserial:library');
     const { stored, version } = await load(auth.user.id);
     const etag = `"${version || EMPTY}"`;
@@ -105,6 +110,7 @@ function makeLibrary(ctx) {
   }
 
   async function put(req, res) {
+    private_(res);
     const auth = await ctx.authenticate(req, 'openserial:library');
     const user = auth.user;
     await accounts.limit(ctx, 'library-write', user.id, ctx.cfg.limits.library_writes_per_user);
@@ -137,7 +143,7 @@ function makeLibrary(ctx) {
       await ctx.reviews.noteLibrary(user, next);
       await ctx.stats.recordLibrary(user, next);
     }
-    send(res, 204, undefined, { ...API_CORS, ETag: `"${etag}"`, 'Cache-Control': 'no-store' });
+    send(res, 204, undefined, { ...API_CORS, ETag: `"${etag}"`, 'Cache-Control': 'no-store', Vary: 'Authorization' });
   }
 
   return {
