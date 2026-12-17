@@ -274,8 +274,11 @@ function makeReviews(ctx) {
   // ---------- for other modules ----------
 
   // Summary of the public whole-novel reviews (chapter reviews don't count, 3.4) for stats.
-  async function ratingsFor(addrs, novelId) {
-    const records = (await recordsFor(addrs, novelId)).filter((r) => !r.entry);
+  // Only reviews whose `novel` is one of these addresses count (community 3.2.8, 4.2.5): a matching
+  // `novel_id` is only the reviewer's claim, so a review at another address naming this novel's id
+  // never adds to its stars. (We can't confirm moves without fetching novels, so it's just `addrs`.)
+  async function ratingsFor(addrs) {
+    const records = (await recordsFor(addrs, null)).filter((r) => !r.entry && addrs.includes(r.novel));
     if (!records.length) return null;
     const histogram = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
     for (const r of records) histogram[r.rating]++;

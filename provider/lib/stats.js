@@ -88,7 +88,7 @@ function makeStats(ctx) {
   // Cached totals are dropped when reviews change; reading totals may be up to cache_seconds old.
   async function invalidate() { await ctx.store.incr('stats-generation', 365 * 86400); }
 
-  async function totals(addrs, novelId) {
+  async function totals(addrs) {
     const threshold = ctx.cfg.stats.threshold;
     const uids = [...new Set((await Promise.all(addrs.map((a) => ctx.store.setMembers(`readers-of:${h(a)}`)))).flat())];
     const records = await ctx.store.getMany(uids.map((u) => `reading:${u}`));
@@ -136,7 +136,7 @@ function makeStats(ctx) {
     }
     const entries = [...byEntry].filter(([, n]) => n >= threshold).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
     if (entries.length) out.by_entry = entries.map(([entry, n]) => ({ entry, readers_30d: n }));
-    const ratings = await ctx.reviews.ratingsFor(addrs, novelId);
+    const ratings = await ctx.reviews.ratingsFor(addrs);
     if (ratings) out.ratings = ratings;
     return out;
   }
@@ -161,7 +161,7 @@ function makeStats(ctx) {
     if (!body) {
       body = {
         spec: '1.0', kind: 'stats', novel, ...(novelId ? { novel_id: novelId } : {}), provider: ctx.cfg.issuer,
-        generated: new Date(ctx.now()).toISOString(), threshold: ctx.cfg.stats.threshold, ...(await totals([novel], novelId)),
+        generated: new Date(ctx.now()).toISOString(), threshold: ctx.cfg.stats.threshold, ...(await totals([novel])),
       };
       if (ctx.cfg.stats.cache_seconds > 0) await ctx.store.put(cacheKey, body, { ttl: ctx.cfg.stats.cache_seconds });
     }

@@ -133,19 +133,27 @@ test('a moved novel: each reader counts once, and nobody can borrow another nove
   }
   assert.equal((await stats(p, `novel=${encodeURIComponent(NOVEL)}`)).followers, 10, 'reader 9 follows both addresses and counts once');
   assert.equal((await stats(p, `novel=${encodeURIComponent(MOVED)}`)).followers, undefined, 'six know the new address: below the threshold');
-  // With the permanent id, reviews that name it are included in the stars.
+  // Stars come only from reviews at the address asked about (community 3.2.8, 4.2.5).
   const review = await api(p.base, 'POST', '/api/reviews', { token: people[0].tokens[0], json: { novel: MOVED, novel_id: ID, rating: 4 } });
   assert.equal(review.status, 201);
-  const both = await stats(p, `novel=${encodeURIComponent(NOVEL)}&novel_id=${encodeURIComponent(ID)}`);
-  assert.equal(both.novel_id, ID);
-  assert.equal(both.followers, 10);
-  assert.equal(both.ratings.count, 1);
-  assert.equal((await stats(p, `novel=${encodeURIComponent(NOVEL)}`)).ratings, undefined, 'without the id, only reviews at this address');
-  // A spammer's review claiming the popular novel's id doesn't make the spam novel popular.
+  const atMoved = await stats(p, `novel=${encodeURIComponent(MOVED)}&novel_id=${encodeURIComponent(ID)}`);
+  assert.equal(atMoved.novel_id, ID);
+  assert.deepEqual(atMoved.ratings, { count: 1, average: 4, verified_count: 0, histogram: { 1: 0, 2: 0, 3: 0, 4: 1, 5: 0 } });
+  const atOld = await stats(p, `novel=${encodeURIComponent(NOVEL)}&novel_id=${encodeURIComponent(ID)}`);
+  assert.equal(atOld.followers, 10);
+  assert.equal(atOld.ratings, undefined, 'a review at another address isn\'t counted here because it names the same id');
+  // A spammer's review at another address, claiming the novel's id, changes nothing: not its stars,
+  // and not the spam novel's numbers.
   const SPAM = 'https://spam.example/novel.json';
   const spammer = (await readers(p, 1))[0];
   await sync(p, spammer.tokens[0], library(now, [{ novel: SPAM, previous: [NOVEL] }]));
-  await api(p.base, 'POST', '/api/reviews', { token: spammer.tokens[0], json: { novel: SPAM, novel_id: ID, rating: 5 } });
+  assert.equal((await api(p.base, 'POST', '/api/reviews', { token: spammer.tokens[0], json: { novel: SPAM, novel_id: ID, rating: 1 } })).status, 201);
+  assert.deepEqual((await stats(p, `novel=${encodeURIComponent(MOVED)}&novel_id=${encodeURIComponent(ID)}`)).ratings, atMoved.ratings, 'the spam review doesn\'t touch the real novel\'s stars');
+  assert.deepEqual((await stats(p, `novel=${encodeURIComponent(MOVED)}`)).ratings, atMoved.ratings);
+  assert.equal((await stats(p, `novel=${encodeURIComponent(NOVEL)}&novel_id=${encodeURIComponent(ID)}`)).ratings, undefined);
+  // Listing by id still finds both (collectors check each review's `novel` themselves).
+  const byId = await api(p.base, 'GET', `/api/reviews?novel_id=${encodeURIComponent(ID)}`);
+  assert.deepEqual(byId.json.items.map((r) => r.novel).sort(), [MOVED, SPAM].sort());
   assert.equal((await stats(p, `novel=${encodeURIComponent(SPAM)}`)).followers, undefined, 'only the spammer counts for the spam address');
   assert.equal((await stats(p, `novel=${encodeURIComponent(NOVEL)}`)).followers, 11, 'claiming an old address adds just that one reader');
   // The id alone isn't enough to count reading.
