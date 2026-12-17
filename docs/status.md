@@ -10,7 +10,7 @@ A living record of the push to make Open Serial the best place to read and publi
 |---|---|---|
 | **open-serial** (standard, reference code, servers) | E-book builder, reference **author host**, reference **account provider**, both hostable anywhere, end-to-end tests for selling and syncing | 525 unit + interop scenarios |
 | **open-serial-reader** | Storage that holds whole novels, installable offline app, reading settings and page-turn mode, host anywhere, preview from the writing desk | 265 |
-| **open-serial-author** | Better editor, host anywhere, preview in Serial Reader, find and replace across a novel, version history | 75 |
+| **open-serial-author** | Better editor, host anywhere, preview in Serial Reader, find and replace across a novel, version history, writing goals and streaks, connection to an author host | 85 |
 
 ## Done
 
@@ -34,13 +34,15 @@ A living record of the push to make Open Serial the best place to read and publi
 - **Version history**: earlier versions of every chapter, compared word by word and restorable.
 - **Host anywhere**: the web version works at a site's root or under a sub-path without rebuilding; Vercel, Netlify, Cloudflare Pages, GitHub Pages, Docker; editable `config.json` for the Serial Reader address.
 - **Preview in Serial Reader**: sends the novel's download copy to the reader app's window; nothing is uploaded. **Open in Serial Reader** for live novels.
+- **Writing goals and streaks**: "Your writing" on the home page: today against a daily goal, current and best streak, a 30-day chart (with a table view). Only typed words count; restoring, tidying and replacing don't.
+- **Connected to an author host**: a novel's "Readers & money" tab takes the host's address; publishing then writes `connect`, `comments` and `reported`, and lays out released locked chapters (pictures cleaned of hidden details) in a private folder for the host. Checked against the real reference host.
 
 ## In progress
 
 | Where | Being built now |
 |---|---|
 | Serial Reader | Connecting to the servers: buy, restore and gift chapters through the connect flow; comments with paragraph comments; sign in to an account provider and sync the Library; reviews; "Download as EPUB". Then the rest of the reading features: keyboard, swipe and tap navigation, listen mode with sentence highlight and sleep timer, "Up next", reading stats and goals, Library search and filters, new-chapter alerts, find in a novel, on-device translation, quote pictures |
-| Writing desk | Daily writing goals and streaks; then "Your host" settings (fills in `connect` and `comments`, lays out locked text for the host, cleans pictures in locked chapters), a readers and money dashboard from the host, and "Export as EPUB"; then manuscript import, cover maker, release calendar, glossary editor |
+| Writing desk | A readers and money dashboard from the host (sales, supporters, comments inbox with moderation, personal links), then "Export as EPUB"; then manuscript import, cover maker, release calendar, glossary editor |
 | The standard | Release Candidate 2: settling the questions the two servers raised (in `interop/FINDINGS.md`) as additive clarifications |
 
 ## Next
