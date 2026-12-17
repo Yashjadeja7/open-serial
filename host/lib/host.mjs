@@ -97,7 +97,8 @@ export async function handle(host, req, res) {
     site = site || pickSite(host, req);
     if (!site) return notFound(res);
     const proto = host.config.trustProxy && req.headers['x-forwarded-proto'] ? String(req.headers['x-forwarded-proto']).split(',')[0].trim() : req.socket && req.socket.encrypted ? 'https' : 'http';
-    const requestOrigin = `${proto}://${req.headers.host || 'localhost'}`;
+    const forwardedHost = host.config.trustProxy && req.headers['x-forwarded-host'] ? String(req.headers['x-forwarded-host']).split(',')[0].trim() : null;
+    const requestOrigin = `${proto}://${forwardedHost || req.headers.host || 'localhost'}`;
     const ctx = {
       req,
       res,

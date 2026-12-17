@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "mkdir -p public",
+  "outputDirectory": "public",
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/host?__path=/$1" }],
+  "functions": {
+    "api/host.mjs": {
+      "maxDuration": 10,
+      "includeFiles": "{site,private,host,tools}/**"
+    }
+  }
+}

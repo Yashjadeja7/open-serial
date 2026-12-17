@@ -166,8 +166,11 @@ export async function startHost({ site = makeSite(), config, clock = new Clock()
     store,
     base,
     origin: base,
-    // https://vell.example/x  ->  http://127.0.0.1:port/sites/vell.example/x
-    url: (u) => (u.startsWith('http://127.0.0.1') ? u : u.replace(/^https:\/\/([^/]+)/, `${base}/sites/$1`)),
+    // https://vell.example/x  ->  http://127.0.0.1:port/sites/vell.example/x (the host's own sites only)
+    url: (u) => {
+      const m = /^https:\/\/([^/]+)(.*)$/.exec(u);
+      return m && config.sites.some((s) => s.host === m[1]) ? `${base}/sites/${m[1]}${m[2]}` : u;
+    },
     async close() {
       server.closeAllConnections?.();
       await new Promise((r) => server.close(r));
@@ -261,8 +264,9 @@ export class Browser {
       this.keep(res);
       res.url = target;
       if (res.status >= 300 && res.status < 400 && res.headers.location && follow) {
-        const next = new URL(res.headers.location, target).href;
-        if (!next.startsWith(this.t.base)) return { ...res, redirectTo: next };
+        const absolute = new URL(res.headers.location, target).href;
+        const next = this.t.url(absolute);
+        if (!next.startsWith(this.t.base)) return { ...res, redirectTo: absolute };
         target = next;
         opts = { method: 'GET', headers: { ...headers } };
         continue;
