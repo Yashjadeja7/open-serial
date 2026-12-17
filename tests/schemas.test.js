@@ -110,6 +110,9 @@ const CASES = [
   ['private copy without public address', priv, (n) => delete n.public, false],
   ['private copy without title (overlay)', priv, () => {}, true],
   ['private copy with draft for a beta reader', priv, (n) => n.entries.push({ id: 'draft-5', number: 5, title: 'Draft', published: '2026-12-01T00:00:00Z', access: 'locked', draft: true, content: 'd5.md' }), true],
+  ['private copy keeping an owned entry the author removed', priv, (n) => n.entries.push({ id: 'cut-4b', number: 4.5, title: 'Cut scene', published: '2026-11-20T00:00:00Z', access: 'locked', removed: true, content: 'cut-4b.md' }), true],
+  ['removed entry in a public file', novel, (n) => (entry(n, 'drowned-bell').removed = true), false],
+  ['removed marked with something other than true', priv, (n) => (n.entries[0].removed = 'yes'), false],
 ];
 
 for (const [name, load, change, valid] of CASES) {

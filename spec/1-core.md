@@ -81,6 +81,7 @@ Examples: [`examples/the-salt-lantern/`](../examples/the-salt-lantern/) (a novel
 | `updated`, `revision` | Edits (§3.4). |
 | `word_count`, `warnings`, `comments`, `extras` | Length; extra warnings for this entry; discussion; §11. |
 | `draft` | `true` only in beta readers' private copies (§3.6). |
+| `removed` | `true` only in an owner's private copy: the author removed this entry, and the reader keeps it because they own it ([monetization 6.9](5-monetization.md#6-private-copies)). |
 
 ### 3.2 Rules
 
