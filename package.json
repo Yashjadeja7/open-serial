@@ -9,6 +9,7 @@
     "test:host": "node --test \"host/tests/*.test.mjs\"",
     "host": "node host/server.mjs",
     "host:pack": "node host/pack.mjs",
+    "provider": "node provider/server.mjs",
     "validate": "node tools/validate.js examples",
     "test:e2e": "cd interop && npm test"
   },
