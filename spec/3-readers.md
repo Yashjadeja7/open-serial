@@ -76,12 +76,26 @@ Followed authors are listed in `authors` (`profile`, `followed`, `unfollowed`, `
 Readers who want their Library on several devices or apps can use an **account provider**. Anyone can run one: like email, readers pick a provider and can switch.
 
 - **6.1** Sign-in uses **OpenID Connect**, the open standard behind "Sign in with…" buttons.
-- **6.2** A provider publishes `https://<provider>/.well-known/openserial.json` ([schema](../schema/provider.schema.json)) giving its `issuer` (sign-in), `library` (sync), `reviews` and `stats` (popularity totals, [community §4](4-community.md#4-popularity-metrics)) addresses. These addresses MUST be on the issuer's own host.
+- **6.1.1 Checking the sign-in.** The app gets the ID token straight from the provider's token address over HTTPS, so OpenID Connect lets it rely on that connection instead of checking the token's signature ([OpenID Connect Core 3.1.3.7](https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation)); it still checks `iss`, `aud`, `exp` and `nonce`. Apps that also check the signature SHOULD support `ES256` and `RS256`, MAY support `EdDSA`, and take the algorithm from the provider's published key (the entry in its key set matching the token's `kid`), never from the token alone. Providers SHOULD sign ID tokens with `ES256` or `RS256` and list the algorithm in their OpenID Connect discovery document (`id_token_signing_alg_values_supported`).
+  *Why:* `RS256` is the OpenID Connect default and `ES256` is smaller and faster; between them, every common library and browser can check a signature. Believing the algorithm a token names for itself lets a forged token pick a weak one.
+- **6.2** A provider publishes `https://<provider>/.well-known/openserial.json` ([schema](../schema/provider.schema.json)) giving its `issuer` (sign-in), `library` (sync), `reviews` and `stats` (popularity totals, [community §4](4-community.md#4-popularity-metrics)) addresses. These addresses MUST be on the issuer's own host. Like every address, they're `https`, with plain `http` only for `localhost` while testing ([core 1.3.1](1-core.md#1-shared-rules-for-every-file)).
 - **6.3** Apps let readers pick a provider or type its address, then sign in at `issuer`, asking for `openid profile openserial:library`. Private addresses are only included with the extra scope `openserial:library-private` (§7.3).
+- **6.3.1 Scopes.** The scopes this spec defines:
+
+  | Scope | Lets the app |
+  |---|---|
+  | `openid`, `profile` | Sign the reader in and show their public profile (§9.1) |
+  | `openserial:library` | Read and save the Library, without private addresses (§7) |
+  | `openserial:library-private` | Also read and save private addresses (§7.3) |
+  | `openserial:reviews` | Write, edit and delete the reader's own reviews ([community 3.1](4-community.md#31-reading-and-writing)) |
+
+  Apps ask only for what they use: `openserial:reviews` only if they post reviews. Readers may refuse some, so apps read the granted `scope` in the token response and work with what they got. Providers SHOULD leave out scopes they don't know rather than refuse the sign-in, so apps can ask for scopes added in later versions (V3).
 - **6.4 Tokens stay where they belong.** An app's provider token MUST only be sent to that provider. Providers MUST reject tokens issued for a different audience.
 - **6.5 Signing in to author hosts.** To buy or comment, the reader signs in to the **author's host** directly, through the host's own connect page ([monetization §7](5-monetization.md#7-the-connect-flow)), where the host may offer "sign in with your reader account". The host then gives the app its own token, valid only for that host.
   *Why:* a library token sent to every author host would let any host read the reader's whole Library, including private addresses for other authors.
 - **6.6 Switching providers:** export from the old one, import into the new one. Private addresses travel in the Library, so bought chapters keep working. To keep buying from an author under the new account, the reader re-links at the author's host ([monetization 7.6](5-monetization.md#7-the-connect-flow)).
+- **6.7 Refreshing tokens.** Providers SHOULD rotate refresh tokens (a new one at every refresh; the old one stops working), as OAuth's security advice says for apps that can't keep a secret ([RFC 9700](https://www.rfc-editor.org/rfc/rfc9700)), and MAY end the whole sign-in when a replaced one is used again, because that suggests it was stolen. So apps SHOULD refresh from one place at a time (a web app open in several tabs refreshes in one tab, for example under a lock such as the Web Locks API, and shares the result), and SHOULD save the new refresh token before using the new access token. Providers MAY accept a just-replaced refresh token again for a few seconds, to forgive a retry after a lost answer.
+  *Why:* with strict rotation, two tabs refreshing at once look exactly like a stolen token, and the reader is signed out.
 
 ---
 
@@ -96,6 +110,9 @@ Readers who want their Library on several devices or apps can use an **account p
 - **7.1** Apps sync when they open, after finishing a chapter, and at most once a minute while reading.
 - **7.2** Providers MUST accept Libraries up to at least 5 MB. With `read_through`, a follow usually takes well under 1 KB, so that's thousands of novels.
 - **7.3 Private addresses are bearer secrets:** anyone holding one can read what was bought. Providers MUST encrypt them when stored, MUST only return them to apps granted `openserial:library-private`, and SHOULD let readers turn off syncing them. Apps without that scope send and receive follows without `private`, and providers keep the stored address.
+- **7.3.1** Keeping the stored address means an app without `openserial:library-private` can neither see nor change private addresses. Providers MUST ignore any `private` and `private_updated` such an app sends, and MUST keep a stored follow that holds a private address even when that app's Library leaves the follow out: the app couldn't see the address, so it can't remove it (see also 8.8). If the app's Library has the follow, its other fields come from the app; if not, the stored follow stays as it was.
+  *Why:* otherwise an app the reader never trusted with paid links could quietly replace or delete them.
+- **7.4 One version tag for every view.** The `ETag` stands for the stored Library, not for one view of it: a `PUT` with the `ETag` an app got succeeds as long as the stored Library hasn't changed since, whether or not that app sees private addresses. The simplest way is one `ETag` for both views (the reference provider does this). Because the views differ, providers SHOULD send `Cache-Control: no-store` and `Vary: Authorization` with the Library. An app whose granted scopes changed (for example after signing in again with `openserial:library-private`) SHOULD fetch the Library once without `If-None-Match`, so a `304` can't hide addresses it may now see.
 
 ---
 
