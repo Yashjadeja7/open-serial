@@ -1,0 +1,78 @@
+# Progress and status
+
+A living record of the push to make Open Serial the best place to read and publish web novels: modern features for readers and authors, the missing server side, and apps you can host anywhere. It says what is done, what is in progress, what comes next, and how to pick the work up.
+
+*Last updated: 2026-12-17.* All work is on the branch `claude/zen-euler-bc85o9` in each of the three repos, with one pull request per repo.
+
+## Where things stand
+
+| Repo | Done on this branch | Tests |
+|---|---|---|
+| **open-serial** (standard, reference code, servers) | E-book builder, reference **author host**, reference **account provider**, both hostable anywhere, end-to-end tests for selling and syncing | 525 unit + interop scenarios |
+| **open-serial-reader** | Storage that holds whole novels, installable offline app, reading settings and page-turn mode, host anywhere, preview from the writing desk | 265 |
+| **open-serial-author** | Better editor, host anywhere, preview in Serial Reader, find and replace across a novel, version history | 75 |
+
+## Done
+
+### The standard's repo (`open-serial`)
+- **E-books** (`tools/lib/epub.js`): any novel becomes an EPUB 3 file for any e-reader (Kobo, Apple Books, Google Play Books, Kindle via Send to Kindle, Calibre). Cover, title page, author notes, volumes, right-to-left, pictures; text never passed through as markup; deterministic. The example books pass the W3C EPUBCheck 5.1 with no errors or warnings.
+- **Reference author host** (`host/`): the server side that didn't exist anywhere. Static hosting with the spec's caching and CORS rules; the **connect flow** (unlock, sign in, restore, gift) with PKCE; checkout behind a payment adapter (a clearly marked test mode by default; a Stripe adapter outline); **personal links** for every way to earn; **comments** with paragraph comments, likes, reports and author moderation; an author API for a future dashboard. See [`host/README.md`](../host/README.md).
+- **Reference account provider** (`provider/`): one sign-in across reader apps (OpenID Connect + PKCE), **Library sync** between devices with conflict handling, personal links encrypted at rest, **reviews** authors can't delete, **popularity totals** that never describe a single reader. See [`provider/README.md`](../provider/README.md).
+- **Host anywhere** for both servers: one request handler, storage on disk or Redis over HTTPS (Upstash / Vercel KV); ready setups for a plain server, Docker (so Fly, Render, Railway), Vercel and Netlify.
+- **End-to-end tests**: the author app publishes, the host sells a locked chapter through the full connect flow, the reader app opens it and posts a paragraph comment; three reader devices sign in and sync through the provider and converge.
+
+### Serial Reader (`open-serial-reader`)
+- **Room for whole novels**: offline copies moved from browser local storage (about 5 MB) to IndexedDB; save a whole novel for offline; storage use shown in Settings.
+- **Installable, offline-first app**: service worker, "update available" prompt, Install button, share target.
+- **Reading settings**: light, sepia, dark and black themes; book, modern and high-legibility fonts (the device's own); size, spacing, width, justify; **scroll or turn pages**.
+- **Host anywhere**: one static folder plus an editable `config.json`; Vercel, Netlify, Cloudflare Pages, GitHub Pages, Docker or any web server, all with the same security headers (a test keeps them in step).
+- **Connected to the writing desk**: "Write your own story" link; `#/preview` receives a novel straight from the writing desk's window, checks it like any copy, and shows it with a "Preview from your writing desk" banner. Verified across two different addresses in a real browser.
+
+### Writing desk (`open-serial-author`)
+- **A better editor**: keyboard shortcuts, focus mode with typewriter scrolling, words written this session, a word target per chapter, and "Tidy punctuation" (curly quotes, dashes, ellipses) with a preview.
+- **Find and replace** in a chapter or across the whole novel, with undo of the last "replace all".
+- **Version history**: earlier versions of every chapter, compared word by word and restorable.
+- **Host anywhere**: the web version works at a site's root or under a sub-path without rebuilding; Vercel, Netlify, Cloudflare Pages, GitHub Pages, Docker; editable `config.json` for the Serial Reader address.
+- **Preview in Serial Reader**: sends the novel's download copy to the reader app's window; nothing is uploaded. **Open in Serial Reader** for live novels.
+
+## In progress
+
+| Where | Being built now |
+|---|---|
+| Serial Reader | Keyboard, swipe and tap navigation, auto-scroll, keeping the screen on; then listen mode (sentence highlight, next chapter, sleep timer, lock-screen controls), "Up next" card, reading stats and goals, Library search/sort/filters, new-chapter alerts, find in a novel, on-device translation, quote pictures |
+| Writing desk | Daily writing goals and streaks; then manuscript import (Word, EPUB, Markdown, text), cover maker, release calendar, glossary editor |
+| `host/`, `provider/` | Final docs and polish |
+
+## Next
+
+1. **Wire the apps to the servers.** Serial Reader: buy and unlock through the connect flow, read and post comments (paragraph comments, likes, spoilers), sign in to a provider and sync the Library, write reviews. Writing desk: "Your host" settings that fill in `connect` and `comments`, and a dashboard of sales, supporters and comments with moderation.
+2. **"Download as EPUB"** in both apps, using `tools/lib/epub.js`.
+3. **Repair the browser end-to-end test** (`interop/ui/two-apps.test.mjs`). It was already out of step with the writing desk's last redesign before this work began (it looks for old labels). It can now run on any Chromium: `E2E_BROWSER_PATH=/path/to/chromium npm run test:ui`.
+4. Update the website (`site/`) to show the new features, and the README test counts.
+
+## Known issues
+
+- The browser end-to-end test above fails at its first author step until it is updated.
+- One interop scenario run failed once and passed on re-run; worth watching for a flaky test.
+- Nothing was deployed to a real Vercel, Netlify or Cloudflare account, and no Docker image was built (no access from the build machine). The setups were checked by serving the same files with the same headers locally.
+- Real payments need a payment account and the Stripe adapter finished and tested; the host runs in test mode by default.
+- The account provider has no email sending yet, so no email check and no password reset; its totals leave out the figures a Library can't show (minutes read, caught up, finished, lists).
+- Building the host and provider surfaced spec questions (provider addresses on localhost, review ids, what an app without the private scope may send, refresh tokens used from two tabs, and more). They are written up in [`interop/FINDINGS.md`](../interop/FINDINGS.md) for a decision; no spec text was changed.
+- The root `package.json` and `README.md` still need a line each for `host/` and `provider/` (`npm run provider`, `npm run host`).
+
+## How to pick this up
+
+```
+Downloads/
+  open-serial/              this repo (the apps' tests expect it next to them as "Web novel": a link works)
+  open-serial-author/
+  open-serial-reader/
+```
+
+| Repo | Check everything |
+|---|---|
+| open-serial | `npm ci && npm test`, then `cd interop && npm ci && npm test` |
+| open-serial-reader | `npm test`; run with `npm start` → http://localhost:8080 |
+| open-serial-author | `npm test`; run with `npm start` → http://localhost:5180, web version with `npm run web` |
+
+The plan in order of priority is the "In progress" and "Next" lists above. Each repo's README says what is in it; `docs/building-notes.md` in each app records what building it taught us.
