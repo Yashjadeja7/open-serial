@@ -2,7 +2,8 @@
 // The default store: JSON files in one folder, for a provider that runs as one long-lived process
 // (a server, a VPS, a Docker container with a volume).
 //
-//   state.json            small records (accounts, sessions, tokens, reviews, indexes)
+//   shards/<xx>.json      small records (accounts, sessions, tokens, reviews, indexes), spread over
+//                         64 files by key, so one change never rewrites everything
 //   lib/<hash>.json       each reader's Library (can be several MB), in its own file
 //   reading/<hash>.json   each reader's reading summary for popularity totals
 //
@@ -17,8 +18,10 @@ const crypto = require('crypto');
 const OWN_FILE = ['lib:', 'reading:']; // big values: one file each
 const MEMORY_ONLY = ['rl:']; // rate-limit counters: no need to survive a restart
 
+const SHARDS = 64;
 const now = () => Date.now();
 const fileSafe = (key) => crypto.createHash('sha256').update(key).digest('base64url');
+const shardOf = (key) => (crypto.createHash('sha256').update(key).digest()[0] % SHARDS).toString(16).padStart(2, '0');
 
 async function writeAtomic(file, text) {
   const tmp = `${file}.${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`;
@@ -58,14 +61,14 @@ class FileStore {
   constructor(dir) {
     this.dir = path.resolve(dir);
     fs.mkdirSync(this.dir, { recursive: true, mode: 0o700 });
-    for (const sub of ['lib', 'reading']) fs.mkdirSync(path.join(this.dir, sub), { recursive: true, mode: 0o700 });
+    for (const sub of ['lib', 'reading', 'shards']) fs.mkdirSync(path.join(this.dir, sub), { recursive: true, mode: 0o700 });
     this.lock = takeLock(this.dir);
     this.items = new Map(); // key -> { v, ver, exp } (null: known to be absent)
     this.queue = Promise.resolve(); // the single writer: every disk write runs here, one after another
     this.pending = new Map(); // file -> promise of its next write
-    this.statePath = path.join(this.dir, 'state.json');
-    if (fs.existsSync(this.statePath)) {
-      const saved = JSON.parse(fs.readFileSync(this.statePath, 'utf8'));
+    this.shardDir = path.join(this.dir, 'shards');
+    for (const f of fs.readdirSync(this.shardDir).filter((n) => /^[0-9a-f]{2}\.json$/.test(n))) {
+      const saved = JSON.parse(fs.readFileSync(path.join(this.shardDir, f), 'utf8'));
       for (const [k, item] of saved.items || []) this.items.set(k, item);
     }
     this.sweeper = setInterval(() => this.sweep(), 60000);
@@ -76,8 +79,9 @@ class FileStore {
     const prefix = OWN_FILE.find((p) => key.startsWith(p));
     if (prefix) return path.join(this.dir, prefix.slice(0, -1), `${fileSafe(key)}.json`);
     if (MEMORY_ONLY.some((p) => key.startsWith(p))) return null;
-    return this.statePath;
+    return path.join(this.shardDir, `${shardOf(key)}.json`);
   }
+  isShard(file) { return file && path.dirname(file) === this.shardDir; }
 
   // Big values are read from their own file the first time they're needed.
   item(key) {
@@ -104,8 +108,8 @@ class FileStore {
     if (this.pending.has(file)) return this.pending.get(file);
     const p = (this.queue = this.queue.catch(() => {}).then(async () => {
       this.pending.delete(file);
-      if (file === this.statePath) {
-        const items = [...this.items].filter(([k, it]) => it && this.fileFor(k) === this.statePath && !(it.exp && it.exp <= now()));
+      if (this.isShard(file)) {
+        const items = [...this.items].filter(([k, it]) => it && !(it.exp && it.exp <= now()) && this.fileFor(k) === file);
         await writeAtomic(file, JSON.stringify({ format: 1, items }));
       } else {
         const it = this.items.get(key);
@@ -118,14 +122,15 @@ class FileStore {
   }
 
   sweep() {
-    let changed = false;
+    const changed = new Set();
     for (const [k, it] of this.items) {
       if (it && it.exp && it.exp <= now()) {
         this.items.delete(k);
-        if (this.fileFor(k) === this.statePath) changed = true;
+        if (this.isShard(this.fileFor(k))) changed.add(k);
       }
     }
-    if (changed) this.save('state').catch(() => {});
+    const files = new Map([...changed].map((k) => [this.fileFor(k), k]));
+    for (const k of files.values()) this.save(k).catch(() => {});
   }
 
   async get(key) { const it = this.item(key); return it ? it.v : null; }
@@ -174,6 +179,25 @@ class FileStore {
     if (left.length !== it.v.length) await this.set(key, left.length ? { v: left } : null);
   }
   async setMembers(key) { const it = this.item(key); return it ? [...it.v] : []; }
+
+  // Many changes at once: applied in memory together, then each touched file written once.
+  async batch(ops) {
+    const keys = new Set();
+    for (const [op, key, ...args] of ops) {
+      keys.add(key);
+      if (op === 'setAdd' || op === 'setRemove') {
+        const it = this.item(key);
+        const set = new Set(it ? it.v : []);
+        for (const m of args) if (op === 'setAdd') set.add(m); else set.delete(m);
+        this.items.set(key, set.size ? { v: [...set] } : null);
+      } else if (op === 'put') this.items.set(key, { v: args[0] });
+      else if (op === 'del') this.items.set(key, null);
+      else throw new Error(`Unknown batch operation ${op}`);
+    }
+    const byFile = new Map();
+    for (const k of keys) { const f = this.fileFor(k); if (f && !byFile.has(f)) byFile.set(f, k); }
+    await Promise.all([...byFile.values()].map((k) => this.save(k)));
+  }
 
   async close() {
     clearInterval(this.sweeper);

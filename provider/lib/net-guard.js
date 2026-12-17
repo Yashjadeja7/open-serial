@@ -14,17 +14,25 @@ for (const [a, p] of [
   ['203.0.113.0', 24], ['224.0.0.0', 4], ['240.0.0.0', 4],
 ]) blocked.addSubnet(a, p, 'ipv4');
 for (const [a, p] of [
-  ['::', 128], ['::1', 128], ['::ffff:0:0', 96], ['64:ff9b::', 96], ['64:ff9b:1::', 48], ['100::', 64], ['2001::', 23],
+  ['::', 128], ['::1', 128], ['64:ff9b::', 96], ['64:ff9b:1::', 48], ['100::', 64], ['2001::', 23],
   ['2001:db8::', 32], ['2002::', 16], ['fc00::', 7], ['fe80::', 10], ['ff00::', 8],
 ]) blocked.addSubnet(a, p, 'ipv6');
+
+// An IPv4 address written as IPv6 (::ffff:1.2.3.4 or ::ffff:102:304) is judged as IPv4.
+// (Node's BlockList already compares IPv4 addresses with mapped IPv6 rules, so that range isn't listed.)
+function mappedIpv4(ip) {
+  const m = /^(?:0{0,4}:){0,5}:?ffff:(?:(\d+\.\d+\.\d+\.\d+)|([0-9a-f]{1,4}):([0-9a-f]{1,4}))$/i.exec(ip);
+  if (!m) return null;
+  if (m[1]) return m[1];
+  const hi = parseInt(m[2], 16);
+  const lo = parseInt(m[3], 16);
+  return [hi >> 8, hi & 255, lo >> 8, lo & 255].join('.');
+}
 
 function isPublicAddress(ip) {
   const family = net.isIP(ip);
   if (!family) return false;
-  if (family === 6) {
-    const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip); // an IPv4 address written as IPv6
-    if (mapped) return isPublicAddress(mapped[1]);
-  }
+  if (family === 6 && mappedIpv4(ip)) return isPublicAddress(mappedIpv4(ip));
   return !blocked.check(ip, family === 4 ? 'ipv4' : 'ipv6');
 }
 

@@ -5,7 +5,8 @@
 // Each command is one HTTPS request: POST <url> with a JSON array (["SET","key","value"]) and
 // "Authorization: Bearer <token>"; the answer is { "result": … } or { "error": "…" }.
 // Steps that must happen together (compare-and-swap, counters that expire) are small Lua scripts
-// run with EVAL, so they're atomic on the Redis server.
+// run with EVAL, so they're atomic on the Redis server. Many independent changes go as one
+// pipeline (POST <url>/pipeline with a list of commands).
 
 const SCRIPTS = {
   // KEYS: value key, version key. ARGV: expected version ('' = must not exist), new value, new version.
@@ -86,6 +87,29 @@ class RedisRestStore {
   async setAdd(key, ...members) { if (members.length) await this.cmd('SADD', this.k(key), ...members); }
   async setRemove(key, ...members) { if (members.length) await this.cmd('SREM', this.k(key), ...members); }
   async setMembers(key) { return (await this.cmd('SMEMBERS', this.k(key))) || []; }
+
+  // Many changes at once, sent as pipelines (POST <url>/pipeline with a list of commands).
+  async batch(ops) {
+    const commands = ops.map(([op, key, ...args]) => {
+      if (op === 'setAdd') return ['SADD', this.k(key), ...args];
+      if (op === 'setRemove') return ['SREM', this.k(key), ...args];
+      if (op === 'put') return ['SET', this.k(key), JSON.stringify(args[0])];
+      if (op === 'del') return ['DEL', this.k(key)];
+      throw new Error(`Unknown batch operation ${op}`);
+    });
+    for (let i = 0; i < commands.length; i += 500) {
+      const res = await this.fetch(`${this.url}/pipeline`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${this.token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(commands.slice(i, i + 500)),
+        signal: AbortSignal.timeout(this.timeoutMs),
+      });
+      let data;
+      try { data = await res.json(); } catch { data = null; }
+      const failed = !res.ok || !Array.isArray(data) ? (data && data.error) || res.status : (data.find((d) => d && d.error) || {}).error;
+      if (failed) throw new Error(`Redis REST pipeline failed: ${failed}`);
+    }
+  }
   async close() {}
 }
 

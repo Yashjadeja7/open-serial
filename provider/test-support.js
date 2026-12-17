@@ -179,13 +179,21 @@ function startFakeRedis({ token = 'test-token' } = {}) {
     for await (const c of req) chunks.push(c);
     const reply = (status, obj) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); };
     if (req.headers.authorization !== `Bearer ${token}`) return reply(401, { error: 'Unauthorized' });
-    let args;
-    try { args = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return reply(400, { error: 'bad body' }); }
-    if (!Array.isArray(args) || args.some((a) => typeof a !== 'string')) return reply(400, { error: 'ERR arguments must be strings' });
-    const name = String(args[0]).toUpperCase();
-    log.push(name);
-    if (!commands[name]) return reply(400, { error: `ERR unknown command '${name}'` });
-    try { return reply(200, { result: commands[name](args.slice(1)) }); } catch (err) { return reply(400, { error: `ERR ${err.message}` }); }
+    let body;
+    try { body = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return reply(400, { error: 'bad body' }); }
+    const run = (args) => {
+      if (!Array.isArray(args) || args.some((a) => typeof a !== 'string')) return { error: 'ERR arguments must be strings' };
+      const name = String(args[0]).toUpperCase();
+      log.push(name);
+      if (!commands[name]) return { error: `ERR unknown command '${name}'` };
+      try { return { result: commands[name](args.slice(1)) }; } catch (err) { return { error: `ERR ${err.message}` }; }
+    };
+    if (req.url === '/pipeline') {
+      log.push('PIPELINE');
+      return Array.isArray(body) ? reply(200, body.map(run)) : reply(400, { error: 'ERR a pipeline is a list of commands' });
+    }
+    const out = run(body);
+    return reply(out.error ? 400 : 200, out);
   });
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({
     url: `http://127.0.0.1:${server.address().port}`, token, data, log,

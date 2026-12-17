@@ -22,40 +22,28 @@ function makeReviews(ctx) {
   const base = () => `${ctx.cfg.issuer}/api/reviews`;
   const iso = (ms) => new Date(ms).toISOString();
 
-  // Every address we know for a novel: the one asked for, plus others linked by its permanent id.
-  async function novelAddresses(novel, novelId) {
-    const out = new Set(novel ? [novel] : []);
-    let id = novelId || null;
-    if (!id && novel) id = await ctx.store.get(`novel-id-of:${h(novel)}`);
-    if (id) for (const a of await ctx.store.setMembers(`novel-addresses:${h(id)}`)) out.add(a);
-    return { addresses: [...out], novelId: id };
-  }
-
-  async function linkNovel(novel, novelId) {
-    if (!novelId) return;
-    await ctx.store.setAdd(`novel-addresses:${h(novelId)}`, novel);
-    await ctx.store.put(`novel-id-of:${h(novel)}`, novelId);
-    await ctx.store.put(`novel-latest:${h(novelId)}`, novel);
-  }
-
   // How we decide `verified_reader` (3.2.4): the reader's synced Library showed finished chapters of
   // this novel at least `verified_after_hours` before the review was written or last edited.
   async function noteLibrary(user, doc) {
     const seen = (await ctx.store.get(`seen:${user.id}`)) || [];
+    const byAddress = new Map();
+    for (const s of seen) for (const x of s.a) byAddress.set(x, s);
     let changed = false;
     for (const f of doc.follows) {
       if (finishedCount(f) <= 0) continue;
       const a = addresses(f);
-      const hit = seen.find((s) => s.a.some((x) => a.includes(x)));
+      const hit = a.map((x) => byAddress.get(x)).find(Boolean);
       if (hit) {
-        const merged = [...new Set([...hit.a, ...a])];
-        if (merged.length !== hit.a.length) { hit.a = merged.slice(0, 20); changed = true; }
+        const merged = [...new Set([...hit.a, ...a])].slice(0, 20);
+        if (merged.length !== hit.a.length) { hit.a = merged; changed = true; }
       } else {
-        seen.push({ a: a.slice(0, 20), t: ctx.now() });
+        const entry = { a: a.slice(0, 20), t: ctx.now() };
+        seen.push(entry);
+        for (const x of entry.a) byAddress.set(x, entry);
         changed = true;
       }
     }
-    if (changed) await ctx.store.put(`seen:${user.id}`, seen.slice(-5000));
+    if (changed) await ctx.store.put(`seen:${user.id}`, seen.slice(-20000));
   }
 
   async function isVerified(userId, novelAddrs, at) {
@@ -79,6 +67,9 @@ function makeReviews(ctx) {
     return records.map((r) => publicItem(r, users.get(r.user)));
   }
 
+  // Reviews are found by the novel's address or by the permanent id a review names (3.2.7). Ids are
+  // never used to link addresses together: a review's novel_id is only the reviewer's claim, and
+  // linking on it would let anyone attach their novel to a popular one.
   async function recordsFor(addrs, novelId) {
     const sets = await Promise.all([...addrs.map((a) => ctx.store.setMembers(`reviews-by-novel:${h(a)}`)), novelId ? ctx.store.setMembers(`reviews-by-id:${h(novelId)}`) : []]);
     const rids = [...new Set(sets.flat())];
@@ -132,8 +123,7 @@ function makeReviews(ctx) {
       try { after = JSON.parse(Buffer.from(q.get('after'), 'base64url').toString('utf8')); } catch { throw new HttpError(400, 'invalid_request', 'after is not a cursor from this list'); }
       if (!Array.isArray(after) || after.length !== 2) throw new HttpError(400, 'invalid_request', 'after is not a cursor from this list');
     }
-    const { addresses: addrs, novelId: id } = await novelAddresses(novel, novelId);
-    let records = await recordsFor(addrs, id);
+    let records = await recordsFor(novel ? [novel] : [], novelId);
     if (entry !== null) records = records.filter((r) => (r.entry || '') === entry);
     // Newest first; ties broken by id, so paging never skips or repeats a review.
     records.sort((a, b) => (a.published === b.published ? (a.rid < b.rid ? 1 : -1) : a.published < b.published ? 1 : -1));
@@ -162,9 +152,6 @@ function makeReviews(ctx) {
     const entry = record.entry || '';
     const keys = [`review-key:${userId}:${h(`a|${record.novel}|${entry}`)}`];
     if (record.novel_id) keys.push(`review-key:${userId}:${h(`i|${record.novel_id}|${entry}`)}`);
-    // Also the novel's other addresses we know, so a moved novel still gets one review per reader.
-    const { addresses: addrs } = await novelAddresses(record.novel, record.novel_id);
-    for (const a of addrs) if (a !== record.novel) keys.push(`review-key:${userId}:${h(`a|${a}|${entry}`)}`);
     return keys;
   }
 
@@ -199,13 +186,11 @@ function makeReviews(ctx) {
       }
     }
     record.keys = keys;
-    const { addresses: addrs } = await novelAddresses(record.novel, record.novel_id);
-    record.verified = await isVerified(user.id, addrs, now);
+    record.verified = await isVerified(user.id, [record.novel], now);
     await ctx.store.put(`review:${record.rid}`, record);
     await ctx.store.setAdd(`reviews-by-novel:${h(record.novel)}`, record.rid);
     if (record.novel_id) await ctx.store.setAdd(`reviews-by-id:${h(record.novel_id)}`, record.rid);
     await ctx.store.setAdd(`reviews-by-user:${user.id}`, record.rid);
-    await linkNovel(record.novel, record.novel_id);
     await ctx.stats.invalidate();
     const [item] = await withReviewers([record]);
     sendJson(res, 201, item, { Location: item.id });
@@ -229,10 +214,8 @@ function makeReviews(ctx) {
       if (!(await ctx.store.add(k, r.rid))) throw new HttpError(409, 'already_reviewed', 'You already reviewed this novel under its permanent id');
       next.keys = [...(r.keys || []), k];
       await ctx.store.setAdd(`reviews-by-id:${h(next.novel_id)}`, r.rid);
-      await linkNovel(next.novel, next.novel_id);
     }
-    const { addresses: addrs } = await novelAddresses(next.novel, next.novel_id);
-    next.verified = await isVerified(auth.user.id, addrs, ctx.now());
+    next.verified = await isVerified(auth.user.id, [next.novel], ctx.now());
     await ctx.store.put(`review:${r.rid}`, next);
     await ctx.stats.invalidate();
     sendJson(res, 200, (await withReviewers([next]))[0]);
@@ -330,7 +313,7 @@ function makeReviews(ctx) {
       ['POST', reportPath, (req, res, m) => report(req, res, m[1])],
       ['POST', adminPath, (req, res, m) => adminHide(req, res, m[1], m[2] === 'hide')],
     ],
-    noteLibrary, ratingsFor, exportFor, forgetUser, novelAddresses,
+    noteLibrary, ratingsFor, exportFor, forgetUser,
   };
 }
 

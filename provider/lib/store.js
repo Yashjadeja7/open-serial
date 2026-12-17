@@ -10,6 +10,7 @@
 //   putIfVersion(key, expected, value, version)   compare-and-swap; expected null = must be absent
 //   delVersioned(key)
 //   setAdd / setRemove / setMembers     small sets of strings (indexes)
+//   batch([[op, key, …args], …])        many setAdd / setRemove / put / del at once (not atomic as a whole)
 //
 // Values are anything JSON can hold. ttl is in seconds.
 const { FileStore } = require('./store-file');

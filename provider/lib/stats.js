@@ -1,14 +1,15 @@
 'use strict';
 // Popularity totals (community §4.2, readers 9.3a): how many, never who.
 //
-//   GET {stats}?novel=<public address>   or   ?novel_id=<permanent id>   -> one stats file
+//   GET {stats}?novel=<public address>[&novel_id=<permanent id>]   -> one stats file
 //
 // Where the numbers come from: every time a reader's Library is saved, we update a small private
 // summary for that reader (one entry per novel: following or not, since when, chapters finished,
 // which days they read, which chapters they were in). Totals count *accounts*, so:
 //   - one reader on five devices and three apps is one Library, one account: counted once;
-//   - a novel followed under its old and new addresses (it moved) is matched by every address and
-//     its permanent id, and still counts that reader once;
+//   - a reader whose Library has the novel under its old and new addresses (it moved) still counts
+//     once; each reader's own `previous` list only ever counts that one reader, so no one can borrow
+//     another novel's numbers (and ids named in reviews are never used to join addresses);
 //   - chapters read come from increases the provider saw itself, on its own clock, capped per day;
 //     an imported or freshly synced Library adds no "chapters read" for its old history;
 //   - accounts younger than `stats.min_account_age_days` aren't counted, and readers who opt out
@@ -39,9 +40,11 @@ function makeStats(ctx) {
     const day = today();
     const groups = [];
     const used = new Set();
+    const oldByAddress = new Map();
+    for (const g of old.groups) for (const x of g.a) if (!oldByAddress.has(x)) oldByAddress.set(x, g);
     for (const f of doc.follows) {
       const a = [...new Set(addresses(f))].slice(0, 20);
-      const prev = old.groups.find((g) => !used.has(g) && g.a.some((x) => a.includes(x)));
+      const prev = a.map((x) => oldByAddress.get(x)).find((g) => g && !used.has(g));
       if (prev) used.add(prev);
       const following = isFollowing(f);
       const finished = finishedCount(f);
@@ -68,14 +71,16 @@ function makeStats(ctx) {
     await ctx.store.put(`reading:${user.id}`, record);
     const before = new Set(old.groups.flatMap((g) => g.a));
     const after = new Set(groups.flatMap((g) => g.a));
-    for (const x of after) if (!before.has(x)) await ctx.store.setAdd(`readers-of:${h(x)}`, user.id);
-    for (const x of before) if (!after.has(x)) await ctx.store.setRemove(`readers-of:${h(x)}`, user.id);
+    const ops = [];
+    for (const x of after) if (!before.has(x)) ops.push(['setAdd', `readers-of:${h(x)}`, user.id]);
+    for (const x of before) if (!after.has(x)) ops.push(['setRemove', `readers-of:${h(x)}`, user.id]);
+    if (ops.length) await ctx.store.batch(ops);
   }
 
   // Opting out or deleting the account: the summary and every index entry go.
   async function forget(userId) {
     const old = await ctx.store.get(`reading:${userId}`);
-    if (old) for (const x of new Set(old.groups.flatMap((g) => g.a))) await ctx.store.setRemove(`readers-of:${h(x)}`, userId);
+    if (old) await ctx.store.batch([...new Set(old.groups.flatMap((g) => g.a))].map((x) => ['setRemove', `readers-of:${h(x)}`, userId]));
     await ctx.store.del(`reading:${userId}`);
     await invalidate();
   }
@@ -105,7 +110,7 @@ function makeStats(ctx) {
         followers++;
         const since = Math.min(...following.map((g) => g.since));
         const claimed = Math.min(...following.map((g) => (g.claimed === null ? g.since : g.claimed)));
-        const started = Math.max(since, claimed); // both we and the app must agree it's recent
+        const started = Math.min(since, claimed); // new only if both we and the app saw it start recently
         if (started > now - 7 * DAY) newFollowers['7d']++;
         if (started > now - 30 * DAY) newFollowers['30d']++;
       }
@@ -140,19 +145,23 @@ function makeStats(ctx) {
     await accounts.limit(ctx, 'api-ip', clientIp(req, ctx.cfg.trust_proxy), ctx.cfg.limits.api_per_ip);
     const q = new URL(req.url, ctx.cfg.issuer).searchParams;
     const novel = q.get('novel');
-    const novelIdAsked = q.get('novel_id');
-    if (!novel && !novelIdAsked) throw new HttpError(400, 'invalid_request', 'Say which novel: ?novel=<public address> or ?novel_id=<permanent id>');
-    if (novelIdAsked && !/^urn:uuid:/.test(novelIdAsked)) throw new HttpError(400, 'invalid_request', 'novel_id must start with urn:uuid:');
-    const { addresses: addrs, novelId } = await ctx.reviews.novelAddresses(novel, novelIdAsked);
-    const shown = novel || (novelId && (await ctx.store.get(`novel-latest:${h(novelId)}`)));
-    if (!shown) throw new HttpError(404, 'unknown_novel', 'No reader here has reviewed a novel with that id; ask by its address instead');
+    const novelId = q.get('novel_id');
+    if (novelId !== null && !/^urn:uuid:/.test(novelId)) throw new HttpError(400, 'invalid_request', 'novel_id must start with urn:uuid:');
+    // Reading is counted by address. A permanent id alone can't be tied to addresses safely (the
+    // only claims linking them come from readers), so it must come with the novel's address.
+    if (!novel) throw new HttpError(400, 'invalid_request', 'Say which novel with ?novel=<public address> (add &novel_id=<permanent id> to include reviews that name it)');
+    let u;
+    try { u = new URL(novel); } catch { u = null; }
+    if (!u || novel.length > 2000 || !/^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)([:/]|$))/.test(novel)) {
+      throw new HttpError(400, 'invalid_request', 'novel must be the novel\'s public https address');
+    }
     const generation = (await ctx.store.get('stats-generation')) || 0;
-    const cacheKey = `stats-cache:${h(JSON.stringify([shown, novelId, addrs.sort(), generation]))}`;
+    const cacheKey = `stats-cache:${h(JSON.stringify([novel, novelId, generation]))}`;
     let body = await ctx.store.get(cacheKey);
     if (!body) {
       body = {
-        spec: '1.0', kind: 'stats', novel: shown, ...(novelId ? { novel_id: novelId } : {}), provider: ctx.cfg.issuer,
-        generated: new Date(ctx.now()).toISOString(), threshold: ctx.cfg.stats.threshold, ...(await totals(addrs, novelId)),
+        spec: '1.0', kind: 'stats', novel, ...(novelId ? { novel_id: novelId } : {}), provider: ctx.cfg.issuer,
+        generated: new Date(ctx.now()).toISOString(), threshold: ctx.cfg.stats.threshold, ...(await totals([novel], novelId)),
       };
       if (ctx.cfg.stats.cache_seconds > 0) await ctx.store.put(cacheKey, body, { ttl: ctx.cfg.stats.cache_seconds });
     }

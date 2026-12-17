@@ -53,6 +53,13 @@ async function sameBehaviour(store) {
 
   await store.put('short', 1, { ttl: 1 });
   assert.equal(await store.get('short'), 1);
+
+  await store.batch([['setAdd', 'idx:1', 'u1'], ['setAdd', 'idx:2', 'u1'], ['setAdd', 'idx:1', 'u2'], ['put', 'p', { y: 2 }], ['setRemove', 'idx:2', 'u1']]);
+  assert.deepEqual((await store.setMembers('idx:1')).sort(), ['u1', 'u2']);
+  assert.deepEqual(await store.setMembers('idx:2'), []);
+  assert.deepEqual(await store.get('p'), { y: 2 });
+  await store.batch([['del', 'p']]);
+  assert.equal(await store.get('p'), null);
 }
 
 test('file store: the shared behaviour, saved atomically and read back after a restart', async () => {
@@ -62,8 +69,9 @@ test('file store: the shared behaviour, saved atomically and read back after a r
   await store.put('user:1', { name: 'Mira' });
   await store.putIfVersion('lib:u9', null, { big: 'x'.repeat(1000) }, 'v1');
   await store.close();
-  assert.ok(fs.existsSync(path.join(dir, 'state.json')));
-  assert.equal(fs.readdirSync(dir).filter((f) => f.endsWith('.tmp')).length, 0, 'no temporary files left');
+  const shards = fs.readdirSync(path.join(dir, 'shards'));
+  assert.ok(shards.length > 1 && shards.every((f) => /^[0-9a-f]{2}\.json$/.test(f)), 'small records spread over shard files');
+  assert.equal([...fs.readdirSync(dir), ...shards].filter((f) => f.endsWith('.tmp')).length, 0, 'no temporary files left');
   assert.equal(fs.readdirSync(path.join(dir, 'lib')).length, 1, 'each Library in its own file');
   const again = new FileStore(dir);
   assert.deepEqual(await again.get('user:1'), { name: 'Mira' });
@@ -99,6 +107,7 @@ test('Redis REST store: the shared behaviour against a Redis REST server', async
     await sameBehaviour(new RedisRestStore({ url: redis.url, token: redis.token, prefix: 'osp:' }));
     assert.ok([...redis.data.keys()].every((k) => k.startsWith('osp:')), 'every key has the prefix');
     assert.ok(redis.log.includes('EVAL'), 'compare-and-swap ran as a script');
+    assert.ok(redis.log.includes('PIPELINE'), 'batches went as one pipeline');
     await assert.rejects(new RedisRestStore({ url: redis.url, token: 'wrong' }).get('a'), /Redis REST GET failed/);
     assert.throws(() => new RedisRestStore({ url: 'http://kv.example', token: 't' }), /https/);
   } finally {
