@@ -25,31 +25,31 @@
     "issuer": {
       "type": "string",
       "format": "uri",
-      "pattern": "^https://",
-      "description": "The OpenID Connect issuer address used for sign-in."
+      "pattern": "^(https://|http://(localhost|127\\.0\\.0\\.1)([:/]|$))",
+      "description": "The OpenID Connect issuer address used for sign-in. https only (plain http allowed for localhost while testing, core 1.3)."
     },
     "library": {
       "type": "string",
       "format": "uri",
-      "pattern": "^https://",
+      "pattern": "^(https://|http://(localhost|127\\.0\\.0\\.1)([:/]|$))",
       "description": "Library sync address. MUST be on the same origin as issuer."
     },
     "reviews": {
       "type": "string",
       "format": "uri",
-      "pattern": "^https://",
+      "pattern": "^(https://|http://(localhost|127\\.0\\.0\\.1)([:/]|$))",
       "description": "Public list of reviews written by this provider's readers (spec/4-community.md)."
     },
     "stats": {
       "type": "string",
       "format": "uri",
-      "pattern": "^https://",
+      "pattern": "^(https://|http://(localhost|127\\.0\\.0\\.1)([:/]|$))",
       "description": "Popularity totals per novel among this provider's readers (spec/4-community.md §4). MUST be on the same origin as issuer."
     },
     "wallet": {
       "type": "string",
       "format": "uri",
-      "pattern": "^https://",
+      "pattern": "^(https://|http://(localhost|127\\.0\\.0\\.1)([:/]|$))",
       "description": "Reserved for a future shared wallet. Not defined in 1.0."
     }
   }

@@ -165,6 +165,10 @@ const OTHER = [
   ['review with 0 stars', 'account-provider/reviews.json', (r) => (r.items[0].rating = 0), false],
   ['review with half star', 'account-provider/reviews.json', (r) => (r.items[0].rating = 4.5), false],
   ['provider sign-in over plain http', 'account-provider/openserial.json', (p) => (p.issuer = 'http://accounts.readers.example'), false],
+  ['provider on this computer while testing (core 1.3)', 'account-provider/openserial.json', (p) => { for (const f of ['issuer', 'library', 'reviews', 'stats']) p[f] = p[f].replace('https://accounts.readers.example', 'http://localhost:7200'); }, true],
+  ['provider library over plain http', 'account-provider/openserial.json', (p) => (p.library = 'http://accounts.readers.example/api/library'), false],
+  ['client info on this computer while testing (core 1.3)', 'reader-app/client.json', (c) => (c.client_id = 'http://127.0.0.1:8080/openserial-client.json'), true],
+  ['client info over plain http', 'reader-app/client.json', (c) => (c.client_id = 'http://reader.example/openserial-client.json'), false],
   ['glossary term of a future type', 'the-salt-lantern/glossary.json', (g) => (g.terms[0].type = 'creature'), true],
   ['client info without return addresses', 'reader-app/client.json', (c) => (c.return_to = []), false],
 ];
