@@ -46,3 +46,24 @@ Skipped for now at the project owner's request. After the fixes above, a quick r
 | 7 | Readers 6.3, community 3.1 | `openserial:reviews` is used by the community section and app makers' guide, but readers 6.3 lists only the Library scopes. | Supports `openserial:reviews`, asked for separately. |
 | 8 | Readers 6.1 | OpenID Connect Core makes RS256 support mandatory for providers; the spec doesn't say which algorithms apps must accept. | Defaults to ES256 (EdDSA and RS256 available); apps should use the key's `alg` from the JWKS. |
 | 9 | Readers 6 | Strict refresh-token rotation (reuse ends the sign-in) can sign out an app that refreshes from two tabs at once. Worth a note for app makers: refresh from one place. | Strict rotation, no grace period. |
+
+## Reference author host: questions for the spec (not yet decided)
+
+> **Note, not a spec change.** Found while building `host/` and its end-to-end test (`tests/host.test.mjs`). Each row says what the host does for now; the spec text is unchanged.
+
+| # | Where | Problem | What the host does for now |
+|---|---|---|---|
+| 1 | Monetization 7.2, step 5 | The token request's body format isn't given (JSON or a form). | Accepts both; always answers JSON. |
+| 2 | Monetization §2 (`wait`), §7 | How an app asks for a free-after-waiting unlock (`entry` alone, or `offer` plus `entry`) isn't said, nor how long a waited-for entry stays ("borrowed", with no end). Without an identity, wait offers can be farmed. | With `entry`, the page lists every route, the wait offer included. A wait unlock needs an account, and stays while the wait offer is listed (optionally limited by the host's `wait_keep`). |
+| 3 | Monetization 7.7 | How a gift link enters the connect flow isn't defined. | The gift link is `{connect.page}?action=unlock&novel=…&gift=<code>`; the receiving app adds its own `client_id`, `return_to`, `state` and PKCE values and gets `{ "private" }`. |
+| 4 | Monetization §2, §4 | Does a single entry's `price` include its paid narration? | Text only; narration comes with offers whose `includes` has `audio`. |
+| 5 | Monetization §2 (`bundle`) | Does a `volume` bundle cover entries added to the volume later? | Yes, like `book` covers future entries. |
+| 6 | Monetization §8 and 6.3 | An owned chapter the author deletes should stay in owners' private copies, but apps ignore private entries that aren't in the public copy (unless drafts). | Lists only entries still in the public copy. |
+| 7 | Monetization 7.2 | No refresh tokens, and no guidance on how long a sign-in `access_token` lasts (the example says 3600). | 30 days (configurable); the app signs in again after that. |
+| 8 | Community 2.3 | `GET {api}` has no novel parameter, so each novel needs its own `api`. | `<novel folder>/api/comments`. |
+| 9 | Community 2.5 | The answers to like, unlike, report and delete aren't given. | `200 { id, likes, liked }`, `202 { reported: true }`, `204`. |
+| 10 | Monetization 2.4 | An author-wide offer's `id` can be the same as one of a novel's offers. | The novel's own offer wins. |
+| 11 | Monetization 6.2 | `reader.subscription.offer` must name an offer of the novel, so an author-wide membership can't be shown there. | Left out of `subscription`; the supporter level still shows it. |
+| 12 | Monetization §7 | When to return `error=failed` isn't spelled out. | Only `cancelled` is used; a failed payment stays on the page so the reader can try again. |
+| 13 | Monetization §6, core 3.5 | A locked entry whose `free_on` has passed still says `locked` until the author republishes. | Opens it in every private copy; readers without a personal link wait for the republish. |
+| 14 | **Author app** | Doesn't write `comments` or `reported` into `novel.json`, so apps can't find the host's comments. Its export correctly never contains locked text, so a host needs the workspace's `novels/<slug>/texts/` folder; pictures in locked chapters (`files/`) aren't cleaned of metadata. | The host reads `texts/` and `files/` from the workspace; the end-to-end test uses the host's comments address directly. Reported here for the author app. |
