@@ -1,6 +1,6 @@
 # Open Serial 1.0 *(release candidate)*
 
-> **Status:** Release Candidate 2, 2026-12-17. The design is complete and the file formats are fully tested (454 automated tests for the standard, plus end-to-end tests between the reader app, the author app, the reference author host and the reference account provider). RC2 settles the questions those servers raised ([changes since RC1](CHANGES.md)); every change is a clarification or an addition, so RC1 files stay valid. Behaviour that still needs a running app (marked "Spec only" in [edge cases](edge-cases.md)) will be tested in the reader apps. After that, and once no breaking changes have been needed, this becomes **1.0 final**.
+> **Status:** Release Candidate 2, 2026-12-17. The design is complete and the file formats are fully tested (547 automated tests for the standard and its reference servers, plus end-to-end tests between the reader app, the author app, the reference author host and the reference account provider). RC2 settles the questions those servers raised ([changes since RC1](CHANGES.md)); every change is a clarification or an addition, so RC1 files stay valid. Behaviour that still needs a running app (marked "Spec only" in [edge cases](edge-cases.md)) will be tested in the reader apps. After that, and once no breaking changes have been needed, this becomes **1.0 final**.
 > **Working name:** "Open Serial" is a placeholder. **License:** spec CC BY 4.0, code Apache 2.0 ([LICENSING.md](../LICENSING.md)); implementing the standard is free for everyone.
 
 ## What this is
@@ -111,6 +111,7 @@ None of these change the file format.
 
 ## Changelog
 
+- **After rc.2 (2026-12-22).** Additions from redesigning both apps: catalogs built by a program (discovery 2.7) and showing stories from live sources (discovery §9). How the two apps connect is written up in [connected apps](../docs/connected-apps.md).
 - **1.0-rc.2 (2026-12-17).** Questions from building the reference author host and account provider, settled ([full list](CHANGES.md)), all as clarifications or additions:
   - **Connect flow:** the token request is a form (JSON accepted too); sign-in tokens without refresh; `cancelled` vs `failed`; gift links; asking for a wait unlock; `entry` and `offer` together.
   - **Money:** volume bundles cover later entries; an entry's price buys its text; free after waiting is per reader and borrowed; author-wide offer ids; owned entries the author removed stay in private copies (new optional `removed`); `access` decides after `free_on`.

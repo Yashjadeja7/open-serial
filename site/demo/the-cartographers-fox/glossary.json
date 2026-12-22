@@ -1,0 +1,73 @@
+{
+  "spec": "1.0",
+  "kind": "glossary",
+  "terms": [
+    {
+      "id": "wren",
+      "name": "Wren",
+      "type": "character",
+      "description": "Twelve years old, from the city of Seven Bridges. She carries a blank map that only draws the places that are real.",
+      "first_appears": "the-map-with-no-ink",
+      "article": "glossary/wren.md",
+      "related": [
+        "the-fox",
+        "seven-bridges"
+      ]
+    },
+    {
+      "id": "the-fox",
+      "name": "The fox",
+      "type": "character",
+      "description": "Follows Wren everywhere, seems to know what is going on, and won't explain itself.",
+      "first_appears": "the-map-with-no-ink",
+      "related": [
+        "wren"
+      ]
+    },
+    {
+      "id": "seven-bridges",
+      "name": "Seven Bridges",
+      "type": "place",
+      "description": "The city where the story happens, on a river crossed by bridges that have started to disappear.",
+      "first_appears": "the-map-with-no-ink",
+      "image": "images/bridge-map.svg",
+      "image_alt": "A pale map of a river crossed by four bridges. Two are drawn in solid lines; two are dotted, with a question mark above them."
+    },
+    {
+      "id": "lantern-street-bridge",
+      "name": "The Lantern Street Bridge",
+      "type": "place",
+      "description": "The first bridge to disappear. Almost no one remembers it was ever there.",
+      "aliases": [
+        "the bridge on Lantern Street"
+      ],
+      "first_appears": "the-map-with-no-ink",
+      "related": [
+        "seven-bridges"
+      ]
+    },
+    {
+      "id": "mr-pell",
+      "name": "Mr Pell",
+      "type": "character",
+      "description": "A tram driver who walks with Wren to the toll keeper's bridge.",
+      "aliases": [
+        "Pell"
+      ],
+      "first_appears": "the-toll-keeper",
+      "related": [
+        "the-toll-keeper"
+      ]
+    },
+    {
+      "id": "the-toll-keeper",
+      "name": "The toll keeper",
+      "type": "character",
+      "description": "Small, very old, with a long grey plait and thick spectacles. The toll for his bridge is one question.",
+      "first_appears": "the-toll-keeper",
+      "related": [
+        "mr-pell"
+      ]
+    }
+  ]
+}

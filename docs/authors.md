@@ -2,6 +2,8 @@
 
 A practical guide for authors, and for people building author tools. Until friendly tools exist, publishing means editing a few files by hand. Jargon is explained in [terms](../spec/terms.md).
 
+> **The easy way:** the [Writing desk](https://writing-desk-iota.vercel.app/) does everything on this page for you: ids, dates, the seal, the files. This guide is for doing it by hand, or for knowing what the desk does.
+
 ## 1. What you need
 
 - **Somewhere to host files.** Any web host works, including free static hosting. A free novel is just files.

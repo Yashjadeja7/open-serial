@@ -1,9 +1,16 @@
 # Publish the website (site/) to GitHub Pages: https://yashjadeja7.github.io/open-serial/
+#
+# The demo novels, reading list and catalog are not kept up by hand: every run builds them again from the
+# author app's examples with its own publish step. It runs when the website changes and once a day, so a
+# chapter scheduled in an example comes out (or leaves early access) on its day, and a novel added to the
+# author app's examples/ appears in Serial Reader's Home and Discover by itself.
 name: Website
 on:
   push:
     branches: [main]
-    paths: ['site/**', '.github/workflows/pages.yml']
+    paths: ['site/**', 'tools/**', '.github/workflows/pages.yml']
+  schedule:
+    - cron: '23 18 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,9 +27,22 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: open-serial
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/open-serial-author
+          path: open-serial-author
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: open-serial
+      - run: node site/build-demo.mjs
+        working-directory: open-serial
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: open-serial/site
       - id: deployment
         uses: actions/deploy-pages@v4

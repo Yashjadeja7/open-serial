@@ -2,7 +2,7 @@
 
 **An open standard for web novels.** Authors own their novel page and get paid directly. Readers follow novels from any app. Nobody is locked in.
 
-> **Website and live demo:** https://yashjadeja7.github.io/open-serial/ · **Reader app:** [open-serial-reader](https://github.com/Yashjadeja7/open-serial-reader) ([live](https://yashjadeja7.github.io/open-serial-reader/)) · **Author app:** [open-serial-author](https://github.com/Yashjadeja7/open-serial-author)
+> **Website and live demo:** https://yashjadeja7.github.io/open-serial/ · **Reader app:** [open-serial-reader](https://github.com/Yashjadeja7/open-serial-reader) ([live](https://serial-reader-woad.vercel.app/)) · **Author app:** [open-serial-author](https://github.com/Yashjadeja7/open-serial-author) ([live](https://writing-desk-iota.vercel.app/))
 >
 > Status: **1.0 release candidate.** Complete, tested, and proven with two real apps.
 
@@ -67,12 +67,12 @@ Podcasts are the model: anyone can host a show, any app can follow it, and you c
 | Folder | Inside |
 |---|---|
 | [`spec/`](spec/README.md) | **The standard:** core, chapter text, readers, community, monetization, permanence, identity and rights, discovery, scenarios, edge cases, terms |
-| [`docs/`](docs/) | [How money works](docs/earning.md), the [FAQ](docs/faq.md), and guides for [app makers](docs/app-makers.md) and [authors](docs/authors.md) |
+| [`docs/`](docs/) | [How money works](docs/earning.md), the [FAQ](docs/faq.md), [how the two apps connect](docs/connected-apps.md), and guides for [app makers](docs/app-makers.md) and [authors](docs/authors.md) |
 | [`site/`](site/) | The website and its live demo novels (built with the author app) |
 | [`schema/`](schema/) | Machine-checkable rules for every file type |
 | [`examples/`](examples/) | A complete example novel, an author with three novels, a Library, a reading list, an account provider, a reader app's client info |
 | [`tools/`](tools/) | Reference code: text parser, offers, sharing, Library merge, e-book (EPUB) builder, rule checker, validator, signing tool |
-| [`tests/`](tests/) | 546 automated tests (including the author host's and the account provider's), plus language-neutral test vectors |
+| [`tests/`](tests/) | 547 automated tests (including the author host's and the account provider's), plus language-neutral test vectors |
 | [`host/`](host/README.md) | The reference author host: checkout pages, personal links, comments and an author API on the author's own domain; runs on any Node server, Docker, Vercel or Netlify (88 tests) |
 | [`provider/`](provider/README.md) | The reference account provider: one sign-in for reader apps, Library sync between devices, reviews and popularity totals; runs on any Node server, Docker, Vercel or Netlify |
 | [`interop/`](interop/README.md) | End-to-end tests: the author app publishes, the reader app reads, in code (38 scenarios) and in a real browser, including buying, commenting and syncing through the reference servers |

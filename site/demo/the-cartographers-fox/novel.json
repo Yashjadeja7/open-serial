@@ -17,7 +17,7 @@
     }
   ],
   "cover": "cover.svg",
-  "cover_alt": "A small orange fox sitting on a river bank under two stone bridges, on a dark blue night.",
+  "cover_alt": "A smiling orange fox’s face with a compass star on its forehead, over the contour lines of a map with a red cross.",
   "tags": [
     "fantasy",
     "adventure",
@@ -45,10 +45,11 @@
     "bundles": [
       {
         "url": "the-cartographers-fox.zip",
-        "updated": "2026-11-29T00:37:42Z"
+        "updated": "2026-12-22T14:08:12Z"
       }
     ]
   },
+  "glossary": "glossary.json",
   "volumes": [
     {
       "id": "book-one",
@@ -122,9 +123,9 @@
     }
   ],
   "signature": "novel.json.sig",
-  "updated": "2026-11-29T00:37:42Z",
-  "total_entries": 5,
-  "total_chapters": 4,
+  "updated": "2026-12-22T14:08:12Z",
+  "total_entries": 6,
+  "total_chapters": 5,
   "entries": [
     {
       "id": "sunday-chapters",
@@ -199,6 +200,27 @@
       "tier": 1,
       "free_on": "2027-01-10T18:00:00+00:00",
       "word_count": 1867
+    },
+    {
+      "id": "under-the-lowest-bridge",
+      "number": 4,
+      "volume": "book-one",
+      "title": "Under the Lowest Bridge",
+      "published": "2026-12-20T18:00:00+00:00",
+      "access": "locked",
+      "price": [
+        {
+          "amount": 1000,
+          "currency": "INR"
+        },
+        {
+          "amount": 25,
+          "currency": "USD"
+        }
+      ],
+      "tier": 1,
+      "free_on": "2027-02-14T18:00:00+00:00",
+      "word_count": 1964
     }
   ]
 }

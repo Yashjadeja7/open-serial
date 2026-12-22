@@ -4,6 +4,8 @@ Release Candidate 2 (2026-12-17) settles the questions raised by building the re
 
 Every change follows the [versions rules](README.md#built-to-last-versions-and-extensions) (V1–V6): each one is a clarification of text that was unclear, a new optional field, or a new recommendation (SHOULD or MAY). Nothing was removed, no meaning changed, and every RC1 file is still valid. Where a question could only be settled firmly with a breaking change, the 1.x rule is a recommendation and the firmer rule is listed under [Notes for 2.0](#notes-for-20).
 
+**Since Release Candidate 2 (2026-12-22),** from redesigning both apps: catalogs built by a program and fetched again daily ([discovery 2.7](8-discovery.md#2-catalogs)), and how apps show stories: from live sources, openings, honest "popular" rows ([discovery §9](8-discovery.md#9-showing-stories-in-an-app)). Additions only.
+
 ## Clarifications and additions
 
 | Rule | What it says | Question |
