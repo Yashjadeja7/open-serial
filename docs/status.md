@@ -46,8 +46,8 @@ A living record of the push to make Open Serial the best place to read and publi
 | Where | Being built now |
 |---|---|
 | Serial Reader | Comments with paragraph comments; sign in to an account provider and sync the Library; reviews; "Download as EPUB". Then the rest of the reading features: listen mode with sentence highlight and sleep timer, "Up next", reading stats and goals, Library search and filters, new-chapter alerts, find in a novel, on-device translation, quote pictures |
-| Writing desk | Manuscript import (Word, EPUB, Markdown, text), a warning when card fees would eat a cheap chapter's price; then manuscript import, cover maker, release calendar, glossary editor |
-| The standard | Release Candidate 2 is settled (2026-12-17): every question the two servers raised, as additive clarifications ([changes since RC1](../spec/CHANGES.md)). Next: the few host and provider code changes it suggests (listed in `interop/FINDINGS.md`) |
+| Writing desk | Manuscript import (Word, EPUB, Markdown, text), a warning when card fees would eat a cheap chapter's price; then cover maker, release calendar, glossary editor |
+| The standard | Release Candidate 2 is settled (2026-12-17): every question the two servers raised, as additive clarifications ([changes since RC1](../spec/CHANGES.md)). The provider now matches it (including a fix so spam reviews can't raise a novel's stars); the host's changes are being finished: owned chapters kept as `removed`, bundle ownership across volumes, `error=failed` |
 
 ## Next
 
