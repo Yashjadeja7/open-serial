@@ -26,8 +26,6 @@ import { Admin } from './admin.mjs';
 import { randomSecret } from './secure.mjs';
 import { iso } from './durations.mjs';
 
-import md from '../../tools/lib/serial-markdown.js';
-
 // The host's own secret (form protection, encrypted links, tracing marks): from the environment
 // (recommended, so a copy of the data alone is less useful), or made once and kept in the store.
 async function hostSecretFrom(store, env) {
@@ -45,11 +43,11 @@ export async function createHost({ config, store = null, now = () => Date.now(),
   const host = { config, store, now, hostSecret };
   host.accounts = new Accounts({ store, config, now });
   host.links = new Links({ store, now, hostSecret });
-  host.sales = new Sales({ store, links: host.links, accounts: host.accounts, now, hostSecret, config });
+  host.catalogs = new Map(config.sites.map((s) => [s.origin, new Catalog(s)]));
+  host.sales = new Sales({ store, links: host.links, accounts: host.accounts, now, hostSecret, config, catalogs: host.catalogs });
   host.clients = new ClientDirectory({ dev: config.dev, now, fetchText: fetchClientText });
   host.limiter = new RateLimiter({ store, now });
   host.adapter = adapter || createAdapter(config, { env });
-  host.catalogs = new Map(config.sites.map((s) => [s.origin, new Catalog(s)]));
   host.connect = new Connect(host);
   host.comments = new Comments(host);
   host.admin = new Admin(host);
@@ -206,7 +204,7 @@ async function personalLink(host, ctx) {
   const novel = ctx.catalog.novelBySelf(link.novel);
   if (!novel) return notFound(res);
   const reader = link.account ? await host.accounts.get(link.account) : null;
-  const { copy, access } = host.links.privateCopy(site, novel, link, parsed.secret, reader, ctx.catalog);
+  const { copy, access } = await host.links.privateCopy(site, novel, link, parsed.secret, reader, ctx.catalog);
   const priv = { ...CORS, 'Cache-Control': 'private, no-cache', 'Referrer-Policy': 'no-referrer' };
 
   if (parsed.rest === 'novel.json') {
@@ -218,7 +216,7 @@ async function personalLink(host, ctx) {
     const id = text[1];
     const a = access.get(id);
     if (!isId(id) || !a || !a.includes.has('text')) return notFound(res);
-    const body = host.links.chapterText(novel, link, id, ctx.catalog);
+    const body = await host.links.chapterText(novel, link, id, ctx.catalog, a);
     if (body === null) return notFound(res);
     if (ctx.method === 'GET') await count(host, novel, 'downloads');
     return sendText(ctx, body, priv);
@@ -233,7 +231,11 @@ async function personalLink(host, ctx) {
   if (parsed.rest.startsWith('images/') && novel.settings.pictures) {
     // Only pictures used by a locked chapter this reader may open (text 5.6).
     const want = parsed.rest;
-    const allowed = [...access].some(([id, a]) => a.includes.has('text') && md.parse(ctx.catalog.lockedText(novel, id) || '').some((b) => b.type === 'image' && b.src.replace(/^\.\//, '') === want));
+    let allowed = false;
+    for (const [id, a] of access) {
+      if (allowed || !a.includes.has('text')) continue;
+      allowed = Catalog.picturesIn(await host.links.textFor(novel, id, a, ctx.catalog)).has(want);
+    }
     const found = allowed && resolveInside(novel.settings.pictures, '/' + want);
     if (!found || found.missing) return notFound(res);
     return sendFile(ctx.req, res, found.file, { headers: priv, cache: 'private, max-age=3600' }) || notFound(res);

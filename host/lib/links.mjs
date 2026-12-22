@@ -18,8 +18,15 @@
 //   lsec:<secret hash>                -> link id
 //   lacct:<site>:<novel>:<account>    -> the account's link for that novel
 //   lrec:<recovery code hash>         -> link id
+//
+// Owned chapters the author deletes (monetization 6.9): the author app replaces the private folder
+// on each publish, so a deleted chapter's text goes from there too. To keep the promise of §8, the
+// host keeps its own copy of each locked chapter that someone owns, as the public copy last listed
+// it, and lists it in its owners' private copies marked "removed" once the public copy drops it:
+//   kept:<novel key>                  { entries: { <entry id>: { entry, hash, kept } } }
+//   ktext:<novel key>:<entry id>      { hash, text }
 import { randomSecret, sha256, seal, unseal, newRecoveryCode, normalizeRecoveryCode, hmac } from './secure.mjs';
-import { accessibleEntries, supporterLevel, waitNext, grantActive } from './access.mjs';
+import { accessibleEntries, supporterLevel, waitNext, grantActive, ownsEntries, recordedEntries } from './access.mjs';
 import { iso } from './durations.mjs';
 import { siteKey } from './accounts.mjs';
 
@@ -28,6 +35,14 @@ import tracing from '../../tools/lib/tracing.js';
 const LINK_PATH = /^\/r\/([A-Za-z0-9_-]{22,64})\/(.*)$/;
 export const novelKey = (self) => sha256(self).slice(0, 16);
 const acctKey = (siteOrigin, novelSelf, account) => `lacct:${siteKey({ origin: siteOrigin })}:${novelKey(novelSelf)}:${account}`;
+
+// An entry as kept for its owners: its public fields as they are now (6.9).
+const keptEntry = (e) => {
+  const out = structuredClone(e);
+  delete out.content;
+  delete out.content_hash;
+  return out;
+};
 
 const addUnique = (list, items) => {
   const ids = new Set(list.map((x) => x.id));
@@ -39,6 +54,7 @@ export class Links {
     this.store = store;
     this.now = now;
     this.hostSecret = hostSecret;
+    this.keptMemo = new Map(); // what this process already knows is kept, so most fetches skip the store
   }
 
   async get(id) {
@@ -220,23 +236,37 @@ export class Links {
     return info;
   }
 
-  // The private copy (6.1-6.2): only the entries this reader may open beyond the public copy.
-  privateCopy(site, novel, link, secret, reader, catalog) {
+  // The private copy (6.1-6.2): only the entries this reader may open beyond the public copy, and
+  // owned entries the author removed (6.9). Returns { copy, access }: access maps each entry id the
+  // reader may open to { owned, includes, grants, removed? }.
+  async privateCopy(site, novel, link, secret, reader, catalog) {
     const now = this.now();
-    const access = accessibleEntries(novel, this.grantsFor(novel, link, reader, catalog), now);
+    const grants = this.grantsFor(novel, link, reader, catalog);
+    const access = accessibleEntries(novel, grants, now);
+    await this.recordCovered(link, access);
+    await this.keepOwned(novel, [...access].filter(([, a]) => a.owned).map(([id]) => id), catalog);
     const entries = [];
-    for (const e of novel.entries) {
-      const a = access.get(e.id);
-      if (!a || !a.includes.has('text') || !catalog.hasLockedText(novel, e.id)) continue;
+    const add = (e, a, extra = {}) => {
       const out = structuredClone(e);
+      Object.assign(out, extra);
       out.content = `${e.id}.md`;
       delete out.content_hash; // each reader's copy differs (tracing marks), so there is no shared fingerprint
       const narration = out.extras && out.extras.narration;
       if (narration && narration.access === 'locked') {
+        delete narration.url;
         const audio = a.includes.has('audio') && catalog.lockedAudio(novel, e.id);
         if (audio) narration.url = `audio/${audio.name}`;
       }
       entries.push(out);
+    };
+    for (const e of novel.entries) {
+      const a = access.get(e.id);
+      if (a && a.includes.has('text') && catalog.hasLockedText(novel, e.id)) add(e, a);
+    }
+    const removed = [...(await this.removedOwned(novel, grants, now))].sort(([, x], [, y]) => (x.entry.number ?? Infinity) - (y.entry.number ?? Infinity));
+    for (const [id, a] of removed) {
+      access.set(id, a);
+      add(a.entry, a, { removed: true });
     }
     const copy = { spec: '1.0', kind: novel.data.kind };
     if (novel.data.id) copy.id = novel.data.id;
@@ -249,10 +279,105 @@ export class Links {
     return { copy, access };
   }
 
+  // ---------- owned entries: covered, kept, removed (monetization 2.1.3a, 6.9) ----------
+
+  // Bundles and books remember the entries they covered, so those stay owned when the author moves
+  // them out of the bundle's volume or deletes them. Entries that came into scope after the purchase
+  // are added here, when the reader's private copy is made (rarely more than one write per chapter).
+  async recordCovered(link, access) {
+    const add = new Map();
+    for (const g of link.grants || []) {
+      if (g.kind !== 'offer' || !ownsEntries(g) || g.status !== 'active') continue;
+      const have = new Set(g.entries || []);
+      const more = [...access].filter(([id, a]) => a.grants.includes(g.id) && !have.has(id)).map(([id]) => id);
+      if (more.length) add.set(g.id, more);
+    }
+    if (!add.size) return;
+    await this.store.update(`link:${link.id}`, (l) => {
+      if (!l) return undefined;
+      let changed = false;
+      l.grants = (l.grants || []).map((g) => {
+        const have = new Set(g.entries || []);
+        const more = (add.get(g.id) || []).filter((id) => !have.has(id));
+        if (!more.length) return g;
+        changed = true;
+        return { ...g, entries: [...(g.entries || []), ...more] };
+      });
+      return changed ? l : undefined;
+    });
+  }
+
+  // Keep a copy of these owned locked entries (fields and text), if it changed since last kept.
+  async keepOwned(novel, ids, catalog) {
+    const nk = novelKey(novel.self);
+    const fresh = [];
+    for (const id of ids) {
+      const e = novel.byId.get(id);
+      const t = e && e.access === 'locked' ? catalog.lockedTextInfo(novel, id) : null;
+      if (!t) continue;
+      const entry = keptEntry(e);
+      const sig = `${t.hash}:${sha256(JSON.stringify(entry))}`;
+      if (this.keptMemo.get(`${nk}:${id}`) !== sig) fresh.push({ id, entry, t, sig });
+    }
+    if (!fresh.length) return;
+    const index = await this.store.get(`kept:${nk}`);
+    const known = (index && index.entries) || {};
+    const changed = fresh.filter((f) => !known[f.id] || known[f.id].hash !== f.t.hash || JSON.stringify(known[f.id].entry) !== JSON.stringify(f.entry));
+    for (const f of changed) if (!known[f.id] || known[f.id].hash !== f.t.hash) await this.store.put(`ktext:${nk}:${f.id}`, { hash: f.t.hash, text: f.t.text });
+    if (changed.length) {
+      await this.store.update(`kept:${nk}`, (cur) => {
+        const out = cur && cur.entries ? cur : { entries: {} };
+        for (const f of changed) out.entries[f.id] = { entry: f.entry, hash: f.t.hash, kept: iso(this.now()) };
+        return out;
+      });
+    }
+    if (this.keptMemo.size > 50000) this.keptMemo.clear();
+    for (const f of fresh) this.keptMemo.set(`${nk}:${f.id}`, f.sig);
+  }
+
+  // Keep what new grants make the reader's own, right when they are given (a reader may not fetch
+  // the private copy before the author deletes a chapter).
+  async keepGranted(novel, grants, catalog) {
+    if (!catalog || !grants.some(ownsEntries)) return;
+    const access = accessibleEntries(novel, grants, this.now());
+    await this.keepOwned(novel, [...access].filter(([, a]) => a.owned).map(([id]) => id), catalog);
+  }
+
+  // Owned entries the public copy no longer lists, that the host kept: Map(id -> access, with the
+  // entry as last listed). Borrowed entries (subscriptions, passes, waiting) are not kept.
+  async removedOwned(novel, grants, now) {
+    const want = new Map();
+    for (const g of grants) {
+      if (!ownsEntries(g) || !grantActive(g, now, novel)) continue;
+      for (const id of recordedEntries(g)) if (!novel.byId.has(id)) want.set(id, [...(want.get(id) || []), g]);
+    }
+    if (!want.size) return new Map();
+    const index = await this.store.get(`kept:${novelKey(novel.self)}`);
+    const out = new Map();
+    for (const [id, gs] of want) {
+      const k = index && index.entries && index.entries[id];
+      if (!k) continue;
+      const includes = new Set(gs.flatMap((g) => (g.kind === 'entry' ? g.includes : g.offer.includes) || ['text']));
+      out.set(id, { owned: true, removed: true, entry: k.entry, includes, grants: gs.map((g) => g.id) });
+    }
+    return out;
+  }
+
+  async keptText(novel, entryId) {
+    const k = await this.store.get(`ktext:${novelKey(novel.self)}:${entryId}`);
+    return k ? k.text : null;
+  }
+
+  // The text of an entry this reader may open (`a`, from the access map): from the private folder,
+  // or the host's kept copy for a removed one.
+  async textFor(novel, entryId, a, catalog) {
+    return a && a.removed ? this.keptText(novel, entryId) : catalog.lockedText(novel, entryId);
+  }
+
   // The locked text for this reader, with their tracing marks (identity 5.2). The marks come from
   // the host's secret and the link (its secret's hash), so nobody else can predict or forge them.
-  chapterText(novel, link, entryId, catalog) {
-    const text = catalog.lockedText(novel, entryId);
+  async chapterText(novel, link, entryId, catalog, a = null) {
+    const text = await this.textFor(novel, entryId, a, catalog);
     if (text === null) return null;
     if (!novel.settings.tracing) return text;
     return tracing.mark(text, { secret: this.traceSecret(novel), reader: link.secret_hash, chapter: entryId, pairs: novel.settings.tracing.pairs });
@@ -264,7 +389,7 @@ export class Links {
 
   // Which personal link did a leaked text come from? (identity 5.3, step 1)
   async trace(novel, entryId, leaked, catalog) {
-    const original = catalog.lockedText(novel, entryId);
+    const original = catalog.lockedText(novel, entryId) ?? (await this.keptText(novel, entryId));
     if (original === null) return null;
     const links = (await this.store.list('link:')).map((r) => r.value).filter((l) => l.novel === novel.self);
     const result = tracing.identify(leaked, { secret: this.traceSecret(novel), original, chapter: entryId, candidates: links.map((l) => l.secret_hash), pairs: novel.settings.tracing ? novel.settings.tracing.pairs : [] });

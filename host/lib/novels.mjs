@@ -5,6 +5,7 @@
 // and by its public address (its `self`). Files are re-read only when they change on disk.
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { resolveInside } from './static.mjs';
 
 import md from '../../tools/lib/serial-markdown.js';
@@ -37,6 +38,7 @@ export class Catalog {
   constructor(site) {
     this.site = site;
     this.cache = new Map();
+    this.texts = new Map();
   }
 
   // The novel whose novel file is at `novelPath` on this site, with every entry (main file and
@@ -127,13 +129,35 @@ export class Catalog {
   // The text of a locked entry, from the novel's private folder (`locked` in the configuration,
   // for example the author app's workspace/novels/<slug>/texts/). Files are named <entry id>.md.
   lockedText(novel, entryId) {
+    const t = this.lockedTextInfo(novel, entryId);
+    return t ? t.text : null;
+  }
+
+  // The same, with a fingerprint of the text: { text, hash }. Re-read only when the file changes.
+  lockedTextInfo(novel, entryId) {
     const dir = novel.settings.locked;
     if (!dir || !isId(entryId)) return null;
+    const file = path.join(dir, `${entryId}.md`);
+    let st;
     try {
-      return fs.readFileSync(path.join(dir, `${entryId}.md`), 'utf8').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+      st = fs.statSync(file);
     } catch {
+      this.texts.delete(file);
       return null;
     }
+    const key = `${st.ino}:${st.size}:${st.mtimeMs}`;
+    const known = this.texts.get(file);
+    if (known && known.key === key) return known.value;
+    let value = null;
+    try {
+      const text = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+      value = { text, hash: crypto.createHash('sha256').update(text).digest('base64url') };
+    } catch {
+      value = null;
+    }
+    if (this.texts.size > 2000) this.texts.clear();
+    this.texts.set(file, { key, value });
+    return value;
   }
 
   hasLockedText(novel, entryId) {

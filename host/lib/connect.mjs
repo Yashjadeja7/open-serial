@@ -581,8 +581,9 @@ export class Connect {
       target = made.link;
       recovery = made.recovery;
     }
-    const grants = this.host.sales.makeGrants(target.grants || [], { site: ctx.site, novelSelf: novel.self, what: gift.what, id: `gr_g${gift.id.slice(0, 20)}`, giftId: gift.id });
+    const grants = this.host.sales.makeGrants(target.grants || [], { site: ctx.site, novelSelf: novel.self, novel, what: gift.what, id: `gr_g${gift.id.slice(0, 20)}`, giftId: gift.id });
     await this.host.links.addGrants(target.id, grants);
+    await this.host.links.keepGranted(novel, grants, ctx.catalog);
     await this.host.store.update(`gift:${gift.id}`, (g) => (g ? { ...g, redeemed: { ...g.redeemed, link: target.id } } : undefined));
     const result = { link: target.id };
     if (recovery) result.recovery_enc = seal(this.host.hostSecret, 'recovery', recovery);

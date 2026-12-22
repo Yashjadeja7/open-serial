@@ -15,8 +15,13 @@ import { addDuration, addPeriod, iso } from './durations.mjs';
 import { grantActive } from './access.mjs';
 import { HttpError } from './http.mjs';
 
+import offers from '../../tools/lib/offers.js';
+
+const { offerUnlocks } = offers;
+
 export class Sales {
-  constructor({ store, links, accounts, now, hostSecret, config }) {
+  constructor({ store, links, accounts, now, hostSecret, config, catalogs = new Map() }) {
+    this.catalogs = catalogs; // site origin -> Catalog, to keep owned chapters when they are bought
     this.store = store;
     this.links = links;
     this.accounts = accounts;
@@ -77,8 +82,10 @@ export class Sales {
   }
 
   // Grants for what a sale (or a gift) gives. Subscriptions and passes bought again extend the
-  // current period instead of overlapping it. `existing`: the holder's grants now.
-  makeGrants(existing, { site, novelSelf, what, id, saleId = null, giftId = null }) {
+  // current period instead of overlapping it. `existing`: the holder's grants now. Bundles and books
+  // record the entries they cover now (`novel`, the public novel), so those stay owned if the author
+  // later moves them to another volume or deletes them (monetization 2.1.3a, 6.9).
+  makeGrants(existing, { site, novelSelf, novel = null, what, id, saleId = null, giftId = null }) {
     const now = this.now();
     const base = { id, site: site.origin, novel: what.author ? null : novelSelf, sale: saleId, gift: giftId, status: 'active', created: iso(now) };
     if (what.author) base.author = what.author;
@@ -89,7 +96,9 @@ export class Sales {
       const until = o.type === 'subscription' ? addPeriod(from, o.period) : addDuration(from, o.duration);
       return [{ ...base, kind: 'offer', offer: o, from: iso(from), until: iso(until) }];
     }
-    return [{ ...base, kind: 'offer', offer: o }];
+    const grant = { ...base, kind: 'offer', offer: o };
+    if ((o.type === 'bundle' || o.type === 'book') && novel && !what.author) grant.entries = novel.entries.filter((e) => offerUnlocks(o, e)).map((e) => e.id);
+    return [grant];
   }
 
   // The gift code of a paid gift sale: derived from the sale and the host's secret, so it is the
@@ -132,7 +141,7 @@ export class Sales {
         await this.accounts.updateReader(sale.reader, (r) => {
           const grants = r.grants || [];
           if (grants.some((g) => g.id === grantId)) return undefined;
-          return { ...r, grants: [...grants, ...this.makeGrants(grants, { site, novelSelf: sale.novel, what: sale.what, id: grantId, saleId: sale.id })], paid: [...(r.paid || []), ...paid] };
+          return { ...r, grants: [...grants, ...this.makeGrants(grants, { site, novelSelf: sale.novel, novel, what: sale.what, id: grantId, saleId: sale.id })], paid: [...(r.paid || []), ...paid] };
         });
         ({ link } = await this.links.linkForAccount(site, novel, sale.reader));
       } else if (sale.reader) {
@@ -147,7 +156,9 @@ export class Sales {
         result.recovery_enc = seal(this.hostSecret, 'recovery', made.recovery);
       }
       if (link && !sale.what.author) {
-        await this.links.addGrants(link.id, this.makeGrants(link.grants || [], { site, novelSelf: sale.novel, what: sale.what, id: grantId, saleId: sale.id }), paid);
+        const grants = this.makeGrants(link.grants || [], { site, novelSelf: sale.novel, novel, what: sale.what, id: grantId, saleId: sale.id });
+        await this.links.addGrants(link.id, grants, paid);
+        if (novel) await this.links.keepGranted(novel, grants, this.catalogs.get(site.origin));
       }
       if (link) result.link = link.id;
     }

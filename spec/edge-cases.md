@@ -152,7 +152,7 @@ Unusual situations, what should happen, which rule says so, and which test check
 | Locked chapter nobody can buy | Error | monetization 2.3 | monetization, rules `E_LOCKED_UNREACHABLE` |
 | Tier 1 vs tier 2 chapters | Tier 1 covers only tier 1 | monetization 2.1.4 | monetization (2 tests) |
 | Bundles by volume or by list; whole book covers future chapters | Correct coverage | monetization 2.1.3 | monetization (2 tests) |
-| Chapter added to a volume after its bundle was bought | Covered by the volume bundle; not by an entry-list bundle | monetization 2.1.3a | monetization, host `access` |
+| Chapter added to a volume after its bundle was bought | Covered by the volume bundle; not by an entry-list bundle | monetization 2.1.3a | monetization, host `access`, `owned` (also: chapters moved to another volume stay owned) |
 | A locked entry with paid narration bought on its own | Text only; audio comes with an offer that includes it | monetization 2.1.5a | Spec only |
 | Pass, wait-for-free, pay-what-you-want | Valid | monetization §2 | monetization |
 | Author-wide membership | Covers verified novels | monetization 2.4 | monetization |
@@ -167,7 +167,7 @@ Unusual situations, what should happen, which rule says so, and which test check
 | Locked text in a public file | Error | monetization 6.6 | schemas |
 | Fake personal link on another host | Rejected | monetization 6.3 | rules, validator |
 | Private copy inventing chapters / carrying payment details | Error / ignored | monetization 6.2–6.3 | rules (2 tests) |
-| Author deletes a chapter readers own | Kept in owners' private copies as `"removed": true` (or refunded); never in public files | monetization 6.9, §8 | schemas (3 cases), rules; host keeps only public entries for now |
+| Author deletes a chapter readers own | Kept in owners' private copies as `"removed": true` (or refunded); never in public files | monetization 6.9, §8 | schemas (3 cases), rules, host `owned` (kept with its text, even if never opened; borrowed ones leave; refunds) |
 | Unknown subscription offer | Error | monetization §5 | rules |
 | Stolen unlock code; unlisted return address | Blocked (state + PKCE + client info) | monetization 7.1 | host `connect` (PKCE, single use, 10-minute expiry, exact return address) |
 | Website tricking a signed-in reader into "restore" | Blocked (consent screen, listed return address) | monetization 7.1, steps 2–3 | host `connect` (explicit Allow, form tokens, Origin, same browser) |
