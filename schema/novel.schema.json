@@ -582,15 +582,25 @@
       ]
     },
     "publicEntryRule": {
+      "description": "Public files never contain drafts (core 3.6.2) or entries kept only for their owners (monetization 6.9), and never link to locked text.",
       "not": {
-        "required": [
-          "draft"
-        ],
-        "properties": {
-          "draft": {
-            "const": true
+        "anyOf": [
+          {
+            "required": [
+              "draft"
+            ],
+            "properties": {
+              "draft": {
+                "const": true
+              }
+            }
+          },
+          {
+            "required": [
+              "removed"
+            ]
           }
-        }
+        ]
       },
       "if": {
         "properties": {
@@ -910,6 +920,10 @@
         },
         "draft": {
           "const": true
+        },
+        "removed": {
+          "const": true,
+          "description": "Only in a private copy: the author removed this entry from the novel, and it's kept here because this reader owns it (monetization 6.9). Never in public files."
         },
         "access": {
           "$ref": "#/$defs/word",

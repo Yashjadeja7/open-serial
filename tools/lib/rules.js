@@ -187,11 +187,13 @@ function checkGlossary(glossary, entryIds) {
 
 // A private copy is an overlay on the public copy: it adds content links (and drafts) for one reader.
 // Its address must be on the same host as the public copy, or a fake "personal link" could hijack a novel.
+// Entries not in the public copy are allowed only as drafts, or as owned entries the author removed
+// (marked "removed", monetization 6.9).
 function checkPrivateCopy(pub, pubIds, priv, privEntries) {
   const out = [];
   if (priv.public !== pub.self) out.push(problem('error', 'E_PRIVATE_PUBLIC_MISMATCH', `Private copy says its public copy is ${priv.public}, not ${pub.self}`));
   if (originOf(priv.self) !== originOf(pub.self)) out.push(problem('error', 'E_PRIVATE_ORIGIN', `Private copy (${originOf(priv.self)}) is not on the same host as the public copy (${originOf(pub.self)})`));
-  for (const e of privEntries) if (!pubIds.has(e.id) && !e.draft) out.push(problem('error', 'E_PRIVATE_UNKNOWN_ENTRY', `Private copy has entry "${e.id}", which is not in the public copy and not a draft`));
+  for (const e of privEntries) if (!pubIds.has(e.id) && e.draft !== true && e.removed !== true) out.push(problem('error', 'E_PRIVATE_UNKNOWN_ENTRY', `Private copy has entry "${e.id}", which is not in the public copy and is neither a draft nor marked "removed"`));
   const sub = priv.reader && priv.reader.subscription;
   if (sub && !(pub.offers || []).some((o) => o.id === sub.offer)) out.push(problem('error', 'E_UNKNOWN_SUBSCRIPTION_OFFER', `Reader subscription uses offer "${sub.offer}", which the public copy doesn't list`));
   for (const f of ['connect', 'offers', 'comments', 'authors', 'unlock']) {
@@ -217,6 +219,13 @@ function checkAuthorLinks(author, novelsByUrl) {
   checkOffers(author.offers, 'Author', out);
   for (const o of author.offers || []) if (o.entries || o.volume) out.push(problem('error', 'E_AUTHOR_OFFER_SCOPE', `Author offer "${o.id}" can't be limited to entries or a volume`));
   if ((author.offers || []).length && !author.connect) out.push(problem('error', 'E_NO_CONNECT', 'Author offers need "connect"'));
+  // The connect flow names offers by id alone, so an author-wide offer sharing an id with a novel's offer
+  // can't be asked for in that novel (the novel's own offer wins, monetization 2.4.1).
+  for (const o of author.offers || []) {
+    for (const url of verified) {
+      if ((novelsByUrl.get(url).offers || []).some((x) => x.id === o.id)) out.push(problem('warning', 'W_AUTHOR_OFFER_ID_CLASH', `Author offer "${o.id}" has the same id as an offer of ${url}; in that novel, the novel's own offer wins`));
+    }
+  }
   return { problems: out, verified };
 }
 

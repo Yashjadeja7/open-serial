@@ -1,0 +1,8 @@
+# Netlify: set the site's base directory to provider/netlify. Everything is served by one function.
+[build]
+  publish = "public"
+  command = "mkdir -p public"
+
+[functions]
+  directory = "functions"
+  node_bundler = "esbuild"

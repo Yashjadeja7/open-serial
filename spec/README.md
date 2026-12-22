@@ -1,6 +1,6 @@
 # Open Serial 1.0 *(release candidate)*
 
-> **Status:** Release Candidate 1, 2026-11-29. The design is complete and the file formats are fully tested (378 automated tests, plus end-to-end tests between two real apps). Behaviour that needs a running app or server (about 40 items, marked "Spec only" in [edge cases](edge-cases.md)) will be tested in the first reader app and author host. After that, and once no breaking changes have been needed, this becomes **1.0 final**.
+> **Status:** Release Candidate 2, 2026-12-17. The design is complete and the file formats are fully tested (454 automated tests for the standard, plus end-to-end tests between the reader app, the author app, the reference author host and the reference account provider). RC2 settles the questions those servers raised ([changes since RC1](CHANGES.md)); every change is a clarification or an addition, so RC1 files stay valid. Behaviour that still needs a running app (marked "Spec only" in [edge cases](edge-cases.md)) will be tested in the reader apps. After that, and once no breaking changes have been needed, this becomes **1.0 final**.
 > **Working name:** "Open Serial" is a placeholder. **License:** spec CC BY 4.0, code Apache 2.0 ([LICENSING.md](../LICENSING.md)); implementing the standard is free for everyone.
 
 ## What this is
@@ -24,6 +24,7 @@ It works like podcasts in one way: **the author hosts the files, and any app can
 | | [Scenarios](scenarios.md) | Everyday situations for readers, authors and others, and how each is handled |
 | | [Edge cases](edge-cases.md) | Unusual situations, what should happen, and the test that checks each one |
 | | [Terms](terms.md) | Plain-words explanations of every technical term |
+| | [Changes since RC1](CHANGES.md) | What Release Candidate 2 clarified and added, notes for 2.0, and what's left open |
 
 Practical guides: [how money works](../docs/earning.md), [FAQ](../docs/faq.md), [for app makers](../docs/app-makers.md) and [for authors](../docs/authors.md).
 
@@ -110,6 +111,12 @@ None of these change the file format.
 
 ## Changelog
 
+- **1.0-rc.2 (2026-12-17).** Questions from building the reference author host and account provider, settled ([full list](CHANGES.md)), all as clarifications or additions:
+  - **Connect flow:** the token request is a form (JSON accepted too); sign-in tokens without refresh; `cancelled` vs `failed`; gift links; asking for a wait unlock; `entry` and `offer` together.
+  - **Money:** volume bundles cover later entries; an entry's price buys its text; free after waiting is per reader and borrowed; author-wide offer ids; owned entries the author removed stay in private copies (new optional `removed`); `access` decides after `free_on`.
+  - **Accounts and sync:** `localhost` providers and client info while testing; scopes including `openserial:reviews`; ID token algorithms; refreshing from one place; apps without the private scope can't change personal links; one `ETag` per stored Library.
+  - **Community:** one comments `api` per novel; the answers to likes, reports and deletes; reviews edited at their own address; `novel_id` is a claim; totals counted by address, and what each one means.
+  - **Previews:** the optional writing-desk-to-reader preview exchange (permanence 5.6).
 - **1.0-rc.1 (2026-11-29).**
   - **New:** author profiles and series; volumes, side stories and notices; revisions, drafts and scheduling; archives for long novels; translations and related novels; ratings and warnings; links; images; right-to-left text; author notes with links; sharing and reading lists; Library sync; comments and reviews; every monetization route and their combinations, coins, regional prices and sales; the connect flow; signatures with key pinning; permanent copies; versions and extensions.
   - **Then hardened** after an independent review: picture-link and redirect security, move and private-copy hijack protection, open value lists, private copies as overlays, safer Library merging.

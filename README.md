@@ -34,7 +34,7 @@ It all comes from a place of love, and nothing else.
 | Membership across all your novels | One subscription for everything you write |
 | Your own links | Support pages, merchandise, print books |
 
-Money goes **reader → payment service → author**, minus a fee the checkout page must show. **Built today:** every route in the format, the author app sets prices, the reader app shows every option. **Next:** a host that runs the checkout and pays authors. Full explanation: **[How money works](docs/earning.md)**.
+Money goes **reader → payment service → author**, minus a fee the checkout page must show. **Built today:** every route in the format, the author app sets prices, the reader app shows every option, and a [reference author host](host/README.md) runs the checkout page, personal links and comments on the author's own domain (test payments). **Next:** a finished payment adapter, so that host pays authors real money. Full explanation: **[How money works](docs/earning.md)**.
 
 ## How readers find stories
 
@@ -71,9 +71,11 @@ Podcasts are the model: anyone can host a show, any app can follow it, and you c
 | [`site/`](site/) | The website and its live demo novels (built with the author app) |
 | [`schema/`](schema/) | Machine-checkable rules for every file type |
 | [`examples/`](examples/) | A complete example novel, an author with three novels, a Library, a reading list, an account provider, a reader app's client info |
-| [`tools/`](tools/) | Reference code: text parser, offers, sharing, Library merge, rule checker, validator, signing tool |
-| [`tests/`](tests/) | 378 automated tests, plus language-neutral test vectors |
-| [`interop/`](interop/README.md) | End-to-end tests: the author app publishes, the reader app reads, in code and in a real browser |
+| [`tools/`](tools/) | Reference code: text parser, offers, sharing, Library merge, e-book (EPUB) builder, rule checker, validator, signing tool |
+| [`tests/`](tests/) | 546 automated tests (including the author host's and the account provider's), plus language-neutral test vectors |
+| [`host/`](host/README.md) | The reference author host: checkout pages, personal links, comments and an author API on the author's own domain; runs on any Node server, Docker, Vercel or Netlify (88 tests) |
+| [`provider/`](provider/README.md) | The reference account provider: one sign-in for reader apps, Library sync between devices, reviews and popularity totals; runs on any Node server, Docker, Vercel or Netlify |
+| [`interop/`](interop/README.md) | End-to-end tests: the author app publishes, the reader app reads, in code (38 scenarios) and in a real browser, including buying, commenting and syncing through the reference servers |
 
 ## Try it
 
@@ -83,13 +85,18 @@ You need [Node.js](https://nodejs.org) 20 or newer.
 npm install
 npm test                               # run all tests
 node tools/validate.js examples        # check the example files
+npm run host -- --config host.config.json   # run an author host (see host/README.md)
+OPENSERIAL_ISSUER=http://localhost:7200 OPENSERIAL_DEV_LOCALHOST=1 npm run provider   # run an account provider (see provider/README.md)
 ```
 
 ## Roadmap
 
 1. **Spec**: 1.0 release candidate ← *done*
 2. **Reader app and author app** (separate repos, built and tested end to end) ← *done*; more real-world use, then 1.0 final
-3. **Payments**: connect pages, author dashboard, split payments
+3. **Payments**: connect pages, personal links, comments and the author API in the [reference author host](host/README.md) ← *built, test mode*; next: a real payment adapter with split payments, and a dashboard in the author app
+4. **Accounts**: sign-in, Library sync, reviews and popularity totals in the [reference account provider](provider/README.md) ← *built*; next: sign-in and sync in the reader app
+
+Progress on all of this, across the three repos, is tracked in [docs/status.md](docs/status.md).
 
 ## Contributing
 

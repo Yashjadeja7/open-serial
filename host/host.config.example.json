@@ -1,0 +1,39 @@
+{
+  "_about": "Example settings for the Open Serial author host. Copy to host.config.json and change the paths and addresses. Every field is explained in host/README.md.",
+  "listen": { "host": "127.0.0.1", "port": 7100 },
+  "data": "./host-data",
+  "trust_proxy": true,
+  "admin_token_sha256": "make one with: node host/server.mjs --new-admin-token",
+  "payments": { "adapter": "test" },
+  "fees": {
+    "platform": { "percent": 0 },
+    "payment": { "percent": 2.9, "fixed": { "USD": 30, "EUR": 25, "INR": 300 } },
+    "minimum": { "USD": 50, "EUR": 50, "INR": 1000 }
+  },
+  "sites": [
+    {
+      "origin": "https://my-novel.example",
+      "public": "../open-serial-author/workspace/export/my-novel.example",
+      "novels": {
+        "/novel.json": {
+          "locked": "../open-serial-author/workspace/novels/my-novel/texts",
+          "pictures": "../open-serial-author/workspace/novels/my-novel/files",
+          "audio": "./narration/my-novel",
+          "splits": [
+            { "name": "Your Name", "role": "author", "share": 85 },
+            { "name": "Your Translator", "role": "translator", "share": 15 }
+          ]
+        }
+      },
+      "levels": [
+        { "level": 1, "label": "Supporter", "when": "paid" },
+        { "level": 2, "label": "Subscriber", "when": "subscriber" },
+        { "level": 3, "label": "Patron", "when": "tier:2" }
+      ],
+      "author_emails": ["you@my-novel.example"],
+      "comments": { "open": true, "per_minute": 5, "per_day": 200 },
+      "gone": [],
+      "moved": []
+    }
+  ]
+}

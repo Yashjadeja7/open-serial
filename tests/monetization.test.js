@@ -76,6 +76,14 @@ test('bundles cover only their volume or their listed chapters', () => {
   assert.deepEqual(routes(n, n.entries[1]), ['bundle:pick']);
 });
 
+test('a volume bundle covers chapters added to the volume later; an entry list does not (2.1.3a)', () => {
+  const byVolume = { id: 'v1', type: 'bundle', title: 'Vol 1', volume: 'v1', price: INR(3000) };
+  const byList = { id: 'pick', type: 'bundle', title: 'Pick', entries: ['a'], price: INR(500) };
+  const later = locked({ id: 'added-later', number: 60, volume: 'v1' });
+  assert.equal(offerUnlocks(byVolume, later), true);
+  assert.equal(offerUnlocks(byList, later), false);
+});
+
 test('whole-book offer covers future chapters too', () => {
   const n = novelWith([{ id: 'book', type: 'book', title: 'Book', price: INR(29900) }], []);
   assert.equal(offerUnlocks(n.offers[0], locked({ id: 'next-year', number: 999 })), true);

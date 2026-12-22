@@ -1,0 +1,4 @@
+# Made when you run the provider locally: your data and your keys. Never commit them.
+provider-data/
+provider-secrets.json
+data/

@@ -110,6 +110,9 @@ const CASES = [
   ['private copy without public address', priv, (n) => delete n.public, false],
   ['private copy without title (overlay)', priv, () => {}, true],
   ['private copy with draft for a beta reader', priv, (n) => n.entries.push({ id: 'draft-5', number: 5, title: 'Draft', published: '2026-12-01T00:00:00Z', access: 'locked', draft: true, content: 'd5.md' }), true],
+  ['private copy keeping an owned entry the author removed', priv, (n) => n.entries.push({ id: 'cut-4b', number: 4.5, title: 'Cut scene', published: '2026-11-20T00:00:00Z', access: 'locked', removed: true, content: 'cut-4b.md' }), true],
+  ['removed entry in a public file', novel, (n) => (entry(n, 'drowned-bell').removed = true), false],
+  ['removed marked with something other than true', priv, (n) => (n.entries[0].removed = 'yes'), false],
 ];
 
 for (const [name, load, change, valid] of CASES) {
@@ -165,6 +168,10 @@ const OTHER = [
   ['review with 0 stars', 'account-provider/reviews.json', (r) => (r.items[0].rating = 0), false],
   ['review with half star', 'account-provider/reviews.json', (r) => (r.items[0].rating = 4.5), false],
   ['provider sign-in over plain http', 'account-provider/openserial.json', (p) => (p.issuer = 'http://accounts.readers.example'), false],
+  ['provider on this computer while testing (core 1.3)', 'account-provider/openserial.json', (p) => { for (const f of ['issuer', 'library', 'reviews', 'stats']) p[f] = p[f].replace('https://accounts.readers.example', 'http://localhost:7200'); }, true],
+  ['provider library over plain http', 'account-provider/openserial.json', (p) => (p.library = 'http://accounts.readers.example/api/library'), false],
+  ['client info on this computer while testing (core 1.3)', 'reader-app/client.json', (c) => (c.client_id = 'http://127.0.0.1:8080/openserial-client.json'), true],
+  ['client info over plain http', 'reader-app/client.json', (c) => (c.client_id = 'http://reader.example/openserial-client.json'), false],
   ['glossary term of a future type', 'the-salt-lantern/glossary.json', (g) => (g.terms[0].type = 'creature'), true],
   ['client info without return addresses', 'reader-app/client.json', (c) => (c.return_to = []), false],
 ];

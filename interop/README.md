@@ -13,7 +13,7 @@ If the two apps disagree, either one of them has a bug or the spec is unclear. E
 | Layer | What it does | Run |
 |---|---|---|
 | **Scenarios** (`tests/`) | Drives the real author app's publishing code and the real reader app's reading code, with time travel (schedules, free-on dates). Fast enough for hundreds of random steps. | `npm test` |
-| **Browser** (`ui/`) | A script clicks through both apps' real screens in Microsoft Edge (or Chrome), exactly like a person would. | `npm run test:ui` |
+| **Browser** (`ui/`) | A script clicks through both apps' real screens in Microsoft Edge (or Chrome, or any Chromium), exactly like a person would; `whole-loop` adds the reference author host and account provider. | `npm run test:ui` |
 
 ### Scenarios covered
 
@@ -25,6 +25,7 @@ If the two apps disagree, either one of them has a bug or the spec is unclear. E
 | `scheduled-cli.test.mjs` | The author app's "publish what's due" command, run as a timer would |
 | `random-life.test.mjs` | Random author actions (add, edit, delete, schedule, lock, news) over simulated weeks. After **every** publish, the reader must see exactly what the author intended, the validator must find no errors, and the signature must check out. `E2E_SEEDS=12 E2E_STEPS=60 npm test` for a long run (about 720 publishes). |
 | `ui/two-apps.test.mjs` | In a real browser: author sets up a profile and seal, writes and publishes; reader opens the author's page, follows, reads, gets new chapters, sees "Revised", early access with a price, scheduled chapters stay hidden, side stories and news, deletion, hostile text shown safely, Library export/import, no page errors |
+| `ui/whole-loop.test.mjs` | In a real browser, both apps and both reference servers (`host/`, `provider/`) running on this computer: the author publishes a novel with a paid early-access chapter and gives it a host; the reader buys the chapter on the host's connect pages with its test card and comes back to it unlocked; signs in on the author's site from the app and posts a comment; signs up at the account provider and syncs the Library; a second browser signs in to the same account, gets the same Library and reads the bought chapter |
 
 ## Run them
 
@@ -45,6 +46,8 @@ npm install            # only for the browser layer (playwright-core; uses your 
 npm test               # scenarios
 npm run test:ui        # browser (E2E_HEADED=1 to watch it, E2E_BROWSER=chrome to use Chrome)
 ```
+
+On a computer with no Edge or Chrome, `E2E_BROWSER_PATH=/path/to/chromium npm run test:ui` uses any Chromium build. `whole-loop` starts every server it needs itself (the writing desk, `host/server.mjs`, `provider/server.mjs` and the reader app's `server/dev-server.js`) on free ports, and stops them at the end.
 
 ## Developer helpers
 

@@ -1,0 +1,11 @@
+# An Open Serial author host on Netlify: one function answers every address, nothing is published
+# as a static file (so locked chapters in private/ are only reachable through personal links).
+# Made by `node host/pack.mjs netlify`; see host/README.md, "Host it anywhere".
+[build]
+  publish = "public"
+  command = "mkdir -p public"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "none"
+  included_files = ["site/**", "private/**", "host/lib/**", "tools/lib/**"]

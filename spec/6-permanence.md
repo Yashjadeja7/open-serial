@@ -124,6 +124,22 @@ A signed `gone: true` ([core 13.3](1-core.md#133-taking-down)), verified with a 
 
 *Why not "delete everywhere"?* For public-interest writing, an author can be pressured into taking work down, and that's exactly the case permanence exists for. For everyone else, honouring a signed takedown keeps authors in control.
 
+### 5.6 Previews from a writing tool (optional)
+
+A writing tool can show an author their novel in a reader app **before anything is uploaded**, by handing the app a bundle (§5.3) from one browser window to another. Both sides are optional. When they offer it, they use these messages, so any writing tool works with any reader app:
+
+1. The writing tool opens the reader app's preview page in a new window (`window.open`). Reader apps that offer previews SHOULD say where that page is (the reference reader app uses `#/preview`).
+2. The reader app sends `{ "type": "open-serial/preview-ready", "version": 1 }` to the window that opened it (`window.opener`). It SHOULD repeat this every half second or so until the bundle arrives, and give up after about 15 seconds.
+3. The writing tool answers once, to the reader app's origin: `{ "type": "open-serial/preview-bundle", "version": 1, "name": "<file name>.zip", "bytes": <the bundle as an ArrayBuffer> }`. `name` is a plain file name (letters, digits, `.`, `_`, `-`).
+4. The reader app answers `{ "type": "open-serial/preview-opened", "version": 1 }`, or `{ "type": "open-serial/preview-failed", "version": 1, "reason": "<plain words, at most 300 characters>" }`.
+
+- **5.6.1 Only the two windows.** The reader app MUST accept preview messages only from the window that opened it (the message's `source` is its `opener`), and MUST answer only to that message's origin, never to `*`. The writing tool MUST accept answers only from the window it opened, from the origin it opened. Messages of an unknown `type` are ignored; a `version` other than 1 is answered with `preview-failed`.
+- **5.6.2 Checked like any copy.** The reader app checks a preview exactly like any other bundle (§5.2–5.3): signature and hashes when present, otherwise the unchecked-copy warning (5.2.1a). It labels it as a preview and never adds it to the Library, follows it or syncs it on its own.
+- **5.6.3** The reader app SHOULD ask the reader before opening a preview from a writing tool it wasn't set up to trust, and MAY refuse very large bundles (the reference reader app takes up to 50 MB).
+- **5.6.4** Browsers silently cut the link between the windows if either page sends `Cross-Origin-Opener-Policy: same-origin`. The reader app's preview page SHOULD send no such header (or `unsafe-none`); the writing tool MAY use `same-origin-allow-popups`, which keeps it.
+
+*Why between windows?* Nothing is uploaded, so an author sees an unpublished novel exactly as readers will, and no server learns about it.
+
 ---
 
 ## 6. Edit history

@@ -28,7 +28,7 @@ Pen names and anonymity, what can reveal who you are, copyright and licensing, p
 |---|---|
 | Domain ownership records | Use the registrar's privacy option, or a host's address instead of your own domain |
 | **Time zone** in release times (`+05:30`) | Release times MAY be written in UTC (`…Z`). Author tools SHOULD offer "hide my time zone". |
-| **Picture metadata** (camera, date, **GPS location**) | Author tools MUST remove metadata from pictures they publish (covers, avatars, chapter pictures) |
+| **Picture metadata** (camera, date, **GPS location**) | Author tools MUST remove metadata from pictures they publish (covers, avatars, chapter pictures, including pictures in locked chapters, which reach every paying reader) |
 | Profile fields (`location`, links to personal accounts) | All optional. Leave them out. |
 | The payment account | Readers never see it. Hosts MUST NOT reveal who receives payments. |
 | Writing style, posting habits | Beyond any file format. Worth knowing. |

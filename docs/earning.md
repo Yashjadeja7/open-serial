@@ -84,8 +84,8 @@ These numbers are only an example. Every host must show its own fee, and authors
 ## How do I start earning? Three realistic paths
 
 1. **Today, with no setup: free chapters plus support links.** Publish free with the author app, and add `support` and `shop` links (membership pages, donations, merchandise, print books). Many authors start this way to build readers.
-2. **The easy way: use a host that sells for you.** Sign up with a hosting service that supports Open Serial payments. It runs the checkout, takes payments, gives buyers access and pays you. *This project hasn't built such a host yet: it's the next step, and anyone can build one.*
-3. **The do-it-yourself way: run your own payment host.** For technical authors or developers: a small server that runs the checkout page and gives buyers their access, connected to a payment service that pays you directly.
+2. **The easy way: use a host that sells for you.** Sign up with a hosting service that supports Open Serial payments. It runs the checkout, takes payments, gives buyers access and pays you. *No hosting service runs one yet; the reference host below is what such a service would run.*
+3. **The do-it-yourself way: run your own payment host.** For technical authors or developers: the [reference author host](../host/README.md) runs the checkout page, gives buyers their personal links, and runs your comments, on your own domain. It runs on any Node server, in Docker, or on Vercel or Netlify. It takes **test payments only** until a real payment adapter (for a service that pays you directly) is finished and tested.
 
 ---
 
@@ -130,7 +130,8 @@ None of these needs rights to anyone's novel.
 | Setting prices and offers | ✅ In the author app |
 | Showing every way to unlock a chapter | ✅ In the reader app |
 | Tracing leaked paid chapters | ✅ Reference tool |
-| **Checkout page and paying authors** (a host with payments) | ❌ **Not built yet: the next phase** |
+| **Checkout page, personal links, comments, author dashboard API** | ✅ [Reference author host](../host/README.md): every offer type, gifts, restore, refunds, fees and splits recorded; tested end to end with both apps; runs on a server, Docker, Vercel or Netlify |
+| **Taking real money and paying authors** | ⏳ Test mode only: the payment adapter for a real service (a Stripe sketch exists) still has to be finished and tested |
 | Coin wallet | ❌ Waiting for legal advice |
 
 ---
@@ -142,3 +143,4 @@ None of these needs rights to anyone's novel.
 3. **Buying:** the app opens `connect.page` in the system browser (with `client_id`, `return_to`, `state` and a PKCE challenge). The host takes payment through a split-payment service, then redirects back with a one-time code. The app swaps the code at `connect.token` for the reader's **personal link** ([monetization §7](../spec/5-monetization.md#7-the-connect-flow)).
 4. **Access:** the personal link is a **private copy**, a small file on the host listing the reader's unlocked chapters with their text links ([monetization §6](../spec/5-monetization.md#6-private-copies)). The host builds it from its purchase records, so subscriptions, passes and wait offers just change what it lists.
 5. **Keeping it fair:** owned versus borrowed, refunds, edits and shutdowns ([monetization §8](../spec/5-monetization.md#8-what-happens-when)); leaks and revocation (§9); visible fees (§11); revenue splits (§12).
+6. **A working host:** [`host/`](../host/README.md) does all of the above; its tests and [`interop/tests/host.test.mjs`](../interop/tests/host.test.mjs) show the whole path from the author app's publish to a reader opening a bought chapter.
