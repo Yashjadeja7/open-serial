@@ -66,6 +66,7 @@ A living record of the push to make Open Serial the best place to read and publi
 - The browser end-to-end test above fails at its first author step until it is updated.
 - One interop scenario run failed once and passed on re-run; worth watching for a flaky test.
 - Nothing was deployed to a real Vercel, Netlify or Cloudflare account, and no Docker image was built (no access from the build machine). The setups were checked by serving the same files with the same headers locally.
+- Cover maker (being fixed): a long uppercase title overflows in the geometric style; letter-spacing breaks Devanagari, Arabic and CJK names; right-to-left titles start on the left; CJK titles come out too small; a forced break in a long word has no hyphen.
 - Card fees (about 30¢ + 2.9% per payment) swallow per-chapter micro-prices like 25¢. Until the shared coin wallet exists (monetization §10, "later"), the writing desk now warns and offers a one-tap bundle. The worked example deliberately sells "The Toll Keeper" for 25¢, which leaves $0.00, so it shows a red note.
 - Real payments need a payment account and the Stripe adapter finished and tested; the host runs in test mode by default.
 - The account provider has no email sending yet, so no email check and no password reset; its totals leave out the figures a Library can't show (minutes read, caught up, finished, lists).
