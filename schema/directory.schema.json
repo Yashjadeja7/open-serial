@@ -59,6 +59,22 @@
       },
       "description": "Account providers whose popularity totals it uses."
     },
+    "adding": {
+      "type": "string",
+      "description": "Who can add novels: anyone (listed at once), checked (its owner looks first), owner (only its owner). Missing = unknown (§10)."
+    },
+    "join": {
+      "type": "object",
+      "description": "For clubs, directories people join by invitation (§10).",
+      "required": ["link"],
+      "properties": {
+        "code": { "type": "string", "pattern": "^[0-9]{6,10}$", "description": "Digits to type or read aloud. Only means something at the service that gave it out." },
+        "link": { "$ref": "novel.schema.json#/$defs/url", "description": "The invite page. Works in any app." },
+        "image": { "$ref": "novel.schema.json#/$defs/url", "description": "The link as a QR code." }
+      }
+    },
+    "total": { "type": "integer", "minimum": 0, "description": "How many novels it lists." },
+    "updated": { "$ref": "novel.schema.json#/$defs/datetime", "description": "When its list last changed." },
     "sponsored": {
       "type": "boolean",
       "description": "true if any results can be paid placements (always labelled, §5.3)."

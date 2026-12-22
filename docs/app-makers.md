@@ -92,6 +92,16 @@ Re-download an archive only when its `updated` or `hash` changes.
 
 What the reference reader does, if you want a starting point: a place to continue, new chapters, then rows from the catalogs, and *First lines* (one opening at a time, title hidden until the reader turns it over). Nothing is placed by hand ([discovery §9](../spec/8-discovery.md#9-showing-stories-in-an-app)), covers supply the colour, and the reading screen shows only the words until it is tapped. To accept previews from writing tools, see [connected apps](connected-apps.md#a-preview-step-by-step).
 
+### Clubs: let people bring their friends
+
+A [club](../spec/8-discovery.md#10-clubs-lists-anyone-can-start-and-join) is a catalog with an invitation. If your app can already add a catalog, supporting clubs takes three things:
+
+1. **One box** that takes a six-digit code or any link. A code is looked up at `<club service>/<code>`; a link is opened like every other link (Step 1), and `"kind": "directory"` means it's a club.
+2. **An invitation screen** with the club's name, a few covers and one button. Joining adds `club.catalog` to the reader's catalogs.
+3. **An invite sheet**: `join.code` as two threes, `join.link` to share, `join.image` for a camera.
+
+After you add a story to a club, fetch its catalog again past any cache, or the reader won't see what they just did. When several clubs list the same novel, `Index` in `tools/lib/directory.js` keeps one entry and won't let one list replace another's. The service's own requests are in [`clubs/README.md`](../clubs/README.md#what-it-answers).
+
 ---
 
 ## Step 6: Follow, Library, sharing

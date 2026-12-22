@@ -3,9 +3,9 @@
   "kind": "list",
   "self": "https://yashjadeja7.github.io/open-serial/demo/featured.json",
   "title": "Stories to try",
-  "description": "Example novels published with the Open Serial author app. The classics are public domain and hold only the opening of each chapter.",
+  "description": "Example novels published with the Open Serial author app. The classics are public domain: some whole, some only the first chapters.",
   "by": "Open Serial",
-  "updated": "2026-12-22T14:08:12.068Z",
+  "updated": "2026-12-22T20:17:57.674Z",
   "items": [
     {
       "novel": "https://yashjadeja7.github.io/open-serial/demo/the-cartographers-fox/novel.json",
@@ -15,6 +15,11 @@
     {
       "novel": "https://yashjadeja7.github.io/open-serial/demo/the-adventures-of-sherlock-holmes/novel.json",
       "title": "The Adventures of Sherlock Holmes",
+      "note": "by Arthur Conan Doyle"
+    },
+    {
+      "novel": "https://yashjadeja7.github.io/open-serial/demo/the-hound-of-the-baskervilles/novel.json",
+      "title": "The Hound of the Baskervilles",
       "note": "by Arthur Conan Doyle"
     },
     {
@@ -41,6 +46,11 @@
       "novel": "https://yashjadeja7.github.io/open-serial/demo/frankenstein/novel.json",
       "title": "Frankenstein",
       "note": "by Mary Shelley"
+    },
+    {
+      "novel": "https://yashjadeja7.github.io/open-serial/demo/dracula/novel.json",
+      "title": "Dracula",
+      "note": "by Bram Stoker"
     }
   ]
 }

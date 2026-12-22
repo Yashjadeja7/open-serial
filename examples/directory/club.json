@@ -1,0 +1,22 @@
+{
+  "spec": "1.0",
+  "kind": "directory",
+  "name": "Night Readers",
+  "description": "Ghost stories and long train rides.",
+  "catalog": "https://clubs.example/c/482913/catalog.json",
+  "known": "https://clubs.example/c/482913/catalog.json",
+  "search": "https://clubs.example/c/482913/search",
+  "lists": "https://clubs.example/c/482913/lists/",
+  "submit": "https://clubs.example/c/482913/add",
+  "adding": "checked",
+  "join": {
+    "code": "482913",
+    "link": "https://clubs.example/482913",
+    "image": "https://clubs.example/c/482913/qr.svg"
+  },
+  "total": 14,
+  "updated": "2026-12-22T09:30:00Z",
+  "policy": "https://clubs.example/policy",
+  "ranking": "https://clubs.example/policy#order",
+  "sponsored": false
+}

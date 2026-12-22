@@ -1,0 +1,6 @@
+{
+  "name": "open-serial-clubs-vercel",
+  "private": true,
+  "description": "Vercel deployment of the Open Serial club service (code in ../lib).",
+  "engines": { "node": ">=20" }
+}

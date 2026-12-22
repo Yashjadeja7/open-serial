@@ -3,6 +3,6 @@
   "kind": "signature",
   "key": "https://yashjadeja7.github.io/open-serial/demo/h-g-wells/author.json#main",
   "algorithm": "ed25519",
-  "signature": "KVHdVYSfbd7WwSJSkP4GdfG6zXamPNjgu8Sk509XYzEuvKPu11dIMSWG_HP_WwcLRoOn8RQVzcgDOslIc9aACw",
-  "signed": "2026-12-22T14:08:12Z"
+  "signature": "2N8suKqEA5WKy3p1q88H-dxi5pMAaa8SWU3cx0Q-gvlO5K3thrd27ncmLnXSgT3e7V7BWMnQpl51YDvb6ynCAw",
+  "signed": "2026-12-22T20:17:57Z"
 }

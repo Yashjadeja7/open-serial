@@ -71,3 +71,20 @@ Skipped for now at the project owner's request. After the fixes above, a quick r
 ## Reader app: suggestion 16 (settled in RC2)
 
 The reader app's building notes (`docs/building-notes.md` in the reader app's repository) asked for the writing desk → reader "preview" exchange to be described next to bundles. **Resolved:** [permanence 5.6](../spec/6-permanence.md#56-previews-from-a-writing-tool-optional) describes the `open-serial/preview-ready`, `-bundle`, `-opened` and `-failed` messages (version 1) as an optional exchange, with the safety rules: only the opening window, answer only its origin, the same checks as any bundle, never added to the Library on its own. Both apps already match.
+
+## Clubs: what building them changed in the standard
+
+> Found while building `clubs/`, the club screens in Serial Reader and *Get it found* in the Writing desk (`ui/clubs.test.mjs`).
+
+| # | Where | Problem | What changed |
+|---|---|---|---|
+| 1 | Discovery 2, reference `Index` | One list could replace another list's entry by using the same `id` with a newer `updated`. Anyone able to start a list could have pointed readers of a known novel at their own file. | **Fixed:** an entry at another address never replaces the first, unless only the new one is signed ([10.3.1](../spec/8-discovery.md#103-one-place-per-novel)). Changed in `tools/lib/directory.js` and the reader's copy. |
+| 2 | Discovery 4 | Nothing said what to do when a novel is added twice, copied, moved or claimed. | **Added:** [10.3](../spec/8-discovery.md#103-one-place-per-novel), one table. The `id` proves nothing alone; the key does. |
+| 3 | Core 3 | An author who didn't want to be listed had to find and ask every directory. | **Added:** `"unlisted": true` in the author's own file ([10.4](../spec/8-discovery.md#104-authors-who-dont-want-to-be-listed)). |
+| 4 | Discovery 2, 3 | Adding a list meant pasting the address of a JSON file. | **Added:** [10.1](../spec/8-discovery.md#101-invitations). An invite is a web page with the discovery tag that already existed, so apps needed almost nothing new. |
+| 5 | Discovery 10.1 | A short code only means something at the service that gave it out. Two services can give out the same one. | **Said plainly:** codes are looked up at the app's own service, and the link must always be offered beside them. |
+| 6 | Discovery 4 | An author wants a novel listed before its files are online, because publishing and uploading are two steps. | The desk remembers the wish and asks again by itself. The service answers `not-reachable`, which apps SHOULD treat as "later", not as a failure. |
+| 7 | Discovery 2.7 | After adding a story, the reader's own app could show the old list for half a minute, because of caches in between. | Apps ask for a fresh copy after changing a club ([app makers, Step 5](../docs/app-makers.md#clubs-let-people-bring-their-friends)). `updated` in a club's catalog only ever moves forward. |
+| 8 | Core 6 (rating) | Apps hide unrated novels, so a new author could be listed and still be invisible, with nobody telling them. | The main club asks for a rating, and the desk links to it. |
+| 9 | Reader app settings | Default lists were added once, ever. A list that joined the defaults later would never have reached anyone already using the app. | The app remembers each default by its address, and never brings back one the reader left. |
+| 10 | Readers 7 (Library sync) | The clubs a reader is in don't travel with their Library. | **Open.** Best as an optional `catalogs` list in the Library, for a later 1.x. |

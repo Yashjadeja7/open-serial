@@ -29,6 +29,7 @@ const titles = (res) => res.items.map((i) => i.title);
 test('directory info and search results examples are valid', () => {
   assert.deepEqual(validate(readJson('directory/openserial-directory.json')), []);
   assert.deepEqual(validate(readJson('directory/search-results.json')), []);
+  assert.deepEqual(validate(readJson('directory/club.json')), []);
 });
 
 test('every search returns a valid search-results document', () => {
@@ -122,9 +123,11 @@ test('paging: next cursor walks through every result exactly once', () => {
   assert.equal(new Set(seen).size, seen.length);
 });
 
-test('the same novel added twice (by id) is listed once, with the newer summary', () => {
+test('the same novel added twice is listed once: a newer summary counts, an id claimed from another address doesn’t (8-discovery 10.3.1)', () => {
   const i = new Index().add({ novel: 'https://old.example/novel.json', id: 'urn:uuid:1', title: 'Old Title', rating: 'all' }).add({ novel: 'https://new.example/novel.json', id: 'urn:uuid:1', title: 'New Title', rating: 'all' });
-  assert.deepEqual(titles(i.search({})), ['New Title']);
+  assert.deepEqual(titles(i.search({})), ['Old Title']);
+  i.add({ novel: 'https://old.example/novel.json', id: 'urn:uuid:1', title: 'Old Title, revised', rating: 'all' });
+  assert.deepEqual(titles(i.search({})), ['Old Title, revised']);
 });
 
 // ---- catalogs (like app-store repositories), standard lists, author replies, chapter reviews
@@ -187,4 +190,13 @@ test('a review can be about one chapter', () => {
   const r = readJson('account-provider/reviews.json');
   assert.deepEqual(validate(r), []);
   assert.ok(r.items.some((x) => x.entry === 'second-path'));
+});
+
+test('one list can’t replace another’s novel by claiming its id', () => {
+  const real = { novel: 'https://a.example/novel.json', id: 'urn:uuid:1', title: 'Real', signed: true };
+  const claim = { ...real, novel: 'https://b.example/novel.json', title: 'Claim' };
+  const shown = (...items) => items.reduce((i, x) => i.add(x), new Index()).items.map((x) => x.title);
+  assert.deepEqual(shown(real, claim), ['Real']);
+  assert.deepEqual(shown({ ...claim, signed: false }, real), ['Real']);
+  assert.deepEqual(shown(real, { ...real, title: 'Real, updated' }), ['Real, updated']);
 });

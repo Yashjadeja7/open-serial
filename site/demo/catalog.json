@@ -3,8 +3,8 @@
   "kind": "catalog",
   "self": "https://yashjadeja7.github.io/open-serial/demo/catalog.json",
   "name": "Open Serial demo catalog",
-  "updated": "2026-12-22T14:08:12.068Z",
-  "total": 7,
+  "updated": "2026-12-22T20:17:57.674Z",
+  "total": 9,
   "items": [
     {
       "novel": "https://yashjadeja7.github.io/open-serial/demo/wonderland/novel.json",
@@ -30,6 +30,37 @@
       "cover": "https://yashjadeja7.github.io/open-serial/demo/wonderland/cover.svg",
       "started": "2026-08-01T09:00:00.000Z",
       "updated": "2026-08-01T09:00:00.000Z"
+    },
+    {
+      "novel": "https://yashjadeja7.github.io/open-serial/demo/dracula/novel.json",
+      "title": "Dracula",
+      "authors": [
+        "Bram Stoker"
+      ],
+      "chapters": 27,
+      "words": 160113,
+      "free_chapters": 27,
+      "has_early_access": false,
+      "signed": true,
+      "summary": "Jonathan Harker goes to Transylvania to sell a house in London to a count. The doors of the castle lock behind him. Told in the diaries, letters and telegrams of the people who find out, too late, what has followed him home.",
+      "language": "en",
+      "tags": [
+        "classic",
+        "horror",
+        "gothic",
+        "vampires"
+      ],
+      "status": "completed",
+      "rating": "teen",
+      "warnings": [
+        "death",
+        "violence",
+        "blood"
+      ],
+      "id": "urn:uuid:5f1a9d0c-3b7e-4c2f-8e41-9b6a7d120345",
+      "cover": "https://yashjadeja7.github.io/open-serial/demo/dracula/cover.svg",
+      "started": "2026-12-20T18:00:00.000Z",
+      "updated": "2026-12-20T18:26:00.000Z"
     },
     {
       "novel": "https://yashjadeja7.github.io/open-serial/demo/frankenstein/novel.json",
@@ -142,6 +173,36 @@
       "cover": "https://yashjadeja7.github.io/open-serial/demo/the-cartographers-fox/cover.svg",
       "started": "2026-10-04T16:00:00.000Z",
       "updated": "2026-12-20T18:00:00.000Z"
+    },
+    {
+      "novel": "https://yashjadeja7.github.io/open-serial/demo/the-hound-of-the-baskervilles/novel.json",
+      "title": "The Hound of the Baskervilles",
+      "authors": [
+        "Arthur Conan Doyle"
+      ],
+      "chapters": 15,
+      "words": 59025,
+      "free_chapters": 15,
+      "has_early_access": false,
+      "signed": true,
+      "summary": "Sir Charles Baskerville is found dead on his own path, his face twisted with fear. Beside him are the footprints of a gigantic hound. Sherlock Holmes doesn’t believe in family curses. Dr Watson, alone on the moor at night, isn’t so sure.",
+      "language": "en",
+      "tags": [
+        "classic",
+        "mystery",
+        "detective",
+        "gothic"
+      ],
+      "status": "completed",
+      "rating": "teen",
+      "warnings": [
+        "death",
+        "violence"
+      ],
+      "id": "urn:uuid:7a0f3a52-6c1e-4d0b-9a55-2f0c6f1b2852",
+      "cover": "https://yashjadeja7.github.io/open-serial/demo/the-hound-of-the-baskervilles/cover.svg",
+      "started": "2026-12-20T18:00:00.000Z",
+      "updated": "2026-12-20T18:14:00.000Z"
     },
     {
       "novel": "https://yashjadeja7.github.io/open-serial/demo/the-time-machine/novel.json",

@@ -120,7 +120,13 @@ To let people keep permanent copies, add `"copies": { "allowed": true }`, plus a
 - **Moving hosts:** upload everything to the new host (new `self`, old address in `moved_from`), update your author profile, set `moved_to` in the old file, and ask the old host to redirect permanently. Readers follow you ([core 13.2](../spec/1-core.md#132-moving)).
 - **Taking a novel down:** replace `novel.json` with one marked `"gone": true` and no entries. Readers keep what they bought.
 
-## 16. Before you publish
+## 16. Being found
+
+- **Discover and clubs:** in the Writing desk, *Publish* has *Show it in Discover* and a box for a club's code. By hand: `POST {"novel": "<address of novel.json>"}` to the club's `submit` address ([discovery §10](../spec/8-discovery.md#10-clubs-lists-anyone-can-start-and-join)). You need a seal, an age rating and one chapter anyone can read to be in Discover.
+- **Set a rating.** Readers don't see unrated novels unless they've asked for stories for adults.
+- **Not being found:** `"unlisted": true` in `novel.json`. People with the link can still read it.
+
+## 17. Before you publish
 
 - [ ] `node tools/validate.js my-novel` shows no errors
 - [ ] Every picture has a description; the cover has `cover_alt`

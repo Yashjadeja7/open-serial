@@ -1,0 +1,261 @@
+{
+  "format": 1,
+  "slug": "dracula",
+  "created": "2026-12-20T18:00:00Z",
+  "novel": {
+    "id": "urn:uuid:5f1a9d0c-3b7e-4c2f-8e41-9b6a7d120345",
+    "kind": "novel",
+    "address": "https://dracula.example/",
+    "language": "en",
+    "cover": "cover.svg",
+    "status": "completed",
+    "title": "Dracula",
+    "summary": "Jonathan Harker goes to Transylvania to sell a house in London to a count. The doors of the castle lock behind him. Told in the diaries, letters and telegrams of the people who find out, too late, what has followed him home.",
+    "cover_alt": "A black castle on a crag in front of a huge pale moon in a red sky, with two bats and one lit window.",
+    "tags": [
+      "classic",
+      "horror",
+      "gothic",
+      "vampires"
+    ],
+    "rating": "teen",
+    "warnings": [
+      "death",
+      "violence",
+      "blood"
+    ],
+    "rights": "Public domain (first published 1897). The complete text.",
+    "links": [],
+    "volumes": [],
+    "offers": [],
+    "credits": []
+  },
+  "copies": {
+    "allowed": true,
+    "bundle": true,
+    "mirrors": [],
+    "p2p": []
+  },
+  "entries": [
+    {
+      "type": "chapter",
+      "access": "free",
+      "id": "chapter-1",
+      "number": 1,
+      "title": "Jonathan Harker’s Journal",
+      "published": "2026-12-20T18:00:00Z"
+    },
+    {
+      "type": "chapter",
+      "access": "free",
+      "id": "chapter-2",
+      "number": 2,
+      "title": "Jonathan Harker’s Journal",
+      "published": "2026-12-20T18:01:00Z"
+    },
+    {
+      "type": "chapter",
+      "access": "free",
+      "id": "chapter-3",
+      "number": 3,
+      "title": "Jonathan Harker’s Journal",
+      "published": "2026-12-20T18:02:00Z"
+    },
+    {
+      "type": "chapter",
+      "access": "free",
+      "id": "chapter-4",
+      "number": 4,
+      "title": "Jonathan Harker’s Journal",
+      "published": "2026-12-20T18:03:00Z"
+    },
+    {
+      "type": "chapter",
+      "access": "free",
+      "id": "chapter-5",
+      "number": 5,
+      "title": "Letters: Lucy and Mina",
+      "published": "2026-12-20T18:04:00Z"
+    },
+    {
+      "type": "chapter",
+      "access": "free",
+      "id": "chapter-6",
+      "number": 6,
+      "title": "Mina Murray’s Journal",
+      "published": "2026-12-20T18:05:00Z"
+    },
+    {
+      "type": "chapter",
+      "access": "free",
+      "id": "chapter-7",
+      "number": 7,
+      "title": "Cutting from “The Dailygraph,” 8 August",
+      "published": "2026-12-20T18:06:00Z"
+    },
+    {
+      "type": "chapter",
+      "access": "free",
+      "id": "chapter-8",
+      "number": 8,
+      "title": "Mina Murray’s Journal",
+      "published": "2026-12-20T18:07:00Z"
+    },
+    {
+      "type": "chapter",
+      "access": "free",
+      "id": "chapter-9",
+      "number": 9,
+      "title": "Mina Murray’s Journal",
+      "published": "2026-12-20T18:08:00Z"
+    },
+    {
+      "type": "chapter",
+      "access": "free",
+      "id": "chapter-10",
+      "number": 10,
+      "title": "Mina Murray’s Journal",
+      "published": "2026-12-20T18:09:00Z"
+    },
+    {
+      "type": "chapter",
+      "access": "free",
+      "id": "chapter-11",
+      "number": 11,
+      "title": "Lucy Westenra’s Diary",
+      "published": "2026-12-20T18:10:00Z"
+    },
+    {
+      "type": "chapter",
+      "access": "free",
+      "id": "chapter-12",
+      "number": 12,
+      "title": "Dr. Seward’s Diary",
+      "published": "2026-12-20T18:11:00Z"
+    },
+    {
+      "type": "chapter",
+      "access": "free",
+      "id": "chapter-13",
+      "number": 13,
+      "title": "Dr. Seward’s Diary",
+      "published": "2026-12-20T18:12:00Z"
+    },
+    {
+      "type": "chapter",
+      "access": "free",
+      "id": "chapter-14",
+      "number": 14,
+      "title": "Mina Harker’s Journal",
+      "published": "2026-12-20T18:13:00Z"
+    },
+    {
+      "type": "chapter",
+      "access": "free",
+      "id": "chapter-15",
+      "number": 15,
+      "title": "Dr. Seward’s Diary",
+      "published": "2026-12-20T18:14:00Z"
+    },
+    {
+      "type": "chapter",
+      "access": "free",
+      "id": "chapter-16",
+      "number": 16,
+      "title": "Dr. Seward’s Diary",
+      "published": "2026-12-20T18:15:00Z"
+    },
+    {
+      "type": "chapter",
+      "access": "free",
+      "id": "chapter-17",
+      "number": 17,
+      "title": "Dr. Seward’s Diary",
+      "published": "2026-12-20T18:16:00Z"
+    },
+    {
+      "type": "chapter",
+      "access": "free",
+      "id": "chapter-18",
+      "number": 18,
+      "title": "Dr. Seward’s Diary",
+      "published": "2026-12-20T18:17:00Z"
+    },
+    {
+      "type": "chapter",
+      "access": "free",
+      "id": "chapter-19",
+      "number": 19,
+      "title": "Jonathan Harker’s Journal",
+      "published": "2026-12-20T18:18:00Z"
+    },
+    {
+      "type": "chapter",
+      "access": "free",
+      "id": "chapter-20",
+      "number": 20,
+      "title": "Jonathan Harker’s Journal",
+      "published": "2026-12-20T18:19:00Z"
+    },
+    {
+      "type": "chapter",
+      "access": "free",
+      "id": "chapter-21",
+      "number": 21,
+      "title": "Dr. Seward’s Diary",
+      "published": "2026-12-20T18:20:00Z"
+    },
+    {
+      "type": "chapter",
+      "access": "free",
+      "id": "chapter-22",
+      "number": 22,
+      "title": "Jonathan Harker’s Journal",
+      "published": "2026-12-20T18:21:00Z"
+    },
+    {
+      "type": "chapter",
+      "access": "free",
+      "id": "chapter-23",
+      "number": 23,
+      "title": "Dr. Seward’s Diary",
+      "published": "2026-12-20T18:22:00Z"
+    },
+    {
+      "type": "chapter",
+      "access": "free",
+      "id": "chapter-24",
+      "number": 24,
+      "title": "Dr. Seward’s Phonograph Diary, Spoken by Van Helsing",
+      "published": "2026-12-20T18:23:00Z"
+    },
+    {
+      "type": "chapter",
+      "access": "free",
+      "id": "chapter-25",
+      "number": 25,
+      "title": "Dr. Seward’s Diary",
+      "published": "2026-12-20T18:24:00Z"
+    },
+    {
+      "type": "chapter",
+      "access": "free",
+      "id": "chapter-26",
+      "number": 26,
+      "title": "Dr. Seward’s Diary",
+      "published": "2026-12-20T18:25:00Z"
+    },
+    {
+      "type": "chapter",
+      "access": "free",
+      "id": "chapter-27",
+      "number": 27,
+      "title": "Mina Harker’s Journal",
+      "published": "2026-12-20T18:26:00Z"
+    }
+  ],
+  "retiredIds": [],
+  "publishing": {
+    "mainLimit": 200
+  }
+}

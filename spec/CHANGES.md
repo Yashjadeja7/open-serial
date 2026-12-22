@@ -6,6 +6,8 @@ Every change follows the [versions rules](README.md#built-to-last-versions-and-e
 
 **Since Release Candidate 2 (2026-12-22),** from redesigning both apps: catalogs built by a program and fetched again daily ([discovery 2.7](8-discovery.md#2-catalogs)), and how apps show stories: from live sources, openings, honest "popular" rows ([discovery §9](8-discovery.md#9-showing-stories-in-an-app)). Additions only.
 
+From building the [club service](../clubs/README.md): clubs anyone can start and join with a code, a link or a QR code (`join`, `adding`, `total` and `updated` in directory info), how a list keeps to one place per novel, and `"unlisted": true` for authors who don't want to be listed ([discovery §10](8-discovery.md#10-clubs-lists-anyone-can-start-and-join)). `Index.add` in the reference library no longer lets one list replace another's novel by claiming its `id`.
+
 ## Clarifications and additions
 
 | Rule | What it says | Question |
