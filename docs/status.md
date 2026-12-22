@@ -2,14 +2,14 @@
 
 A living record of the push to make Open Serial the best place to read and publish web novels: modern features for readers and authors, the missing server side, and apps you can host anywhere. It says what is done, what is in progress, what comes next, and how to pick the work up.
 
-*Last updated: 2026-12-17.* All work is on the branch `claude/zen-euler-bc85o9` in each of the three repos, with one pull request per repo.
+*Last updated: 2026-12-22.* All work is on the branch `claude/zen-euler-bc85o9` in each of the three repos, with one pull request per repo.
 
 ## Where things stand
 
 | Repo | Done on this branch | Tests |
 |---|---|---|
 | **open-serial** (standard, reference code, servers) | E-book builder, reference **author host**, reference **account provider**, both hostable anywhere, end-to-end tests for selling and syncing | 525 unit + interop scenarios |
-| **open-serial-reader** | Storage that holds whole novels, installable offline app, reading settings and page-turn mode, host anywhere, preview from the writing desk | 265 |
+| **open-serial-reader** | Storage that holds whole novels, installable offline app, reading settings and page-turn mode, navigation and focus, host anywhere, preview from the writing desk, buying, gifting and restoring chapters | 258 |
 | **open-serial-author** | Better editor, host anywhere, preview in Serial Reader, find and replace across a novel, version history, writing goals and streaks, connection to an author host, readers & money dashboard, EPUB export | 93 |
 
 ## Done
@@ -26,6 +26,8 @@ A living record of the push to make Open Serial the best place to read and publi
 - **Installable, offline-first app**: service worker, "update available" prompt, Install button, share target.
 - **Reading settings**: light, sepia, dark and black themes; book, modern and high-legibility fonts (the device's own); size, spacing, width, justify; **scroll or turn pages**.
 - **Host anywhere**: one static folder plus an editable `config.json`; Vercel, Netlify, Cloudflare Pages, GitHub Pages, Docker or any web server, all with the same security headers (a test keeps them in step).
+- **Navigation and focus**: keyboard shortcuts (with a `?` help sheet), swiping between chapters, scrolling by itself at an adjustable speed, keeping the screen on while reading, full screen.
+- **Buy, gift and restore** on the author's own site through the connect flow (PKCE), coming straight back to the chapter; a stopped personal link can be restored.
 - **Connected to the writing desk**: "Write your own story" link; `#/preview` receives a novel straight from the writing desk's window, checks it like any copy, and shows it with a "Preview from your writing desk" banner. Verified across two different addresses in a real browser.
 
 ### Writing desk (`open-serial-author`)
@@ -43,7 +45,7 @@ A living record of the push to make Open Serial the best place to read and publi
 
 | Where | Being built now |
 |---|---|
-| Serial Reader | Connecting to the servers: buy, restore and gift chapters through the connect flow; comments with paragraph comments; sign in to an account provider and sync the Library; reviews; "Download as EPUB". Then the rest of the reading features: keyboard, swipe and tap navigation, listen mode with sentence highlight and sleep timer, "Up next", reading stats and goals, Library search and filters, new-chapter alerts, find in a novel, on-device translation, quote pictures |
+| Serial Reader | Comments with paragraph comments; sign in to an account provider and sync the Library; reviews; "Download as EPUB". Then the rest of the reading features: listen mode with sentence highlight and sleep timer, "Up next", reading stats and goals, Library search and filters, new-chapter alerts, find in a novel, on-device translation, quote pictures |
 | Writing desk | Manuscript import (Word, EPUB, Markdown, text), a warning when card fees would eat a cheap chapter's price; then manuscript import, cover maker, release calendar, glossary editor |
 | The standard | Release Candidate 2 is settled (2026-12-17): every question the two servers raised, as additive clarifications ([changes since RC1](../spec/CHANGES.md)). Next: the few host and provider code changes it suggests (listed in `interop/FINDINGS.md`) |
 
