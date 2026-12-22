@@ -69,8 +69,10 @@ A living record of the push to make Open Serial the best place to read and publi
 
 ## Next
 
-1. **Check the whole loop in a real browser**: write → publish to a local host → buy in the reader → comment → sync on a second device.
-2. **Repair the browser end-to-end test** (`interop/ui/two-apps.test.mjs`). It was already out of step with the writing desk's last redesign before this work began (it looks for old labels). It can now run on any Chromium: `E2E_BROWSER_PATH=/path/to/chromium npm run test:ui`.
+Done since the last update: the whole loop now runs in a real browser as a test (`interop/ui/whole-loop.test.mjs`: write → publish to a local host → buy with a test card → comment → sync → a second browser sees the same Library), and the older browser test is repaired (`two-apps`, 11 scenarios). Run both with `E2E_BROWSER_PATH=/path/to/chromium npm run test:ui` in `interop/`.
+
+1. **Real money**: finish and test a payment adapter for a service that supports split payments (the Stripe one is an untested sketch). Needs a payment account, so it's the owner's call.
+2. **The ideas** in [ideas.md](ideas.md), starting with AI rights the author controls, then the spoiler-safe reading companion and character pages.
 3. Update the website (`site/`) to show the new features, and the README test counts.
 
 ## Known issues
