@@ -69,6 +69,7 @@ async function step(page, label, fn) {
 const button = (p, name) => p.getByRole('button', { name, exact: typeof name === 'string' });
 const linkOrButton = (p, name) => p.getByRole('button', { name }).or(p.getByRole('link', { name })).first();
 const saved = (p) => p.getByText('All changes saved ✓').first().waitFor({ timeout: 10000 });
+const novelHeading = (p) => p.getByRole('heading', { name: 'Lanterns of Vell', level: 1 });
 
 async function openNovelInAuthor() {
   await author.goto(AUTHOR + '#/novel/lanterns-of-vell/chapters');
@@ -94,10 +95,13 @@ async function writeChapter(title, text, { major, edit } = {}) {
 let publishCount = 0;
 async function publish() {
   await author.goto(AUTHOR + '#/publish');
+  // Wait for the result of THIS publish: the screen starts without one, and shows it once the files are written.
+  const ready = author.getByRole('heading', { name: 'Your files are ready' });
+  if (await ready.count()) await author.reload(); // already on the publish screen, with the last result
+  await ready.waitFor({ state: 'detached' });
   await button(author, 'Publish').click();
-  // Wait for the result of THIS publish (the heading is replaced each time).
   publishCount++;
-  await author.getByRole('heading', { name: '✓ Your files are ready' }).waitFor({ timeout: 30000 });
+  await ready.waitFor({ timeout: 30000 });
   await author.waitForTimeout(300);
   const novelFile = path.join(WS, 'export', 'lanterns-of-vell.example', 'novel.json');
   assert.ok(fs.existsSync(novelFile), 'the novel file was published');
@@ -109,7 +113,7 @@ async function publish() {
 
 async function readerOpen(link) {
   await reader.goto(host.base + '/#/open');
-  await reader.getByLabel('Link').first().fill(link);
+  await reader.getByRole('textbox', { name: 'Link', exact: true }).fill(link);
   await button(reader, 'Open').click();
 }
 
@@ -126,7 +130,9 @@ test('author: sets up a profile and seal, writes a novel with two chapters, and 
     await author.getByLabel('Title of your new novel').fill('Lanterns of Vell');
     await button(author, 'Create').click();
     await author.getByLabel('Age rating').selectOption({ label: 'Everyone' });
-    await author.getByLabel('How may others use your story?').fill('© 2026 Ana Vell. All rights reserved.');
+    // "Your rights": a licence reader apps understand, and the author's own words.
+    await author.getByLabel('What may others do?').selectOption({ label: 'All rights reserved: others need to ask you first' });
+    await author.getByLabel('In your own words').fill('© 2026 Ana Vell. All rights reserved.');
     await author.getByLabel('Blurb').fill('A lamplighter, a bridge, and a city that forgets its lights.');
     await saved(author);
   });
@@ -138,7 +144,7 @@ test('author: sets up a profile and seal, writes a novel with two chapters, and 
 test('reader: opens the author page link, follows, reads chapter 1 (formatting shown), and the Library remembers', async () => {
   await step(reader, 'open link', async () => {
     await readerOpen(NOVEL_PAGE);
-    await reader.getByRole('heading', { name: 'Lanterns of Vell' }).first().waitFor();
+    await novelHeading(reader).waitFor();
   });
   await step(reader, 'follow', async () => {
     await linkOrButton(reader, /^Follow/).click();
@@ -150,9 +156,12 @@ test('reader: opens the author page link, follows, reads chapter 1 (formatting s
     assert.equal(await reader.locator('hr').count() >= 1, true, 'scene break shown');
   });
   await step(reader, 'library', async () => {
-    await linkOrButton(reader, 'Library').click();
-    await reader.getByText('Continue reading').first().waitFor();
-    await reader.getByText('Lanterns of Vell').first().waitFor();
+    // The reading screen has no main menu: back to the novel, then to the Library.
+    await reader.getByRole('link', { name: 'Back to Lanterns of Vell' }).first().click();
+    await novelHeading(reader).waitFor();
+    await reader.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Library', exact: true }).click();
+    await reader.getByRole('heading', { name: 'Continue reading' }).waitFor();
+    await reader.getByRole('link', { name: /Lanterns of Vell/ }).first().waitFor();
   });
 });
 
@@ -164,21 +173,23 @@ test('author adds chapter 3 → reader sees it under New chapters', async () => 
     await reader.reload();
     // Automatic checks wait 15 minutes (core 12.3.1); a reader who wants news now presses the button.
     await button(reader, 'Check for new chapters').click();
-    await reader.getByText('New chapters').first().waitFor({ timeout: 15000 });
-    await reader.getByText('The Ferry').first().waitFor({ timeout: 15000 });
+    await reader.getByRole('heading', { name: 'New chapters' }).waitFor({ timeout: 15000 });
+    // Listed as a new chapter: "Chapter 3 The Ferry · Lanterns of Vell".
+    await reader.getByRole('link', { name: /The Ferry.*Lanterns of Vell/ }).first().waitFor({ timeout: 15000 });
   });
 });
 
 test('author makes a story-changing edit → reader sees "Revised"', async () => {
   await step(author, 'edit chapter 2', async () => {
     await openNovelInAuthor();
-    await linkOrButton(author, /The Bridge/).click();
+    await author.getByRole('link', { name: /The Bridge/ }).first().click();
     await writeChapter(null, 'The bridge was older than the city, and it remembered everything.', { major: true, edit: true });
   });
   await step(author, 'publish', publish);
   await step(reader, 'revised', async () => {
     await readerOpen(NOVEL_PAGE);
-    await reader.getByText(/Revised/).first().waitFor({ timeout: 15000 });
+    // The chapter itself is marked, in the novel's chapter list.
+    await reader.getByRole('link', { name: /The Bridge.*Revised/ }).first().waitFor({ timeout: 15000 });
   });
 });
 
@@ -187,7 +198,7 @@ test('hostile chapter text is shown as plain text in the reader; nothing runs', 
   await step(author, 'publish', publish);
   await step(reader, 'read hostile', async () => {
     await readerOpen(NOVEL_PAGE);
-    await linkOrButton(reader, /Strange Signs/).click();
+    await reader.getByRole('link', { name: /Strange Signs/ }).first().click();
     await reader.getByText('<script>alert("x")</script>').first().waitFor({ timeout: 15000 });
     assert.equal(await reader.locator('main script, main img[src="x"], main a[href="https://evil.example"]').count(), 0);
   });
@@ -196,15 +207,16 @@ test('hostile chapter text is shown as plain text in the reader; nothing runs', 
 
 async function readerNovelPage() {
   await readerOpen(NOVEL_PAGE);
-  await reader.getByRole('heading', { name: 'Lanterns of Vell' }).first().waitFor();
+  await novelHeading(reader).waitFor();
 }
 
 test('early access: author sets a price → reader sees the chapter locked with its price, and no text', async () => {
   await step(author, 'payment addresses', async () => {
     await author.goto(AUTHOR + '#/novel/lanterns-of-vell/money');
-    await author.getByText('Payment host addresses').first().click().catch(() => {});
+    if (!(await button(author, 'Use test addresses for now').isVisible())) await author.getByText('Payment host addresses').first().click();
     await button(author, 'Use test addresses for now').click();
     await saved(author);
+    assert.equal(await author.getByLabel('Payment page').inputValue(), 'https://lanterns-of-vell.example/unlock');
   });
   await step(author, 'locked chapter', async () => {
     await openNovelInAuthor();
@@ -224,8 +236,9 @@ test('early access: author sets a price → reader sees the chapter locked with 
   assert.ok(!fs.readdirSync(path.join(WS, 'export', 'lanterns-of-vell.example', 'chapters')).some((f) => fs.readFileSync(path.join(WS, 'export', 'lanterns-of-vell.example', 'chapters', f), 'utf8').includes('SECRET-UI-PAID-TEXT')), 'paid text is not in any public chapter file');
   await step(reader, 'locked in reader', async () => {
     await readerNovelPage();
-    await reader.getByText('The Locked Door').first().waitFor({ timeout: 15000 });
-    await linkOrButton(reader, /The Locked Door/).click();
+    await reader.getByRole('link', { name: /The Locked Door.*Locked/ }).first().waitFor({ timeout: 15000 });
+    await reader.getByRole('link', { name: /The Locked Door/ }).first().click();
+    await reader.getByRole('heading', { name: /This chapter is locked/ }).waitFor({ timeout: 15000 });
     await reader.getByText(/₹\s?10/).first().waitFor({ timeout: 15000 });
     assert.equal(await reader.getByText('SECRET-UI-PAID-TEXT').count(), 0);
   });
@@ -246,7 +259,7 @@ test('scheduled chapter: invisible to readers until its time, and its text is no
   assert.ok(!all.includes('Tomorrow Night') && !all.includes('SECRET-UI-SCHEDULED-TEXT'), 'scheduled chapter not published early');
   await step(reader, 'not in reader', async () => {
     await readerNovelPage();
-    await reader.getByText('The Locked Door').first().waitFor({ timeout: 15000 });
+    await reader.getByRole('link', { name: /The Locked Door/ }).first().waitFor({ timeout: 15000 });
     assert.equal(await reader.getByText('Tomorrow Night').count(), 0);
   });
 });
@@ -255,8 +268,8 @@ test('side story and news: reader shows the side story label and the news', asyn
   await step(author, 'side story', async () => {
     await openNovelInAuthor();
     await button(author, '+ Side story').click();
-    await author.getByLabel(/title/i).first().fill('Before the Lamps');
-    await author.getByLabel('Chapter text').or(author.getByLabel(/text/i)).first().fill('A short side story.');
+    await author.getByLabel('Chapter title').fill('Before the Lamps');
+    await author.getByLabel('Chapter text').fill('A short side story.');
     await author.getByRole('radio', { name: /^Now/ }).click();
     await saved(author);
   });
@@ -271,16 +284,17 @@ test('side story and news: reader shows the side story label and the news', asyn
   await step(author, 'publish', publish);
   await step(reader, 'side story and news in reader', async () => {
     await readerNovelPage();
-    await reader.getByText('Before the Lamps').first().waitFor({ timeout: 15000 });
-    await reader.getByText(/Side story/i).first().waitFor();
-    await reader.getByText('New chapters every Monday').first().waitFor();
+    // Labelled a side story in the chapter list, and the news shown with its headline.
+    await reader.getByRole('link', { name: /Side story.*Before the Lamps/i }).first().waitFor({ timeout: 15000 });
+    await reader.getByRole('heading', { name: 'New chapters every Monday' }).first().waitFor();
+    await reader.getByText('Thank you for reading! New chapters every Monday.').first().waitFor();
   });
 });
 
 test('deleting a chapter: it disappears for readers', async () => {
   await step(author, 'delete', async () => {
     await openNovelInAuthor();
-    await linkOrButton(author, /The Ferry/).click();
+    await author.getByRole('link', { name: /The Ferry/ }).first().click();
     await button(author, 'Delete').click();
     // Back on the chapter list, with the chapter gone.
     await button(author, '+ New chapter').waitFor();
@@ -289,7 +303,7 @@ test('deleting a chapter: it disappears for readers', async () => {
   await step(author, 'publish', publish);
   await step(reader, 'gone in reader', async () => {
     await readerNovelPage();
-    await reader.getByText('The Locked Door').first().waitFor({ timeout: 15000 });
+    await reader.getByRole('link', { name: /The Locked Door/ }).first().waitFor({ timeout: 15000 });
     assert.equal(await reader.getByRole('link', { name: /The Ferry/ }).count(), 0);
   });
 });
@@ -303,8 +317,8 @@ test('reader saves the Library to a file and adds it back: nothing lost or doubl
     const lib = JSON.parse(fs.readFileSync(file, 'utf8'));
     assert.equal(lib.kind, 'library');
     assert.equal(lib.follows.filter((f) => !f.unfollowed).length, 1);
-    await reader.locator('input[type=file]').first().setInputFiles(file);
-    await reader.getByText(/nothing new|0 new|already|added 0|up to date/i).first().waitFor({ timeout: 10000 }).catch(() => {});
+    await reader.getByLabel('Add a saved Library').setInputFiles(file);
+    await reader.getByText(/nothing new|0 new|already|added 0|up to date/i).first().waitFor({ timeout: 10000 });
     const again = await reader.evaluate(() => JSON.parse(localStorage.getItem('osr.library')));
     assert.equal(again.follows.length, 1, 'no duplicate follow after importing');
   });
