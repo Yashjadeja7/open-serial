@@ -103,7 +103,9 @@ async function connect(browser, data, params, steps) {
   const back = new URL(page.redirectTo);
   assert.equal(back.origin + back.pathname, RETURN_TO);
   assert.equal(back.searchParams.get('state'), state);
-  const tok = await request(local(data.connect.token), { method: 'POST', body: { code: back.searchParams.get('code'), client_id: CLIENT_ID, return_to: RETURN_TO, code_verifier: verifier } });
+  // Step 5 as apps SHOULD send it: a form (monetization 7.8).
+  const form = new URLSearchParams({ code: back.searchParams.get('code'), client_id: CLIENT_ID, return_to: RETURN_TO, code_verifier: verifier });
+  const tok = await request(local(data.connect.token), { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form.toString() });
   assert.equal(tok.status, 200, tok.text);
   return tok.json();
 }

@@ -306,9 +306,10 @@ export function codeFrom(res, state) {
   return { code: u.searchParams.get('code'), error: u.searchParams.get('error'), url: u };
 }
 
-export async function swapCode(t, { code, verifier, extra = {}, asForm = false }) {
+// Step 5: swap the code at the token address, as a form (what apps SHOULD send, 7.8), or as JSON.
+export async function swapCode(t, { code, verifier, extra = {}, asJson = false }) {
   const body = { code, client_id: CLIENT_ID, return_to: RETURN_TO, code_verifier: verifier, ...extra };
-  return request(t.url(`${ORIGIN}/unlock/token`), { method: 'POST', body: asForm ? new URLSearchParams(body).toString() : body });
+  return request(t.url(`${ORIGIN}/unlock/token`), { method: 'POST', body: asJson ? body : new URLSearchParams(body).toString() });
 }
 
 export async function register(browser, page, { name = 'Mara', email = 'mara@example.com', password = 'correct horse battery' } = {}) {

@@ -176,7 +176,7 @@ Unusual situations, what should happen, which rule says so, and which test check
 | Leaked personal link | 401/403/410; app offers Restore | monetization 9.1 | host `connect`, interop `host` (reader app shows it stopped; Restore) |
 | Gift link used twice | Second use refused | monetization 7.7 | host `connect` |
 | Gift link opened in a reader app | App checks it is the novel's `connect.page`, adds its own client info and PKCE, gets `{ "private" }` | monetization 7.7.1 | host `connect` (gifts) |
-| Token request sent as a form or as JSON | Form always accepted; JSON accepted too | monetization 7.8 | host `connect` (both); interop `host` (JSON) |
+| Token request sent as a form or as JSON | Form always accepted; JSON accepted too | monetization 7.8 | host `connect` (form by default, JSON too, JSON answers); interop `host` (form) |
 | Host sign-in token expires | `401`; the app signs in again (no refresh tokens in 1.0) | monetization 7.9, community 2.5.4 | host `comments` (401 without a token) |
 | Declined card | Stays on the host's page to try again; `error=failed` only when the host gives up | monetization 7.10 | host `connect` (declined, then paid; cancel; gift already used, unknown or unsellable chapter, payments down: `failed`) |
 | Unknown app or unlisted return address | Error page, no redirect | monetization 7.10 | host `connect` (checked before anything else, no link or form to it); provider `oidc` (same rule for sign-in) |

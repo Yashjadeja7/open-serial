@@ -153,8 +153,13 @@ test('codes are single-use, expire after 10 minutes, and need the right verifier
 
     const f = await get();
     h.clock.advance(9 * 60 * 1000);
-    const form = await swapCode(h, { code: f.code, verifier: f.pkce.verifier, asForm: true });
-    assert.equal(form.status, 200, 'the token address takes a form as well as JSON');
+    const json = await swapCode(h, { code: f.code, verifier: f.pkce.verifier, asJson: true });
+    assert.equal(json.status, 200, 'the token address takes JSON as well as a form (7.8)');
+    assert.match(json.headers['content-type'], /^application\/json/);
+    const g = await get();
+    const form = await swapCode(h, { code: g.code, verifier: g.pkce.verifier });
+    assert.equal(form.status, 200, 'a form, as apps SHOULD send it');
+    assert.equal(form.headers['content-type'].split(';')[0], 'application/json', 'the answer to a form is JSON too');
     assert.equal((await swapCode(h, { code: 'made-up', verifier: f.pkce.verifier })).status, 400);
     const missing = await request(h.url(`${ORIGIN}/unlock/token`), { method: 'POST', body: { code: 'x' } });
     assert.equal(missing.json().error, 'invalid_request');
