@@ -93,7 +93,13 @@ Announce the novel to directories once and it spreads to their peers. "New" and 
 Any directory can offer one, and apps can use several. Catalogs you add are searchable on your device, even offline.
 
 **If I publish from the Writing desk, does my novel show up in Serial Reader?**
-Anyone with your link can read and follow it straight away. It appears in Discover once a catalog or directory lists it; no public directory is running yet ([how the two apps connect](connected-apps.md)).
+Anyone with your link can read and follow it straight away. For Discover, turn on *Show it in Discover* on the Writing desk's Publish page: it goes in by itself once your files are online ([how the two apps connect](connected-apps.md)).
+
+**What if somebody adds a copy of my story, or says it's theirs?**
+A story sealed by you can't be replaced by one that isn't. Something with the same title and author, or the same first chapter, waits until the club's owner has looked at both ([one place per novel](../spec/8-discovery.md#103-one-place-per-novel)).
+
+**Can I keep my story out of clubs and Discover?**
+Yes: *Keep it out of clubs and Discover* in the Writing desk, or `"unlisted": true` in the novel file.
 
 ## Privacy, safety and piracy
 
@@ -116,6 +122,9 @@ The app opens the host's `connect.page` with an OAuth-style request (PKCE plus t
 
 **How do I build a directory?**
 Index novel files with `summarize()` and search them with `Index` in `tools/lib/directory.js`; publish your info at `/.well-known/openserial-directory.json`; offer the standard lists and an open index ([discovery §3](../spec/8-discovery.md#3-directories)).
+
+**How do I start a club?**
+In Serial Reader: Discover, Clubs, *Start one*, and type a name. You get a six-digit code, a link and a QR code to share. To run the service yourself, see [`clubs/`](../clubs/README.md).
 
 **How do I make a catalog?**
 `toCatalog()` in the same file, then sign it with your key ([discovery §2](../spec/8-discovery.md#2-catalogs)).

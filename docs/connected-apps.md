@@ -8,6 +8,7 @@ Serial Reader (for readers) and the Writing desk (for authors) are two separate 
 | Code | [open-serial-reader](https://github.com/Yashjadeja7/open-serial-reader) | [open-serial-author](https://github.com/Yashjadeja7/open-serial-author) |
 | Knows the other through | `authorApp` (and `authorApps`) in `config.json` | `readerAppUrl` in `config.json` |
 | Set when hosting | `AUTHOR_APP_URL`, `AUTHOR_APPS` | `READER_APP_URL` |
+| Both use | `CLUBS_URL`: the [club service](../clubs/README.md) | `CLUBS_URL`, the same one |
 
 ## The path of a chapter
 
@@ -16,7 +17,7 @@ Serial Reader (for readers) and the Writing desk (for authors) are two separate 
 3. **Published.** *Publish* makes a folder of files: `novel.json`, the chapters, the author's profile, the seal and a download copy.
 4. **Uploaded.** The author puts the folder on their website, or points their own [author host](../host/README.md) at it. This is the only step the desk does not do by itself.
 5. **Read.** Anyone with the link can follow the novel in Serial Reader. Followers see the next chapter by themselves: the app looks at `novel.json` again.
-6. **Found.** The novel appears in Discover once a catalog or directory the reader uses lists it. ([discovery](../spec/8-discovery.md))
+6. **Found.** With *Show it in Discover* on, the desk asks the main club to list the novel as soon as its files are online, and Discover shows it. The same page puts it in any other club by its code. ([clubs](../spec/8-discovery.md#10-clubs-lists-anyone-can-start-and-join))
 
 **Does publishing put a novel in Discover?** Not yet. People with the link can read it at once, but appearing in Discover needs a catalog or directory that lists it. The format for that is ready (announcing, [discovery §4](../spec/8-discovery.md#4-announcing-a-novel)); a public directory to announce to is not running.
 
@@ -27,6 +28,7 @@ Serial Reader (for readers) and the Writing desk (for authors) are two separate 
 | Published novels | desk → any reader app | Files on the author's site | [core](../spec/1-core.md) |
 | A private preview | desk → reader | `open-serial/preview-*` window messages carrying the download copy | [permanence 5.6](../spec/6-permanence.md#56-previews-from-a-writing-tool-optional) |
 | "Open in Serial Reader" | desk → reader | A link: `<reader app>#/open?link=<novel address>` | The reader opens it like any pasted link |
+| Clubs | desk → club service → reader | The desk sends the novel's address, nothing else; the service reads the novel from the author's site; the reader fetches the club's catalog | [discovery §10](../spec/8-discovery.md#10-clubs-lists-anyone-can-start-and-join) |
 | "Start writing" | reader → desk | A link to `authorApp` | Only a link; nothing about the reader is sent |
 | Locked chapters | desk → the author's host | The `private/` folder, never with the public files | [core 13.1.4](../spec/1-core.md#131-hosting) |
 | Buying, comments, sales figures | reader ↔ host ↔ desk | The host's connect pages, comments and author API | [monetization](../spec/5-monetization.md), [community](../spec/4-community.md) |
@@ -41,6 +43,9 @@ Never passed: what a reader reads, follows or searches for (not to the desk, and
 | A novel being written | The author's computer (`workspace/`), or the browser for the web version | *You → A copy of everything* downloads the desk as one ZIP and brings it back on another device. A novel already there is never overwritten |
 | The author's seal | Apart from the work, and never in that ZIP | Its own backup file |
 | A reader's Library, places, marks, stats | The reader's device | A saved Library file, or sync with an account service |
+| The clubs a reader is in, and the owner key of one they started | The reader's device | Join again with the code. The owner copies their *owner link* (Club settings) to another device |
+| Which clubs a novel should be in | With the novel on the desk, never published | In the desk's copy |
+| A club and its list | The club service | Its catalog is an ordinary file any app can read |
 | Published files | The author's website | Any website: `moved_to` and the seal keep readers with the author |
 
 The two apps have no login of their own. Readers can sign in to an account service of their choice; authors need no account at all.
@@ -62,15 +67,17 @@ Every section in both apps is filled when it is opened. If there is nothing to s
 | Section | Filled from |
 |---|---|
 | Reader: front page, Home rows, genres, Discover, First lines | The catalogs, directories and reading list in `config.json`. Opening lines come from the novels' own first chapters |
+| Reader: a shelf per club, *Clubs* | The clubs this reader is in, asked again every hour |
 | Reader: continue reading, new chapters, streak | The reader's Library and reading on this device |
 | Desk: front page covers and page | The title typed there, and the example novels' own files |
 | Desk: *Keep writing*, next step, schedule, words | The author's own chapters |
+| Desk: *Get it found* | What each club answered, asked again by itself until the novel is in |
 | Desk: example shelf | The folders in `examples/`. Add a folder and it appears |
 | Demo novels, reading list and catalog | Built from the desk's examples by `site/build-demo.mjs`, on every website release and once a day (`.github/workflows/pages.yml`), so scheduled chapters come out on their day |
 
 ## Checking the connection
 
-`interop/` tests the pair: 38 scenarios in code, and two runs in a real browser where only the screens are used (`npm run test:ui`): write, publish, follow, new chapter, revise, lock, schedule, delete; then buy on the author's host, comment, sync, and read on a second device.
+`interop/` tests the pair: 38 scenarios in code, and three runs in a real browser where only the screens are used (`npm run test:ui`): write, publish, follow, new chapter, revise, lock, schedule, delete; then buy on the author's host, comment, sync, and read on a second device; and clubs: start one, join it with its link, add a story, publish into it, refuse a copy, close it.
 
 To run both on one computer:
 

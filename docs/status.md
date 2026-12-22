@@ -2,15 +2,15 @@
 
 A living record of the push to make Open Serial the best place to read and publish web novels: modern features for readers and authors, the missing server side, and apps you can host anywhere. It says what is done, what is in progress, what comes next, and how to pick the work up.
 
-*Last updated: 2026-12-22.* The redesign of both apps is on the branch `claude/optimistic-curie-rual7f` in each of the three repos.
+*Last updated: 2026-12-22.* The redesign of both apps is merged and live. Clubs are on the branch `claude/optimistic-curie-rual7f` in each of the three repos.
 
 ## Where things stand
 
 | Repo | Done on this branch | Tests |
 |---|---|---|
-| **open-serial** (standard, reference code, servers) | E-book builder, reference **author host**, reference **account provider**, both hostable anywhere, end-to-end tests for selling and syncing | 547 unit + 38 interop scenarios |
-| **open-serial-reader** | Storage that holds whole novels, installable offline app, reading settings and page-turn mode, navigation and focus, host anywhere, preview from the writing desk, buying, gifting and restoring chapters, comments, owned chapters the author removed, account sign-in, Library sync and reviews, Download as e-book, listening with sentence highlight and sleep timer, "Up next", reading stats and goals, Library search and filters, new-chapter alerts, find in a novel, on-device translation, quote pictures | 382 |
-| **open-serial-author** | Better editor, host anywhere, preview in Serial Reader, find and replace across a novel, version history, writing goals and streaks, connection to an author host, readers & money dashboard, EPUB export, manuscript import, card-fee warning on cheap prices, cover maker, release schedule and calendar, glossary editor, unsafe SVG refused | 125 |
+| **open-serial** (standard, reference code, servers) | E-book builder, reference **author host**, reference **account provider**, both hostable anywhere, end-to-end tests for selling and syncing | 564 unit + 38 interop scenarios + 3 browser runs |
+| **open-serial-reader** | Storage that holds whole novels, installable offline app, reading settings and page-turn mode, navigation and focus, host anywhere, preview from the writing desk, buying, gifting and restoring chapters, comments, owned chapters the author removed, account sign-in, Library sync and reviews, Download as e-book, listening with sentence highlight and sleep timer, "Up next", reading stats and goals, Library search and filters, new-chapter alerts, find in a novel, on-device translation, quote pictures | 385 |
+| **open-serial-author** | Better editor, host anywhere, preview in Serial Reader, find and replace across a novel, version history, writing goals and streaks, connection to an author host, readers & money dashboard, EPUB export, manuscript import, card-fee warning on cheap prices, cover maker, release schedule and calendar, glossary editor, unsafe SVG refused | 129 |
 
 ## The redesign (2026-12-22)
 
@@ -22,6 +22,16 @@ Both apps worked but looked like a list of features. They were redesigned as app
 - **Nothing placed by hand**: every section is filled from catalogs, the examples or the person's own work, and the website rebuilds its demo novels and catalog daily ([how](connected-apps.md#nothing-on-the-screens-is-placed-by-hand)).
 - **A copy of the whole desk** as one ZIP, to move between browsers and computers (the seal is never inside).
 - New: [How the two apps work together](connected-apps.md); discovery 2.7 and §9 in the spec.
+
+## Clubs (2026-12-22)
+
+Discover had no way for a new novel to get in, and readers had no way to share a list with friends. Both are now one thing.
+
+- **Anyone starts a club** by typing a name: a six-digit code, a link and a QR code come back. Others join with any of the three, in one tap. No accounts.
+- **Discover's public list is the main club** (code `100000`). An author turns on *Show it in Discover* once, and the desk gets the novel listed when its files are online.
+- **Duplicates, copies and false claims** are handled by rules, with a person looking only where a program can't tell ([the table](../spec/8-discovery.md#103-one-place-per-novel)).
+- The owner can check stories first, take one off, rename the club, run it from a second device, or close it.
+- New: [`clubs/`](../clubs/README.md) (the service), discovery §10, `unlisted` in the novel file. What building it taught us: [FINDINGS](../interop/FINDINGS.md#clubs-what-building-them-changed-in-the-standard).
 
 ## Done
 
@@ -89,7 +99,7 @@ Both apps worked but looked like a list of features. They were redesigned as app
 
 Done since the last update: the whole loop now runs in a real browser as a test (`interop/ui/whole-loop.test.mjs`: write → publish to a local host → buy with a test card → comment → sync → a second browser sees the same Library), and the older browser test is repaired (`two-apps`, 11 scenarios). Run both with `E2E_BROWSER_PATH=/path/to/chromium npm run test:ui` in `interop/`.
 
-1. **New novels in Discover by themselves.** Needs a public directory running somewhere with a small database (a Vercel project, `open-serial-directory`, is reserved), then "List my novel" in the desk. Whoever owns the project decides on the database, since it may cost money.
+1. **Clubs, next steps**: joined clubs in the synced Library, several owners for one club, moving a club between services.
 2. **Publishing straight to a website** from the web version, instead of downloading a ZIP.
 3. **Keep a previewed novel** in the reader's Library, on that device only.
 4. **Real money**: finish and test a payment adapter for a service that supports split payments (the Stripe one is an untested sketch). Needs a payment account, so it's the owner's call.

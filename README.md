@@ -40,7 +40,7 @@ Money goes **reader → payment service → author**, minus a fee the checkout p
 
 No single company decides who gets seen. Discovery works in [five layers](spec/8-discovery.md):
 
-1. **Catalogs:** signed lists of novels anyone can publish (communities, publishers, curators). Readers add them to their app like an app-store repository and search them on the device, even offline.
+1. **Catalogs:** signed lists of novels anyone can publish (communities, publishers, curators). Readers add them to their app like an app-store repository and search them on the device, even offline. A **club** is one anyone can start in a minute and share with a six-digit code, a link or a QR code.
 2. **Directories:** search services over everything, with standard lists in every app: **new, recently updated, popular, rising, completed, free, and every genre**.
 3. **Announcements:** authors announce a novel once and directories share it with each other.
 4. **Social:** share links, reading lists, following authors, series, reviews, popularity totals.
@@ -72,10 +72,11 @@ Podcasts are the model: anyone can host a show, any app can follow it, and you c
 | [`schema/`](schema/) | Machine-checkable rules for every file type |
 | [`examples/`](examples/) | A complete example novel, an author with three novels, a Library, a reading list, an account provider, a reader app's client info |
 | [`tools/`](tools/) | Reference code: text parser, offers, sharing, Library merge, e-book (EPUB) builder, rule checker, validator, signing tool |
-| [`tests/`](tests/) | 547 automated tests (including the author host's and the account provider's), plus language-neutral test vectors |
+| [`tests/`](tests/) | 564 automated tests (including the author host's, the account provider's and the club service's), plus language-neutral test vectors |
 | [`host/`](host/README.md) | The reference author host: checkout pages, personal links, comments and an author API on the author's own domain; runs on any Node server, Docker, Vercel or Netlify (88 tests) |
 | [`provider/`](provider/README.md) | The reference account provider: one sign-in for reader apps, Library sync between devices, reviews and popularity totals; runs on any Node server, Docker, Vercel or Netlify |
-| [`interop/`](interop/README.md) | End-to-end tests: the author app publishes, the reader app reads, in code (38 scenarios) and in a real browser, including buying, commenting and syncing through the reference servers |
+| [`clubs/`](clubs/README.md) | The club service: anyone starts a shared list of stories, others join with a six-digit code, a link or a QR code; its main club is the list behind Discover |
+| [`interop/`](interop/README.md) | End-to-end tests: the author app publishes, the reader app reads, in code (38 scenarios) and in a real browser, including buying, commenting, syncing and clubs through the reference servers |
 
 ## Try it
 
@@ -87,6 +88,7 @@ npm test                               # run all tests
 node tools/validate.js examples        # check the example files
 npm run host -- --config host.config.json   # run an author host (see host/README.md)
 OPENSERIAL_ISSUER=http://localhost:7200 OPENSERIAL_DEV_LOCALHOST=1 npm run provider   # run an account provider (see provider/README.md)
+npm run clubs                          # run a club service (see clubs/README.md)
 ```
 
 ## Roadmap
