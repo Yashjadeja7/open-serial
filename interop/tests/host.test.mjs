@@ -3,12 +3,14 @@
 // reader app does (PKCE, the browser page, the code swap), then the reader app's own code opens
 // the private copy and the locked chapter. Then comments, revocation and restore.
 //
-// The author app exports only public files; the host reads locked text from the author app's
-// workspace (novels/<slug>/texts/<id>.md), which is where the author app keeps it.
+// The author app exports only public files. Given the host's address (Readers & money), it also
+// writes connect and comments into novel.json and lays out the released locked chapters for the
+// host in its private folder (workspace/private/<host>/texts/<id>.md), which the host reads.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import path from 'node:path';
+import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { makeWorld, reader, at } from '../lib/world.mjs';
 import { normalizeConfig } from '../../host/lib/config.mjs';
@@ -55,7 +57,6 @@ async function startClientInfo() {
 
 async function startAuthorHost() {
   const clientBase = await startClientInfo();
-  const texts = path.join(w.store.novelDir(slug), 'texts');
   const config = normalizeConfig(
     {
       data: path.join(w.root, 'host-data'),
@@ -64,7 +65,7 @@ async function startAuthorHost() {
       fees: { platform: { percent: 5 }, payment: { percent: 3, fixed: { USD: 30 } } },
       scrypt_cost: 1024,
       sites: [
-        { origin: 'https://vell.example', public: path.join(w.outDir, 'vell.example'), novels: { '/novel.json': { locked: texts, pictures: path.join(w.store.novelDir(slug), 'files') } } },
+        { origin: 'https://vell.example', public: path.join(w.outDir, 'vell.example'), private: path.join(w.store.dir, 'private', 'vell.example') },
         { origin: 'https://adaquill.example', public: path.join(w.outDir, 'adaquill.example') },
       ],
     },
@@ -113,7 +114,7 @@ async function connect(browser, data, params, steps) {
 test('1. the author publishes a novel with locked chapters; the host serves it and the reader app reads it', async () => {
   slug = w.createNovel({ title: 'The Lamp at Vell', address: PAGE, novel: { volumes: [{ id: 'one', number: 1, title: 'Part One' }] } });
   w.update(slug, (p) => {
-    p.novel.connect = { page: 'https://vell.example/unlock', token: 'https://vell.example/unlock/token' };
+    p.host = { address: PAGE };
     p.novel.offers = [
       { id: 'club', type: 'subscription', tier: 1, title: 'Lamp Club', period: 'month', price: [{ amount: 300, currency: 'USD' }] },
       { id: 'wait', type: 'wait', title: 'Free every 23 hours', interval: 'PT23H' },
@@ -135,6 +136,10 @@ test('1. the author publishes a novel with locked chapters; the host serves it a
   const loaded = await w.load(NOVEL);
   assert.equal(loaded.error, undefined, JSON.stringify(loaded));
   assert.equal(loaded.signature.state, 'verified', 'signature checked through the host');
+  // The author app wrote the host's addresses and the locked chapters for it.
+  assert.deepEqual(loaded.data.connect, { page: 'https://vell.example/unlock', token: 'https://vell.example/unlock/token' });
+  assert.deepEqual(loaded.data.comments, { api: 'https://vell.example/api/comments' });
+  assert.deepEqual(fs.readdirSync(path.join(w.store.dir, 'private', 'vell.example', 'texts')).sort(), [`${ids.c2}.md`, `${ids.c3}.md`].sort());
   const c2 = loaded.entries.find((e) => e.id === ids.c2);
   assert.equal(c2.access, 'locked');
   assert.ok(!c2.contentAddress);
@@ -190,9 +195,7 @@ test('3. sign in from the app and comment on a paragraph of the locked chapter',
   });
   token = signin.access_token;
   assert.equal(signin.token_type, 'Bearer');
-  // The author app does not put "comments" in novel.json yet (see interop/FINDINGS.md), so the
-  // app uses the host's address for this novel's comments.
-  const api = (loaded.data.comments && loaded.data.comments.api) || 'https://vell.example/api/comments';
+  const api = loaded.data.comments.api;
   const posted = await request(local(api), { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: { entry: ids.c2, paragraph: 2, revision: 1, text: 'The *bell*! I knew it.' } });
   assert.equal(posted.status, 201, posted.text);
   const page = await request(local(`${api}?entry=${ids.c2}`));
@@ -236,4 +239,21 @@ test('5. free after waiting, kept with the account; the next one after 23 hours'
   assert.match((await reader.service.loadChapterText(after.entries.find((e) => e.id === ids.c3))).text, /SECRET-THE-BELL/);
   assert.match(after.privateCopy.data.reader.wait_until, /^2026-12-03T09:00:00Z$/);
   now += 23 * 3600 * 1000;
+});
+
+test('6. the author deletes a bought chapter and a waited-for one: the owner keeps the bought one, marked removed', async () => {
+  w.deleteEntry(slug, ids.c2);
+  w.deleteEntry(slug, ids.c3);
+  await publish(at(T0, { days: 2 }));
+  assert.ok(!fs.existsSync(path.join(w.store.dir, 'private', 'vell.example', 'texts')), 'the author app emptied the private folder');
+  const loaded = await w.load(NOVEL);
+  assert.equal(loaded.privateCopy.problem, undefined, 'the reader app accepts the private copy');
+  assert.ok(!loaded.data.entries.some((e) => e.id === ids.c2 || e.id === ids.c3));
+  const url = reader.library.findFollow(w.lib, NOVEL).private;
+  const raw = (await request(local(url))).json();
+  assert.deepEqual(schemas.validate(raw), []);
+  assert.deepEqual(raw.entries.map((e) => [e.id, e.removed, e.title]), [[ids.c2, true, 'Low Water']], 'bought: kept; waited for: borrowed, so gone');
+  const text = await request(local(url.replace(/novel\.json$/, raw.entries[0].content)));
+  assert.equal(text.status, 200);
+  assert.match(text.text, /^SECRET-LOW-WATER first paragraph\./);
 });
