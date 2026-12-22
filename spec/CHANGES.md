@@ -16,6 +16,7 @@ Every change follows the [versions rules](README.md#built-to-last-versions-and-e
 | [readers 6.2](3-readers.md#6-accounts-one-login-across-apps-optional) | Provider addresses follow core 1.3.1. | provider 1 |
 | [readers 6.3.1](3-readers.md#6-accounts-one-login-across-apps-optional) | The scopes, including `openserial:reviews`; apps read the granted `scope`; providers SHOULD leave out unknown scopes. | provider 7 |
 | [readers 6.7](3-readers.md#6-accounts-one-login-across-apps-optional) | Providers SHOULD rotate refresh tokens; apps SHOULD refresh from one place at a time; a short grace period is allowed. | provider 9 |
+| [readers 8.10](3-readers.md#8-merging-two-libraries) | Merging keeps the Library's `extensions`, known or not; per key, the copy exported later wins. The Library schema lists `extensions`. | reader app (stats kept in an extension were dropped by the reference merge) |
 | [readers 7.3.1](3-readers.md#7-library-sync) | What "providers keep the stored address" means: an app without `openserial:library-private` can't add, replace or remove private addresses, even by leaving a follow out. | provider 5 |
 | [readers 7.4](3-readers.md#7-library-sync) | The `ETag` stands for the stored Library, whichever view an app sees; no shared caching; re-fetch after the scopes change. | provider 6 |
 | [community 2.1.1](4-community.md#2-comments) | A comments `api` belongs to one novel. | host 8 |

@@ -185,3 +185,19 @@ test('a highlight is found again after the author edits the chapter, or reported
   const twice = 'Once. Twice. Like a signal. And later: flashed at her. Once. Twice. Like a signal.';
   assert.equal(findQuote(twice, q), twice.lastIndexOf('Once.'), 'the surrounding text picks the right one of two');
 });
+
+test('extensions are kept, known or not; per key the later export wins, in either order (8.10)', () => {
+  const STATS = 'https://reader.example/ext/reading-stats';
+  const OTHER = 'https://other-app.example/ext/v1';
+  const phone = { ...lib([f(N1)]), exported: '2026-11-20T00:00:00Z', extensions: { [STATS]: { days: 9 }, [OTHER]: { colour: 'sepia' } } };
+  const laptop = { ...lib([f(N1)]), exported: '2026-11-21T00:00:00Z', extensions: { [STATS]: { days: 12 } } };
+  for (const m of [merge(phone, laptop), merge(laptop, phone)]) {
+    assert.deepEqual(m.extensions, { [OTHER]: { colour: 'sepia' }, [STATS]: { days: 12 } });
+    assert.deepEqual(validate(m), []);
+  }
+  assert.deepEqual(merge(merge(phone, laptop), laptop).extensions, merge(phone, laptop).extensions, 'merging again changes nothing');
+  const tieA = { ...phone, exported: NOW, extensions: { [STATS]: { days: 1 } } };
+  const tieB = { ...laptop, exported: NOW, extensions: { [STATS]: { days: 2 } } };
+  assert.deepEqual(merge(tieA, tieB).extensions, merge(tieB, tieA).extensions, 'a tie never depends on order');
+  assert.equal('extensions' in merge(lib([f(N1)]), lib([f(N2)])), false, 'no extensions: none added');
+});

@@ -130,6 +130,7 @@ When two copies disagree (two devices offline, or an import), apps MUST merge li
 - **8.7 Ties** (equal timestamps) go to the value that sorts later as text, so the result never depends on which copy came first.
 - **8.8** Unfollow records older than 90 days MAY be deleted, **unless they hold a private address**.
 - **8.9** Followed authors merge the same way, matched by `profile`.
+- **8.10 Extensions.** Apps keep the Library's `extensions` ([V5](README.md#built-to-last-versions-and-extensions)), including ones they don't understand. For each key, the value comes from the copy with the later `exported` (ties as in 8.7). An app that understands an extension MAY merge its value more finely.
 
 The result is the same in either order and doesn't change if merged again (tested, including ties and conflicting moves).
 **Known limit:** marking a chapter *unread* doesn't sync, because finished-on-either-device wins.

@@ -301,6 +301,13 @@
           }
         }
       }
+    },
+    "extensions": {
+      "description": "Extensions (spec README V5), keyed by a web address that documents each one. Merged per readers 8.10.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^https://"
+      }
     }
   },
   "$defs": {
