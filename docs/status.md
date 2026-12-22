@@ -8,9 +8,9 @@ A living record of the push to make Open Serial the best place to read and publi
 
 | Repo | Done on this branch | Tests |
 |---|---|---|
-| **open-serial** (standard, reference code, servers) | E-book builder, reference **author host**, reference **account provider**, both hostable anywhere, end-to-end tests for selling and syncing | 525 unit + interop scenarios |
-| **open-serial-reader** | Storage that holds whole novels, installable offline app, reading settings and page-turn mode, navigation and focus, host anywhere, preview from the writing desk, buying, gifting and restoring chapters, comments, owned chapters the author removed, account sign-in, Library sync and reviews, Download as e-book | 331 |
-| **open-serial-author** | Better editor, host anywhere, preview in Serial Reader, find and replace across a novel, version history, writing goals and streaks, connection to an author host, readers & money dashboard, EPUB export, manuscript import, card-fee warning on cheap prices, cover maker, release schedule and calendar | 113 |
+| **open-serial** (standard, reference code, servers) | E-book builder, reference **author host**, reference **account provider**, both hostable anywhere, end-to-end tests for selling and syncing | 545 unit + 38 interop scenarios |
+| **open-serial-reader** | Storage that holds whole novels, installable offline app, reading settings and page-turn mode, navigation and focus, host anywhere, preview from the writing desk, buying, gifting and restoring chapters, comments, owned chapters the author removed, account sign-in, Library sync and reviews, Download as e-book, listening with sentence highlight and sleep timer, "Up next", reading stats and goals | 348 |
+| **open-serial-author** | Better editor, host anywhere, preview in Serial Reader, find and replace across a novel, version history, writing goals and streaks, connection to an author host, readers & money dashboard, EPUB export, manuscript import, card-fee warning on cheap prices, cover maker, release schedule and calendar, glossary editor, unsafe SVG refused | 119 |
 
 ## Done
 
@@ -30,6 +30,9 @@ A living record of the push to make Open Serial the best place to read and publi
 - **Buy, gift and restore** on the author's own site through the connect flow (PKCE), coming straight back to the chapter; a stopped personal link can be restored.
 - **Comments**: read and join the author's conversation, with counts beside the paragraphs people commented on.
 - **Owned chapters the author removed** (monetization 6.9) stay in place, labelled "Removed by the author", still readable and saved offline; Next and Previous skip them.
+- **Listening**: the sentence being read is highlighted; goes on to the next chapter (stopping at locked chapters and content warnings); sleep timer (end of chapter, 15, 30 or 60 minutes); voice, speed and skip controls; the phone's lock-screen media controls.
+- **Up next**: a card at the end of every chapter with the next chapter's length and reading time, one tap to continue or unlock, and Follow for readers who don't yet.
+- **Your reading**: active reading time, words and chapters per day, a streak, an optional daily goal shown as a ring on the Library, and a 7-day chart. Kept on the device (in the backup file as an extension), never sent to an account.
 - **Accounts**: sign in to an account provider, sync the Library across devices, write reviews. Checked in Chromium against the reference provider, and tested in-process against it.
 - **Download as e-book (EPUB)**: the chapters the reader can open, with cover, pictures, volumes and notes, built by the spec repo's reference builder; never a personal link; works offline.
 - **Connected to the writing desk**: "Write your own story" link; `#/preview` receives a novel straight from the writing desk's window, checks it like any copy, and shows it with a "Preview from your writing desk" banner. Verified across two different addresses in a real browser.
@@ -43,6 +46,8 @@ A living record of the push to make Open Serial the best place to read and publi
 - **Writing goals and streaks**: "Your writing" on the home page: today against a daily goal, current and best streak, a 30-day chart (with a table view). Only typed words count; restoring, tidying and replacing don't.
 - **Readers & money dashboard**: from the host's author API: money for today, 7 and 30 days in the author's own time zone, per currency, after fees (never added across currencies), a net-per-day chart with a table view, supporters by level, recent sales, a comments inbox (answer, pin, hide, delete, block), personal links with leak warnings and Stop, and "Use these numbers" for `reported`. The host's admin key stays outside the workspace and never reaches the page.
 - **Schedule tab**: next release with a countdown; chapters ready ahead and how long they cover you; the novel's pace ("Every 3 weeks · Usually Sundays"); word totals; one tap to schedule a ready draft in the next slot; a warning when nothing is ready; a month calendar of chapters out, planned and leaving early access (dots and a list on phones). All in the author's own calendar days.
+- **Glossary tab**: characters, places and terms with kinds, other names, a picture and description, related terms and a longer page. Published as `glossary.json` only once each term's first chapter is out, so nothing leaks early; the desk finds where each name first appears and suggests frequent names. The reader already hides terms the reader hasn't reached.
+- **Unsafe SVG refused**: an SVG holding a script, event handler, embedded page or a link to another file can't be added or published (it would run if opened on its own on a static host); plain drawings, gradients and the cover maker's covers pass.
 - **Make a cover**: SVG covers from the title and author in four styles (typographic, geometric, gradient, minimal) and eight palettes whose text contrast is at least 7:1, or the author's own colours with a warning under 4.5:1. Titles in any script are fitted without dropping text (Arabic and Hebrew start on the right, CJK breaks between characters, letter-spacing only for Latin, Greek and Cyrillic, a hyphen when a long word must break); the same choices always give the same file. "Use this cover" saves it through the usual picture cleaning and fills in `cover_alt`; "Download JPEG" for sites that want one.
 - **Card-fee warning**: under every money price (chapter, bundle, pass, membership, smallest tip) the desk shows what the author would actually receive, using the host's own fees and minimum when it can reach them and typical fees otherwise. Red when nothing is left or the price is under the host's minimum, amber when fees take a quarter or more. One tap makes a 20%-off bundle of the early-access chapters. Saving is never blocked.
 - **Import a manuscript** from Word (.docx), EPUB, Markdown, HTML or plain text: chapters found by headings, "Chapter 12"/"Prologue" lines, EPUB sections or scene breaks, with a preview to rename, join or leave out parts; "Part One" headings become volumes; everything arrives as drafts with a History version. Works in the browser version too (its own ZIP reader; refuses zip bombs; scripts and styles dropped).
@@ -53,8 +58,8 @@ A living record of the push to make Open Serial the best place to read and publi
 
 | Where | Being built now |
 |---|---|
-| Serial Reader | The rest of the reading features: listen mode with sentence highlight and sleep timer, "Up next", reading stats and goals, Library search and filters, new-chapter alerts, find in a novel, on-device translation, quote pictures |
-| Writing desk | Glossary editor |
+| Serial Reader | The rest of the reading features: Library search and filters, new-chapter alerts, find in a novel, on-device translation, quote pictures |
+| Writing desk | Feature list done. Possible next: glossary on the published web page and in the e-book; drag-and-drop rescheduling |
 | The standard | Release Candidate 2 is settled (2026-12-17): every question the two servers raised, as additive clarifications ([changes since RC1](../spec/CHANGES.md)). Both servers now match it: the provider (spam reviews can't raise a novel's stars, sign-in from two tabs at once), and the host (owned chapters stay as `removed` after the author deletes them, bundle ownership survives moving a chapter to another volume, `error=failed`, the wait-for-free time limit shown up front) |
 
 ## Next
