@@ -67,6 +67,13 @@ A living record of the push to make Open Serial the best place to read and publi
 | Writing desk | Feature list done. Possible next: glossary on the published web page and in the e-book; drag-and-drop rescheduling |
 | The standard | Release Candidate 2 is settled (2026-12-17): every question the two servers raised, as additive clarifications ([changes since RC1](../spec/CHANGES.md)). Both servers now match it: the provider (spam reviews can't raise a novel's stars, sign-in from two tabs at once), and the host (owned chapters stay as `removed` after the author deletes them, bundle ownership survives moving a chapter to another volume, `error=failed`, the wait-for-free time limit shown up front) |
 
+## Pull requests
+
+- Standard: https://github.com/Yashjadeja7/open-serial/pull/1 (merge first: the apps' CI and features rely on it)
+- Serial Reader: https://github.com/Yashjadeja7/open-serial-reader/pull/1
+- Writing desk: https://github.com/Yashjadeja7/open-serial-author/pull/1
+- Sapprex website, a plain-language page at sapprex.com/open-serial and an up-to-date product page: https://github.com/Yashjadeja7/sapprex/pull/3
+
 ## Next
 
 Done since the last update: the whole loop now runs in a real browser as a test (`interop/ui/whole-loop.test.mjs`: write → publish to a local host → buy with a test card → comment → sync → a second browser sees the same Library), and the older browser test is repaired (`two-apps`, 11 scenarios). Run both with `E2E_BROWSER_PATH=/path/to/chromium npm run test:ui` in `interop/`.
