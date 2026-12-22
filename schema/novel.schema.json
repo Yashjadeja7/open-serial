@@ -37,6 +37,7 @@
         "$ref": "#/$defs/url"
       }
     },
+    "unlisted": { "const": true, "description": "The author asks not to be listed: clubs, catalogs and directories leave this novel out. People with the link can still read it (spec/8-discovery.md §10.4)." },
     "gone": {
       "const": true
     },

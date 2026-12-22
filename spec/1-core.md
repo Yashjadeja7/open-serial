@@ -48,6 +48,7 @@ Examples: [`examples/the-salt-lantern/`](../examples/the-salt-lantern/) (a novel
 | `updated` | When anything in the file last changed. Required if the file is signed. |
 | `signature` | Where the signature file is (normally `novel.json.sig`). Only a hint so apps know to look; it proves nothing by itself ([permanence §4](6-permanence.md#4-signatures-and-key-pinning)). |
 | `moved_to`, `moved_from`, `gone` | Moving or removing (§13). |
+| `unlisted` | `true`: please leave this novel out of clubs, catalogs and directories ([discovery 10.4](8-discovery.md#104-authors-who-dont-want-to-be-listed)). |
 | `private`, `public`, `reader` | Only in private copies ([monetization §6](5-monetization.md#6-private-copies)). |
 | `extensions` | Extra features defined elsewhere ([versions](README.md#built-to-last-versions-and-extensions)). |
 

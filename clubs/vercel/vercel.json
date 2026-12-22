@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/clubs?__path=/$1" }],
+  "functions": { "api/clubs.js": { "maxDuration": 60 } },
+  "crons": [{ "path": "/cron", "schedule": "41 3 * * *" }]
+}

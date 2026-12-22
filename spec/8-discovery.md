@@ -5,7 +5,7 @@ Readers need to find stories, and authors need to be found. A closed platform do
 | Layer | Works like | What it gives readers |
 |---|---|---|
 | 1. **Catalogs** (§2) | Adding a repository to an app store | Curated, signed lists you add to your app; searchable on the device, even offline |
-| 2. **Directories** (§3) | A podcast index | A big search box over everything, plus standard lists: new, updated, popular, rising, completed, free, each genre |
+| 2. **Directories** (§3) and **clubs** (§10) | A podcast index; a chat server you join with a link | A big search box over everything, plus standard lists: new, updated, popular, rising, completed, free, each genre |
 | 3. **Announcements** (§4) | Telling a search engine about a new page | Authors announce a novel once; directories share it with each other |
 | 4. **Social** (§6) | Word of mouth | Share links, reading lists, follow an author, series, "related", reviews |
 | 5. **Web search engines** (§7) | Any website | The author's page shows up in normal web searches |
@@ -166,5 +166,54 @@ The author's novel page is a normal web page, so ordinary web search finds it. A
 - **9.1 From live sources.** The rows on an app's home and discover screens SHOULD be filled from the catalogs, directories, reading lists and Library it has at that moment, not from a list of novels built into the app. A row with nothing to show SHOULD be left out.
 - **9.2 Openings.** Apps MAY show a novel's opening line or paragraphs to help readers choose, loaded from the author's address like any chapter. They MUST NOT do this for a locked chapter, and SHOULD skip a chapter with content warnings. The title and author MUST be one step away.
 - **9.3 No false popularity.** An app that orders stories itself SHOULD give new and little-read ones a place on the first screen, and MUST NOT call a row "popular" or "rising" unless the numbers behind it come from a source that counts them (§3.3, [community §4](4-community.md)).
+
+---
+
+## 10. Clubs: lists anyone can start and join
+
+A **club** is a directory (§3) that somebody starts for other people to join: a reading group, a school class, a translation team, friends. Starting one takes a name. Joining one takes a code, a link or a QR code. The reference service is in [`clubs/`](../clubs/README.md).
+
+### 10.1 Invitations
+
+A club's info file ([schema](../schema/directory.schema.json), [example](../examples/directory/club.json)) has a `join` object:
+
+| Field | What it is |
+|---|---|
+| `link` | The **invite page**. MUST be an ordinary web page that carries the discovery tag ([core 12.1](1-core.md#121-from-a-web-page)) pointing at the club's info file, so the same link works for a person, a phone's camera and any app. |
+| `code` | Six to ten digits, to type or read aloud. Digits work on every keyboard and in every language. A code only means something at the service that gave it out: apps look it up at `<service>/<code>`, and MUST offer the link as well, which works across services. |
+| `image` | The link as a QR code. |
+
+- **10.1.1** Apps that support clubs MUST accept a pasted invite link, and SHOULD accept a code for the service they use, with or without spaces. They show the club's name and what's in it before joining, and joining is one step.
+- **10.1.2** A code or link is an invitation, **not a password**. Services MUST say so, and MUST NOT put anything private behind one. They SHOULD slow down visitors who try many codes.
+- **10.1.3** Any catalog (§2) can be joined the same way: a web page with the discovery tag pointing at `catalog.json` is an invitation, with no service needed.
+
+### 10.2 Starting and running one
+
+- **10.2.1** A service SHOULD let anyone start a club without an account. It answers with an **owner key**, a secret that proves who started it. The service keeps only a hash of it. Apps MUST keep it on the owner's device, MUST NOT show it with the invitation, and SHOULD let the owner carry it to another device.
+- **10.2.2** `adding` says who can add novels: `anyone` (listed at once), `checked` (the owner looks first) or `owner`.
+- **10.2.3** Owners can always take a novel off their list. A novel an owner took off MUST NOT come back because someone else adds it.
+- **10.2.4** Everything shown about a novel comes from the novel file, never from whoever added it (§4.1), and is read again at least once a day (§2.7). A novel that can't be reached for a short time SHOULD stay listed.
+
+### 10.3 One place per novel
+
+The same novel gets added by many people, moves house, and gets copied. A club, or any directory, lists it **once**:
+
+| What happens | What the directory does |
+|---|---|
+| The same address again, or the page instead of the file | Nothing new. It says the novel is already there. |
+| A copy (`self` names another address) | Lists the address in `self`, if the same `id` is served there. |
+| The novel moved (`moved_to`), or is added again from a new address | Follows it, if the `id` is the same and **the same key signed both**. |
+| The same author publishes the same title again under a new `id`, signed with the same key | The newest one takes the old one's place. |
+| Another file claims a listed novel's `id` without its key | Refuses it. An `id` proves nothing on its own. |
+| Same title, author name and language, or the same first chapter (`content_hash`), without the same key | Waits for a person, who sees both. A program can't tell which one is real. |
+| A translation | A novel of its own. |
+| A signed novel's address starts serving a file without that signature | Keeps the old summary and doesn't take the new file. |
+
+- **10.3.1** Apps that put several lists together MUST NOT let an entry from one list replace an entry with the same `id` at a different address from another. They keep the first, or a signed one over an unsigned one.
+- **10.3.2** Which copy came first is not proof of who wrote it. The service SHOULD tell the person adding a waiting novel why it waits.
+
+### 10.4 Authors who don't want to be listed
+
+`"unlisted": true` in the novel file asks every club, catalog and directory to leave the novel out. They MUST NOT add such a novel, and MUST drop it the next time they read it. It needs no account and no contact with any of them, because the file is the author's own. The novel stays readable for anyone with its link.
 
 **Known limit:** a new author with no readers is still hard to find, as everywhere. Catalogs run by communities, "new" and "rising" lists, and announcements are how this design gives new authors a fair first chance.
