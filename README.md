@@ -72,10 +72,10 @@ Podcasts are the model: anyone can host a show, any app can follow it, and you c
 | [`schema/`](schema/) | Machine-checkable rules for every file type |
 | [`examples/`](examples/) | A complete example novel, an author with three novels, a Library, a reading list, an account provider, a reader app's client info |
 | [`tools/`](tools/) | Reference code: text parser, offers, sharing, Library merge, e-book (EPUB) builder, rule checker, validator, signing tool |
-| [`tests/`](tests/) | 444 automated tests (including the account provider's), plus language-neutral test vectors |
+| [`tests/`](tests/) | 546 automated tests (including the author host's and the account provider's), plus language-neutral test vectors |
 | [`host/`](host/README.md) | The reference author host: checkout pages, personal links, comments and an author API on the author's own domain; runs on any Node server, Docker, Vercel or Netlify (88 tests) |
 | [`provider/`](provider/README.md) | The reference account provider: one sign-in for reader apps, Library sync between devices, reviews and popularity totals; runs on any Node server, Docker, Vercel or Netlify |
-| [`interop/`](interop/README.md) | End-to-end tests: the author app publishes, the reader app reads, in code and in a real browser |
+| [`interop/`](interop/README.md) | End-to-end tests: the author app publishes, the reader app reads, in code (38 scenarios) and in a real browser, including buying, commenting and syncing through the reference servers |
 
 ## Try it
 

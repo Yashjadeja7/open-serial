@@ -153,13 +153,13 @@ footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; color: var(--m
         <div class="card">
           <span class="pill">Live</span>
           <h3>Serial Reader</h3>
-          <p>A reader web app: follow novels from any author's site, read with read-aloud and dark mode, see new chapters, save and move your Library. Plain HTML, CSS and JavaScript.</p>
+          <p>A reader web app: follow novels from any author's site and read them offline, listen with each sentence highlighted, comment beside paragraphs, buy chapters on the author's own site, sync your Library with an account you choose, and download an e-book. Plain HTML, CSS and JavaScript.</p>
           <div class="links"><a href="https://yashjadeja7.github.io/open-serial-reader/">Open the live app</a><a href="https://github.com/Yashjadeja7/open-serial-reader">Repository</a></div>
         </div>
         <div class="card">
           <span class="pill">Run locally</span>
           <h3>Writing desk (author app)</h3>
-          <p>Write chapters, schedule them, set prices, add your seal, and press Publish to get a folder you upload anywhere. It runs on your own computer, so your work never leaves it until you upload.</p>
+          <p>Write chapters or import a manuscript, make a cover, plan releases on a calendar, keep a glossary, set prices, add your seal, and press Publish to get a folder you upload anywhere. It runs on your own computer, so your work never leaves it until you upload.</p>
           <div class="links"><a href="https://github.com/Yashjadeja7/open-serial-author">Repository</a><a href="https://github.com/Yashjadeja7/open-serial-author#start-it">How to start it</a></div>
         </div>
       </div>
@@ -184,9 +184,9 @@ npm start          # then open http://localhost:5180</pre>
     <div class="wrap">
       <h2>Tested end to end</h2>
       <div class="grid">
-        <div class="card"><div class="stat">454</div><p>automated tests for the standard: schemas, chapter text, rules, signatures, money, search, metrics, scale.</p></div>
+        <div class="card"><div class="stat">546</div><p>automated tests for the standard and its two reference servers: schemas, chapter text, rules, signatures, money, accounts, search, metrics, scale.</p></div>
         <div class="card"><div class="stat">720</div><p>random publishes in one run: after every one, the reader app saw exactly what the author intended.</p></div>
-        <div class="card"><div class="stat">2 apps</div><p>clicked through in a real browser: write, publish, follow, read, early access, schedules, edits, hostile text.</p></div>
+        <div class="card"><div class="stat">2 apps</div><p>clicked through in a real browser: write, publish, follow, read, early access, schedules, edits, hostile text, then buying with a test card, commenting and syncing a Library to a second browser.</p></div>
       </div>
       <p>Every bug the tests found, and how it was fixed: <a href="https://github.com/Yashjadeja7/open-serial/blob/main/interop/FINDINGS.md">findings</a>. Every unusual situation and the test that checks it: <a href="https://github.com/Yashjadeja7/open-serial/blob/main/spec/edge-cases.md">edge cases</a>.</p>
     </div>
