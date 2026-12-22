@@ -180,7 +180,7 @@ Unusual situations, what should happen, which rule says so, and which test check
 | Host sign-in token expires | `401`; the app signs in again (no refresh tokens in 1.0) | monetization 7.9, community 2.5.4 | host `comments` (401 without a token) |
 | Declined card | Stays on the host's page to try again; `error=failed` only when the host gives up | monetization 7.10 | host `connect` (declined, then paid; cancel; gift already used, unknown or unsellable chapter, payments down: `failed`) |
 | Unknown app or unlisted return address | Error page, no redirect | monetization 7.10 | host `connect` (checked before anything else, no link or form to it); provider `oidc` (same rule for sign-in) |
-| Free-after-waiting asked for with `entry`, or `entry` plus the wait offer | Both reach the wait route; the wait offer alone asks which chapter | monetization 7.11, 2.1.7 | host `connect` |
+| Free-after-waiting asked for with `entry`, or `entry` plus the wait offer | Both reach the wait route; the wait offer alone asks which chapter | monetization 7.11, 2.1.7 | host `connect` (the reader picks from the chapters it opens; the time limit is shown first) |
 | Free-after-waiting used again too soon | Refused until the interval has passed; needs an account | monetization §2 | host `access`, `connect` |
 | Subscription tier lower than the chapter's tier | Not unlocked | monetization 2.1.4 | host `access` |
 | Sale price after its end date, not yet republished | Usual price charged | monetization 4.4 | host `basics` |

@@ -20,7 +20,7 @@
 // framed. Codes are single-use, expire after 10 minutes and need the PKCE verifier.
 import { HttpError, sendJson, sendError, redirect, readFields, readBody, CORS_API, cookie, addHeader } from './http.mjs';
 import { randomSecret, sha256, hmac, safeEqual, verifyPkce, CHALLENGE, seal, unseal } from './secure.mjs';
-import { accessibleEntries, waitNext } from './access.mjs';
+import { accessibleEntries, waitNext, turnedFree } from './access.mjs';
 import { moneyPrices, priceIn, currenciesOf, feeFor, belowMinimum, formatMoney, parseAmount, toMajor } from './money.mjs';
 import { parseDuration, iso } from './durations.mjs';
 import { MINUTE, HOUR } from './ratelimit.mjs';
@@ -28,7 +28,7 @@ import * as P from './pages.mjs';
 
 import offers from '../../tools/lib/offers.js';
 
-const { unlockOptions, KNOWN_TYPES } = offers;
+const { unlockOptions, offerUnlocks, KNOWN_TYPES } = offers;
 
 const ACTIONS = new Set(['unlock', 'signin', 'restore', 'gift']);
 const FLOW_TTL = 2 * HOUR;
@@ -296,11 +296,17 @@ export class Connect {
         opt.note = keep
           ? `Each chapter you open this way stays open for ${durationText(keep)}, and only while ${novel.authorName} offers this.`
           : `Chapters you open this way stay open while ${novel.authorName} offers this.`;
-        if (!reader) opt.unavailable = 'Sign in to use this: the waiting time is kept with your account.';
+        const next = reader && waitNext(grants, o, now);
+        if (entry && !offerUnlocks(o, entry)) opt.unavailable = 'This doesn’t cover that chapter.';
+        else if (!reader) opt.unavailable = 'Sign in to use this: the waiting time is kept with your account.';
+        else if (next) opt.unavailable = `Your next free chapter is ready in ${waitText(next - now)} (${dateText(next)}).`;
+        else if (entry) Object.assign(opt, { free: true, button: 'Unlock for free' });
         else {
-          const next = waitNext(grants, o, now);
-          if (next) opt.unavailable = `Your next free chapter is ready in ${waitText(next - now)} (${dateText(next)}).`;
-          else Object.assign(opt, { free: true, button: 'Unlock for free' });
+          // The wait offer alone names nothing to open, so the reader picks the chapter (7.11).
+          const has = accessibleEntries(novel, grants, now);
+          opt.choices = novel.entries.filter((e) => offerUnlocks(o, e) && !turnedFree(e, now) && !has.has(e.id)).map((e) => ({ id: e.id, label: entryLabel(e) }));
+          if (opt.choices.length) Object.assign(opt, { free: true, button: 'Unlock for free' });
+          else opt.unavailable = 'You already have every chapter this opens.';
         }
         out.push(opt);
         continue;
@@ -470,7 +476,7 @@ export class Connect {
 
     if (opt.free) {
       // "Free after waiting": one chapter per interval, kept with the reader's account.
-      const entry = novel.byId.get(flow.entry);
+      const entry = flow.entry ? novel.byId.get(flow.entry) : opt.choices && opt.choices.some((c) => c.id === fields.entry) ? novel.byId.get(fields.entry) : null;
       if (!entry) return this.render(ctx, flow, { error: 'Choose a chapter to unlock for free.', status: 400 });
       await this.host.limiter.check('wait', reader.id, 5, MINUTE);
       const { link, refused } = await this.host.links.linkForAccount(ctx.site, novel, reader.id);

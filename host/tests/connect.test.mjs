@@ -530,22 +530,33 @@ test('free after waiting: needs an account, one chapter per 23 hours (§2 wait)'
   }
 });
 
-test('free after waiting with a time limit: shown before the reader picks a chapter, then applied (2.1.7)', async () => {
+test('free after waiting with a time limit: shown before the reader picks a chapter, then applied (2.1.7, 7.11)', async () => {
   const site = H.makeSite();
   const novels = { '/novel.json': { locked: `${site.priv}/texts`, pictures: site.priv, audio: `${site.priv}/audio`, wait_keep: 'P7D' } };
   const h = await H.startHost({ site, config: H.makeConfig(site, { siteOverrides: { novels } }) });
   try {
     const b = new Browser(h);
+    // The wait offer alone (7.11): the reader picks the chapter, after reading the time limit.
     const s = await startFlow(h, b, { action: 'unlock', offer: 'wait' });
     assert.match(s.page.text, /Each chapter you open this way stays open for 7 days, and only while Ada Quill offers this\./, 'shown before any chapter is picked');
-    const e = await startFlow(h, b, { action: 'unlock', entry: 'c2' });
-    const reg = await register(b, e.page, { email: 'limited@example.com' });
-    assert.match(reg.text, /stays open for 7 days/);
-    const done = await b.submit(reg, '/unlock/choose', {}, { match: { option: 'offer:wait' } });
-    const url = (await swapCode(h, { code: codeFrom(done, e.state).code, verifier: e.pkce.verifier })).json().private;
-    assert.deepEqual(lockedIds(await privateCopy(h, url)), ['c2']);
+    const reg = await register(b, s.page, { email: 'limited@example.com' });
+    assert.match(reg.text, /stays open for 7 days[\s\S]*<select id="pick-offer:wait" name="entry"/);
+    const choices = [...reg.text.matchAll(/<option value="([^"]+)">/g)].map((m) => m[1]);
+    assert.deepEqual(choices, ['c2', 'c3', 'c4', 'c5'], 'the locked chapters it opens');
+    const wrong = await b.submit(reg, '/unlock/choose', { entry: 'c1' }, { match: { option: 'offer:wait' } });
+    assert.equal(wrong.status, 400, 'only a chapter from the list');
+    const done = await b.submit(reg, '/unlock/choose', { entry: 'c3' }, { match: { option: 'offer:wait' } });
+    const url = (await swapCode(h, { code: codeFrom(done, s.state).code, verifier: s.pkce.verifier })).json().private;
+    assert.deepEqual(lockedIds(await privateCopy(h, url)), ['c3']);
     h.clock.advance(7 * 24 * 3600 * 1000);
     assert.deepEqual(lockedIds(await privateCopy(h, url)), [], 'gone after the time shown');
+
+    // The wait offer with the chapter goes straight to it (7.11).
+    const direct = await startFlow(h, b, { action: 'unlock', offer: 'wait', entry: 'c2' });
+    assert.match(direct.page.text, /stays open for 7 days/);
+    const two = await b.submit(direct.page, '/unlock/choose', {}, { match: { option: 'offer:wait' } });
+    assert.equal((await swapCode(h, { code: codeFrom(two, direct.state).code, verifier: direct.pkce.verifier })).json().private, url);
+    assert.deepEqual(lockedIds(await privateCopy(h, url)), ['c2']);
   } finally {
     await h.close();
   }

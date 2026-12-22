@@ -29,7 +29,7 @@ p{margin:.5rem 0}
 .error{background:var(--warn-bg);color:var(--warn);border-radius:.5rem;padding:.6rem .8rem;font-weight:600}
 .done{color:var(--ok);font-weight:700}
 label{display:block;font-weight:600;margin:.6rem 0 .2rem}
-input[type=text],input[type=email],input[type=password],input[type=url]{width:100%;font:inherit;padding:.55rem .65rem;border:1px solid var(--line);border-radius:.45rem;background:var(--bg);color:var(--fg)}
+input[type=text],input[type=email],input[type=password],input[type=url],select{width:100%;font:inherit;padding:.55rem .65rem;border:1px solid var(--line);border-radius:.45rem;background:var(--bg);color:var(--fg)}
 input[readonly]{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem}
 button{font:inherit;font-weight:650;border-radius:.5rem;padding:.6rem 1.1rem;border:1px solid var(--accent);background:var(--accent);color:var(--accent-fg);cursor:pointer;margin-top:.5rem}
 button.secondary{background:transparent;color:var(--accent)}
@@ -125,7 +125,10 @@ export function optionBlock(o, { local, csrf, flowId, currency }) {
   const head = `<p><strong>${h(o.title)}</strong>${o.kind ? ` <span class="small">· ${h(o.kind)}</span>` : ''}</p>${o.description ? `<p class="small">${h(o.description)}</p>` : ''}${o.note ? `<p class="small">${h(o.note)}</p>` : ''}`;
   if (o.unavailable) return `<div class="option">${head}<p class="small">${h(o.unavailable)}</p></div>`;
   if (o.free) {
-    return `<div class="option">${head}${form(local('/unlock/choose'), { csrf, flow: flowId, option: o.key }, `<button type="submit">${h(o.button)}</button>`)}</div>`;
+    const pick = o.choices
+      ? `<label for="pick-${h(o.key)}">Chapter to open</label><select id="pick-${h(o.key)}" name="entry" required>${o.choices.map((c) => `<option value="${h(c.id)}">${h(c.label)}</option>`).join('')}</select>`
+      : '';
+    return `<div class="option">${head}${form(local('/unlock/choose'), { csrf, flow: flowId, option: o.key }, `${pick}<button type="submit">${h(o.button)}</button>`)}</div>`;
   }
   const flex = o.flexible
     ? `<label for="amt-${h(o.key)}">Amount (${h(currency)}, at least ${h(o.priceText)})</label><input id="amt-${h(o.key)}" name="amount" type="text" inputmode="decimal" value="${h(o.amountMajor)}" required>`
