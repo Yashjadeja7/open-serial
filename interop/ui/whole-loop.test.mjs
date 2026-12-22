@@ -171,11 +171,15 @@ const onProvider = (p) => p.waitForURL((u) => u.origin === PROVIDER, { timeout: 
 const follows = async (p) => (await p.evaluate(() => JSON.parse(localStorage.getItem('osr.library') || '{"follows":[]}'))).follows.filter((f) => !f.unfollowed);
 const walk = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)])) : []);
 
-async function writeChapter(title, text) {
-  await author.goto(AUTHOR + '#/novel/lanterns-of-vell/chapters');
-  await button(author, '+ New chapter').click();
+// first: the chapter a new novel opens with.
+async function writeChapter(title, text, { first } = {}) {
+  if (!first) {
+    await author.goto(AUTHOR + '#/novel/lanterns-of-vell/chapters');
+    await button(author, '+ New chapter').click();
+  }
   await author.getByLabel('Chapter title').fill(title);
   await author.getByLabel('Chapter text').fill(text);
+  await button(author, 'Release').click();
   await author.getByRole('radio', { name: /^Now/ }).click();
   // The app renames the choice to "Published (date)" once chosen.
   await author.getByRole('radio', { name: /^Published/, checked: true }).waitFor();
@@ -183,7 +187,7 @@ async function writeChapter(title, text) {
 
 // The reader app's Settings → Sync your Library, through to the provider's sign-in page.
 async function startSync(p) {
-  await p.goto(READER + '#/settings');
+  await p.goto(READER + '#/settings?s=account');
   await p.getByRole('heading', { name: 'Sync your Library' }).waitFor();
   await p.getByRole('textbox', { name: 'Your account service' }).fill(PROVIDER);
   // Personal links too, so the bought chapter opens on the second device.
@@ -215,13 +219,16 @@ test('the whole loop: write and publish with a paid chapter, buy it on the host,
     await author.getByRole('link', { name: 'My novels' }).click();
     await author.getByLabel('Title of your new novel').fill('Lanterns of Vell');
     await button(author, 'Create').click();
+  });
+  await step(author, '1. free chapter', async () => {
+    await writeChapter('The Lamplighter', 'The first lamp was lit at dusk.\n\nThen the second.', { first: true });
+    await saved(author);
+  });
+  await step(author, '1. about the story', async () => {
+    await author.goto(AUTHOR + '#/novel/lanterns-of-vell/details');
     await author.getByLabel('Age rating').selectOption({ label: 'Everyone' });
     await author.getByLabel('What may others do?').selectOption({ label: 'All rights reserved: others need to ask you first' });
     await author.getByLabel('Blurb').fill('A lamplighter, a bridge, and a city that forgets its lights.');
-    await saved(author);
-  });
-  await step(author, '1. free chapter', async () => {
-    await writeChapter('The Lamplighter', 'The first lamp was lit at dusk.\n\nThen the second.');
     await saved(author);
   });
   await step(author, '1. paid early-access chapter', async () => {
@@ -265,7 +272,9 @@ test('the whole loop: write and publish with a paid chapter, buy it on the host,
     await reader.getByRole('textbox', { name: 'Link', exact: true }).fill(NOVEL_PAGE);
     await button(reader, 'Open').click();
     await reader.getByRole('heading', { name: 'Lanterns of Vell', level: 1 }).waitFor({ timeout: 20000 });
+    await reader.getByRole('tab', { name: 'About' }).click();
     await reader.getByText(/Genuine/).first().waitFor(); // the seal checks out, through the host
+    await reader.getByRole('tab', { name: 'Chapters' }).click();
     await button(reader, 'Follow').click();
     await reader.getByRole('button', { name: /Following|Unfollow/ }).first().waitFor();
   });
@@ -361,7 +370,7 @@ test('the whole loop: write and publish with a paid chapter, buy it on the host,
   });
   await step(secondDevice, '5. the same Library', async () => {
     await secondDevice.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Library', exact: true }).click();
-    await secondDevice.getByRole('heading', { name: 'Continue reading' }).waitFor({ timeout: 20000 });
+    await secondDevice.getByRole('heading', { name: 'Your stories' }).waitFor({ timeout: 20000 });
     await secondDevice.getByRole('link', { name: /Lanterns of Vell/ }).first().waitFor();
     const pick = (list) => list.map((f) => ({ novel: f.novel, private: f.private }));
     assert.deepEqual(pick(await follows(secondDevice)), pick(await follows(reader)), 'the same follows, with the personal link');

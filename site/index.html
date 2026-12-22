@@ -81,7 +81,7 @@ footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; color: var(--m
     <h1>An open standard for web novels.</h1>
     <p class="lead">Authors own their novel page and get paid directly. Readers follow novels from any app and keep one Library. Nobody is locked in.</p>
     <div class="actions">
-      <a class="btn primary" href="https://yashjadeja7.github.io/open-serial-reader/">Try the reader app</a>
+      <a class="btn primary" href="https://serial-reader-woad.vercel.app/">Try the reader app</a>
       <a class="btn ghost" href="https://github.com/Yashjadeja7/open-serial/blob/main/spec/README.md">Read the standard</a>
       <a class="btn ghost" href="https://github.com/Yashjadeja7/open-serial-author">Get the author app</a>
     </div>
@@ -154,7 +154,7 @@ footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; color: var(--m
           <span class="pill">Live</span>
           <h3>Serial Reader</h3>
           <p>A reader web app: follow novels from any author's site and read them offline, listen with each sentence highlighted, comment beside paragraphs, buy chapters on the author's own site, sync your Library with an account you choose, and download an e-book. Plain HTML, CSS and JavaScript.</p>
-          <div class="links"><a href="https://yashjadeja7.github.io/open-serial-reader/">Open the live app</a><a href="https://github.com/Yashjadeja7/open-serial-reader">Repository</a></div>
+          <div class="links"><a href="https://serial-reader-woad.vercel.app/">Open the live app</a><a href="https://github.com/Yashjadeja7/open-serial-reader">Repository</a></div>
         </div>
         <div class="card">
           <span class="pill">Run locally</span>
@@ -171,7 +171,7 @@ footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; color: var(--m
       <h2>Try it now</h2>
       <p>These novels were published <em>by the author app</em> and are read <em>by the reader app</em>: two independent programs agreeing through the standard. Tap one to open it in the live reader, then press Follow.</p>
       <ul class="novels" id="novels">
-        <li><a href="https://yashjadeja7.github.io/open-serial-reader/">Open the reader app <span>and choose "Stories to try"</span></a></li>
+        <li><a href="https://serial-reader-woad.vercel.app/">Open the reader app <span>and choose "Stories to try"</span></a></li>
       </ul>
       <p style="margin-top:1.2rem">Want to publish your own? Start the author app on your computer:</p>
       <pre>git clone https://github.com/Yashjadeja7/open-serial-author
@@ -232,7 +232,7 @@ npm start          # then open http://localhost:5180</pre>
     list.replaceChildren(...novels.map((n) => {
       const li = document.createElement('li');
       const a = document.createElement('a');
-      a.href = 'https://yashjadeja7.github.io/open-serial-reader/#/open?link=' + encodeURIComponent(n.page);
+      a.href = 'https://serial-reader-woad.vercel.app/#/open?link=' + encodeURIComponent(n.page);
       const t = document.createElement('strong'); t.textContent = n.title;
       const s = document.createElement('span'); s.textContent = 'by ' + n.author;
       a.append(t, s); li.append(a); return li;

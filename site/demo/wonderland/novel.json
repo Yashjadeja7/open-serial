@@ -16,7 +16,7 @@
     }
   ],
   "cover": "cover.svg",
-  "cover_alt": "A plain book cover with the title “Alice’s Adventures in Wonderland” and the author’s name.",
+  "cover_alt": "A huge grinning cat’s face with yellow eyes on deep purple, with playing cards in the corners.",
   "tags": [
     "classic",
     "fantasy",
@@ -30,12 +30,12 @@
     "bundles": [
       {
         "url": "wonderland.zip",
-        "updated": "2026-11-29T00:37:42Z"
+        "updated": "2026-12-22T14:08:12Z"
       }
     ]
   },
   "signature": "novel.json.sig",
-  "updated": "2026-11-29T00:37:42Z",
+  "updated": "2026-12-22T14:08:12Z",
   "total_entries": 6,
   "total_chapters": 6,
   "entries": [

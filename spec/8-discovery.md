@@ -52,6 +52,7 @@ A **catalog** is a downloadable list of novels with a short summary of each ([sc
 - **2.4 Big catalogs** are split into `parts` (like long novels' archives), each with a `count`, `updated` and `hash`, so apps only re-download parts that changed.
 - **2.5** A catalog MAY recommend other catalogs (`catalogs`). Apps SHOULD ask before adding them.
 - **2.6** A summary in a catalog is only a pointer. Apps open the novel file itself before showing details or following, and the novel file always wins.
+- **2.7 Kept current by a program.** A catalog SHOULD be built from the novel files it lists, not typed by hand, and rebuilt at least once a day while any of them is still releasing. `updated` changes only when something in it did. Apps SHOULD fetch the catalogs they use again at most daily, with caching headers, and MUST keep using the copy they have when a fetch fails.
 
 *Why catalogs?* They need no server (any static host works), they can't track what readers search for, they keep working offline, and anyone can make one. Curation stays in many hands.
 
@@ -157,5 +158,13 @@ The author's novel page is a normal web page, so ordinary web search finds it. A
 - **8.3 Paid placements** MUST be labelled (`sponsored: true`), and apps MUST show the label. A directory that sells placements says so in its info file (`sponsored`).
 - **8.4** Directories MUST NOT keep a record of what an individual reader searched for without clear permission. Catalog search on the device (§2.3) is the most private option.
 - **8.5** Spam defences belong to directories, for example limits on announcements per author or host, requiring a signed novel, or preferring novels that real readers follow.
+
+---
+
+## 9. Showing stories in an app
+
+- **9.1 From live sources.** The rows on an app's home and discover screens SHOULD be filled from the catalogs, directories, reading lists and Library it has at that moment, not from a list of novels built into the app. A row with nothing to show SHOULD be left out.
+- **9.2 Openings.** Apps MAY show a novel's opening line or paragraphs to help readers choose, loaded from the author's address like any chapter. They MUST NOT do this for a locked chapter, and SHOULD skip a chapter with content warnings. The title and author MUST be one step away.
+- **9.3 No false popularity.** An app that orders stories itself SHOULD give new and little-read ones a place on the first screen, and MUST NOT call a row "popular" or "rising" unless the numbers behind it come from a source that counts them (§3.3, [community §4](4-community.md)).
 
 **Known limit:** a new author with no readers is still hard to find, as everywhere. Catalogs run by communities, "new" and "rising" lists, and announcements are how this design gives new authors a fair first chance.

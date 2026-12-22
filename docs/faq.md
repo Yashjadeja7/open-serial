@@ -92,6 +92,9 @@ Announce the novel to directories once and it spreads to their peers. "New" and 
 **Is there one big search box?**
 Any directory can offer one, and apps can use several. Catalogs you add are searchable on your device, even offline.
 
+**If I publish from the Writing desk, does my novel show up in Serial Reader?**
+Anyone with your link can read and follow it straight away. It appears in Discover once a catalog or directory lists it; no public directory is running yet ([how the two apps connect](connected-apps.md)).
+
 ## Privacy, safety and piracy
 
 **What stops piracy?**

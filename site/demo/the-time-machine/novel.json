@@ -16,7 +16,7 @@
     }
   ],
   "cover": "cover.svg",
-  "cover_alt": "A plain book cover with the title “The Time Machine” and the author’s name.",
+  "cover_alt": "A great orange and green clock face over a dark hill, with a small figure standing in a machine under its hands.",
   "tags": [
     "classic",
     "science fiction",
@@ -33,12 +33,12 @@
     "bundles": [
       {
         "url": "the-time-machine.zip",
-        "updated": "2026-11-29T00:37:42Z"
+        "updated": "2026-12-22T14:08:12Z"
       }
     ]
   },
   "signature": "novel.json.sig",
-  "updated": "2026-11-29T00:37:42Z",
+  "updated": "2026-12-22T14:08:12Z",
   "total_entries": 5,
   "total_chapters": 5,
   "entries": [

@@ -2,15 +2,26 @@
 
 A living record of the push to make Open Serial the best place to read and publish web novels: modern features for readers and authors, the missing server side, and apps you can host anywhere. It says what is done, what is in progress, what comes next, and how to pick the work up.
 
-*Last updated: 2026-12-22.* All work is on the branch `claude/zen-euler-bc85o9` in each of the three repos, with one pull request per repo.
+*Last updated: 2026-12-22.* The redesign of both apps is on the branch `claude/optimistic-curie-rual7f` in each of the three repos.
 
 ## Where things stand
 
 | Repo | Done on this branch | Tests |
 |---|---|---|
-| **open-serial** (standard, reference code, servers) | E-book builder, reference **author host**, reference **account provider**, both hostable anywhere, end-to-end tests for selling and syncing | 545 unit + 38 interop scenarios |
-| **open-serial-reader** | Storage that holds whole novels, installable offline app, reading settings and page-turn mode, navigation and focus, host anywhere, preview from the writing desk, buying, gifting and restoring chapters, comments, owned chapters the author removed, account sign-in, Library sync and reviews, Download as e-book, listening with sentence highlight and sleep timer, "Up next", reading stats and goals, Library search and filters, new-chapter alerts, find in a novel, on-device translation, quote pictures | 373 |
-| **open-serial-author** | Better editor, host anywhere, preview in Serial Reader, find and replace across a novel, version history, writing goals and streaks, connection to an author host, readers & money dashboard, EPUB export, manuscript import, card-fee warning on cheap prices, cover maker, release schedule and calendar, glossary editor, unsafe SVG refused | 119 |
+| **open-serial** (standard, reference code, servers) | E-book builder, reference **author host**, reference **account provider**, both hostable anywhere, end-to-end tests for selling and syncing | 547 unit + 38 interop scenarios |
+| **open-serial-reader** | Storage that holds whole novels, installable offline app, reading settings and page-turn mode, navigation and focus, host anywhere, preview from the writing desk, buying, gifting and restoring chapters, comments, owned chapters the author removed, account sign-in, Library sync and reviews, Download as e-book, listening with sentence highlight and sleep timer, "Up next", reading stats and goals, Library search and filters, new-chapter alerts, find in a novel, on-device translation, quote pictures | 382 |
+| **open-serial-author** | Better editor, host anywhere, preview in Serial Reader, find and replace across a novel, version history, writing goals and streaks, connection to an author host, readers & money dashboard, EPUB export, manuscript import, card-fee warning on cheap prices, cover maker, release schedule and calendar, glossary editor, unsafe SVG refused | 125 |
+
+## The redesign (2026-12-22)
+
+Both apps worked but looked like a list of features. They were redesigned as apps people would choose to open.
+
+- **Serial Reader**: a front page, then Home (carry on, new chapters, rows by mood and genre), *First lines* (swipe through openings), Discover, Library and You, in a bottom bar on phones. The reading screen shows only the words until tapped.
+- **Writing desk**: a front page where the first thing you do is name your story, and Home with *Keep writing* and one next step. A new novel opens on its first page. The chapter editor is the page and the words; preview is a tap away, and release and access settings sit in a drawer. Publish checks by itself.
+- **Both**: one visual family (yellow for reading, mint for writing), fonts served by the apps themselves, one icon set, light and dark.
+- **Nothing placed by hand**: every section is filled from catalogs, the examples or the person's own work, and the website rebuilds its demo novels and catalog daily ([how](connected-apps.md#nothing-on-the-screens-is-placed-by-hand)).
+- **A copy of the whole desk** as one ZIP, to move between browsers and computers (the seal is never inside).
+- New: [How the two apps work together](connected-apps.md); discovery 2.7 and §9 in the spec.
 
 ## Done
 
@@ -78,14 +89,16 @@ A living record of the push to make Open Serial the best place to read and publi
 
 Done since the last update: the whole loop now runs in a real browser as a test (`interop/ui/whole-loop.test.mjs`: write → publish to a local host → buy with a test card → comment → sync → a second browser sees the same Library), and the older browser test is repaired (`two-apps`, 11 scenarios). Run both with `E2E_BROWSER_PATH=/path/to/chromium npm run test:ui` in `interop/`.
 
-1. **Real money**: finish and test a payment adapter for a service that supports split payments (the Stripe one is an untested sketch). Needs a payment account, so it's the owner's call.
-2. **The ideas** in [ideas.md](ideas.md), starting with AI rights the author controls, then the spoiler-safe reading companion and character pages.
+1. **New novels in Discover by themselves.** Needs a public directory running somewhere with a small database (a Vercel project, `open-serial-directory`, is reserved), then "List my novel" in the desk. Whoever owns the project decides on the database, since it may cost money.
+2. **Publishing straight to a website** from the web version, instead of downloading a ZIP.
+3. **Keep a previewed novel** in the reader's Library, on that device only.
+4. **Real money**: finish and test a payment adapter for a service that supports split payments (the Stripe one is an untested sketch). Needs a payment account, so it's the owner's call.
+5. **The ideas** in [ideas.md](ideas.md), starting with AI rights the author controls, then the spoiler-safe reading companion and character pages.
 
 ## Known issues
 
-- The browser end-to-end test above fails at its first author step until it is updated.
 - One interop scenario run failed once and passed on re-run; worth watching for a flaky test.
-- Nothing was deployed to a real Vercel, Netlify or Cloudflare account, and no Docker image was built (no access from the build machine). The setups were checked by serving the same files with the same headers locally.
+- Both apps run on Vercel. The Netlify, Cloudflare and Docker setups were only checked by serving the same files with the same headers locally.
 - After signing in to an account provider, Back returns to the provider's consent page (common with sign-in redirects; the provider could show "already done, back to the app" there).
 - Quote pictures run separate paragraphs together.
 - Card fees (about 30¢ + 2.9% per payment) swallow per-chapter micro-prices like 25¢. Until the shared coin wallet exists (monetization §10, "later"), the writing desk now warns and offers a one-tap bundle. The worked example deliberately sells "The Toll Keeper" for 25¢, which leaves $0.00, so it shows a red note.

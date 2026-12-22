@@ -88,6 +88,12 @@ Re-download an archive only when its `updated` or `hash` changes.
 | `moods` | If the reader turned music on, play matching music per scene. |
 | Glossary | Hide terms the reader hasn't reached (`first_appears`). |
 
+### A home screen people come back to
+
+What the reference reader does, if you want a starting point: a place to continue, new chapters, then rows from the catalogs, and *First lines* (one opening at a time, title hidden until the reader turns it over). Nothing is placed by hand ([discovery §9](../spec/8-discovery.md#9-showing-stories-in-an-app)), covers supply the colour, and the reading screen shows only the words until it is tapped. To accept previews from writing tools, see [connected apps](connected-apps.md#a-preview-step-by-step).
+
+---
+
 ## Step 6: Follow, Library, sharing
 
 - Store follows as in [`library.json`](../spec/3-readers.md#5-library-export-and-import), keyed by the **public** address.
