@@ -118,8 +118,9 @@ function checkCsrf(ctx, req, form, current) {
   const site = req.headers['sec-fetch-site'];
   if (site && site !== 'same-origin' && site !== 'none') throw new HttpError(403, 'csrf', 'This form must be sent from this site.');
   const origin = req.headers.origin;
-  if (origin && origin !== 'null' && origin !== ctx.cfg.issuer) throw new HttpError(403, 'csrf', 'This form must be sent from this site.');
-  if (origin === 'null') throw new HttpError(403, 'csrf', 'This form must be sent from this site.');
+  // `Origin: null` is accepted only when the browser itself says the post came from this site
+  // (a privacy setting or extension can blank the Origin); the form token below is still required.
+  if (origin === 'null' ? site !== 'same-origin' : origin && origin !== ctx.cfg.issuer) throw new HttpError(403, 'csrf', 'This form must be sent from this site.');
   let expected;
   if (current) expected = current.session.csrf;
   else {

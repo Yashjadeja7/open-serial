@@ -413,6 +413,13 @@ test('forms need our CSRF token and our own origin; wrong passwords are slowed d
   assert.equal((await b.post('/account/profile', { csrf: 'forged', name: 'X' })).status, 403);
   assert.equal((await b.post('/account/profile', { csrf, name: 'X' }, { headers: { origin: 'https://evil.test' } })).status, 403);
   assert.equal((await b.post('/account/profile', { csrf, name: 'X' }, { headers: { 'sec-fetch-site': 'cross-site' } })).status, 403);
+  // Real browsers: our forms carry our Origin because pages send Referrer-Policy: same-origin
+  // (under no-referrer they would send `Origin: null` and every form would fail).
+  assert.equal(account.headers.get('referrer-policy'), 'same-origin');
+  assert.equal((await b.post('/account/profile', { csrf, name: 'X' }, { headers: { origin: 'null', 'sec-fetch-site': '' } })).status, 403, 'a blank Origin with nothing else to go on');
+  assert.equal((await b.post('/account/profile', { csrf, name: 'X' }, { headers: { origin: 'null', 'sec-fetch-site': 'cross-site' } })).status, 403);
+  assert.equal((await b.post('/account/profile', { csrf: 'forged', name: 'X' }, { headers: { origin: 'null', 'sec-fetch-site': 'same-origin' } })).status, 403, 'still needs the token');
+  assert.equal((await b.post('/account/profile', { csrf, name: 'X' }, { headers: { origin: 'null', 'sec-fetch-site': 'same-origin' } })).status, 200, 'blank Origin, but the browser says same-origin');
   assert.equal((await b.post('/account/profile', { csrf, name: 'Lee R.' })).status, 200);
   const other = new Browser(p.base);
   const page = await other.get('/signin');

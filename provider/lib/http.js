@@ -92,7 +92,9 @@ function send(res, status, body, headers = {}) {
   res.statusCode = status;
   for (const [k, v] of Object.entries(headers)) if (v !== undefined) res.setHeader(k, v);
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Referrer-Policy', 'no-referrer');
+  // same-origin, not no-referrer: nothing is sent to other sites, and our own form posts still carry
+  // our Origin (under no-referrer, browsers send `Origin: null` even for same-origin posts).
+  res.setHeader('Referrer-Policy', 'same-origin');
   res.end(body === undefined || body === null ? undefined : body);
 }
 
