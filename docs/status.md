@@ -9,7 +9,7 @@ A living record of the push to make Open Serial the best place to read and publi
 | Repo | Done on this branch | Tests |
 |---|---|---|
 | **open-serial** (standard, reference code, servers) | E-book builder, reference **author host**, reference **account provider**, both hostable anywhere, end-to-end tests for selling and syncing | 545 unit + 38 interop scenarios |
-| **open-serial-reader** | Storage that holds whole novels, installable offline app, reading settings and page-turn mode, navigation and focus, host anywhere, preview from the writing desk, buying, gifting and restoring chapters, comments, owned chapters the author removed, account sign-in, Library sync and reviews, Download as e-book, listening with sentence highlight and sleep timer, "Up next", reading stats and goals | 348 |
+| **open-serial-reader** | Storage that holds whole novels, installable offline app, reading settings and page-turn mode, navigation and focus, host anywhere, preview from the writing desk, buying, gifting and restoring chapters, comments, owned chapters the author removed, account sign-in, Library sync and reviews, Download as e-book, listening with sentence highlight and sleep timer, "Up next", reading stats and goals, Library search and filters, new-chapter alerts, find in a novel, on-device translation | 366 |
 | **open-serial-author** | Better editor, host anywhere, preview in Serial Reader, find and replace across a novel, version history, writing goals and streaks, connection to an author host, readers & money dashboard, EPUB export, manuscript import, card-fee warning on cheap prices, cover maker, release schedule and calendar, glossary editor, unsafe SVG refused | 119 |
 
 ## Done
@@ -33,6 +33,10 @@ A living record of the push to make Open Serial the best place to read and publi
 - **Listening**: the sentence being read is highlighted; goes on to the next chapter (stopping at locked chapters and content warnings); sleep timer (end of chapter, 15, 30 or 60 minutes); voice, speed and skip controls; the phone's lock-screen media controls.
 - **Up next**: a card at the end of every chapter with the next chapter's length and reading time, one tap to continue or unlock, and Follow for readers who don't yet.
 - **Your reading**: active reading time, words and chapters per day, a streak, an optional daily goal shown as a ring on the Library, and a 7-day chart. Kept on the device (in the backup file as an extension), never sent to an account.
+- **Library tools**: search, sort, filter chips with counts, covers or a list, new-chapter badges.
+- **New-chapter alerts**, only after the reader turns them on: background checks in installed Chrome and Edge, checks while open elsewhere, and the number on the app icon.
+- **Find in this novel**: searches the chapters saved on the device (case and accents ignored) and opens the chapter at the paragraph.
+- **Translate on your device** with the browser's own translator, labelled as machine translation, with Show original; nothing is sent anywhere. When authors get AI and translation permissions ([ideas](ideas.md), idea 2), this should follow them.
 - **Accounts**: sign in to an account provider, sync the Library across devices, write reviews. Checked in Chromium against the reference provider, and tested in-process against it.
 - **Download as e-book (EPUB)**: the chapters the reader can open, with cover, pictures, volumes and notes, built by the spec repo's reference builder; never a personal link; works offline.
 - **Connected to the writing desk**: "Write your own story" link; `#/preview` receives a novel straight from the writing desk's window, checks it like any copy, and shows it with a "Preview from your writing desk" banner. Verified across two different addresses in a real browser.
@@ -58,7 +62,7 @@ A living record of the push to make Open Serial the best place to read and publi
 
 | Where | Being built now |
 |---|---|
-| Serial Reader | The rest of the reading features: Library search and filters, new-chapter alerts, find in a novel, on-device translation, quote pictures |
+| Serial Reader | Share a quote as a picture (the last item on its list) |
 | Writing desk | Feature list done. Possible next: glossary on the published web page and in the e-book; drag-and-drop rescheduling |
 | The standard | Release Candidate 2 is settled (2026-12-17): every question the two servers raised, as additive clarifications ([changes since RC1](../spec/CHANGES.md)). Both servers now match it: the provider (spam reviews can't raise a novel's stars, sign-in from two tabs at once), and the host (owned chapters stay as `removed` after the author deletes them, bundle ownership survives moving a chapter to another volume, `error=failed`, the wait-for-free time limit shown up front) |
 
