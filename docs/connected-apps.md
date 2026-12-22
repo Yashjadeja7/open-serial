@@ -73,7 +73,7 @@ Every section in both apps is filled when it is opened. If there is nothing to s
 | Desk: *Keep writing*, next step, schedule, words | The author's own chapters |
 | Desk: *Get it found* | What each club answered, asked again by itself until the novel is in |
 | Desk: example shelf | The folders in `examples/`. Add a folder and it appears |
-| Demo novels, reading list and catalog | Built from the desk's examples by `site/build-demo.mjs`, on every website release and once a day (`.github/workflows/pages.yml`), so scheduled chapters come out on their day |
+| Demo novels, reading list and catalog | Built from the desk's examples and the whole books in `site/books/` (*Dracula*, *The Hound of the Baskervilles*) by `site/build-demo.mjs`, on every website release and once a day (`.github/workflows/pages.yml`), so scheduled chapters come out on their day |
 
 ## Checking the connection
 

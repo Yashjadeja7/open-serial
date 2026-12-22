@@ -24,7 +24,12 @@ const { publish } = require(path.join(AUTHOR_APP, 'lib', 'publish.js'));
 const { slugify } = require(path.join(AUTHOR_APP, 'lib', 'ids.js'));
 const { validateFolder } = require(path.join(SPEC, 'tools', 'validate.js'));
 
-const sources = [path.join(AUTHOR_APP, 'examples', 'workspace'), ...fs.readdirSync(path.join(AUTHOR_APP, 'examples', 'library')).map((d) => path.join(AUTHOR_APP, 'examples', 'library', d))];
+const LIBRARY = path.join(AUTHOR_APP, 'examples', 'library');
+// Whole books (make-books.mjs), kept here because they're too big to ship inside the writing desk. A
+// folder with the name of one of the desk's example authors adds its books to that author.
+const BOOKS = path.join(HERE, 'books');
+const names = [...new Set([...fs.readdirSync(LIBRARY), ...fs.readdirSync(BOOKS)])];
+const sources = [[path.join(AUTHOR_APP, 'examples', 'workspace')], ...names.map((d) => [path.join(LIBRARY, d), path.join(BOOKS, d)].filter((p) => fs.existsSync(p)))];
 const now = process.env.DEMO_NOW || new Date().toISOString();
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
@@ -36,7 +41,7 @@ const work = [];
 for (const src of sources) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'os-demo-'));
   const ws = path.join(tmp, 'workspace');
-  fs.cpSync(src, ws, { recursive: true });
+  for (const folder of src) fs.cpSync(folder, ws, { recursive: true });
   const store = new Store(ws);
   const { author, projects } = store.load();
   const aslug = slugify(author.name);
@@ -71,7 +76,7 @@ for (const { tmp, ws, store } of work) {
 fs.writeFileSync(path.join(OUT, 'featured.json'), JSON.stringify({
   spec: '1.0', kind: 'list', self: `${DEMO}featured.json`,
   title: 'Stories to try',
-  description: 'Example novels published with the Open Serial author app. The classics are public domain and hold only the opening of each chapter.',
+  description: 'Example novels published with the Open Serial author app. The classics are public domain: some whole, some only the first chapters.',
   by: 'Open Serial',
   updated: now,
   items: novels.map((n) => ({ novel: n.novel, title: n.title, note: `by ${n.author}` })),

@@ -14,6 +14,13 @@
     "summary": "Twelve cases of the world’s first consulting detective, told by his friend Dr Watson."
   },
   {
+    "novel": "https://yashjadeja7.github.io/open-serial/demo/the-hound-of-the-baskervilles/novel.json",
+    "page": "https://yashjadeja7.github.io/open-serial/demo/the-hound-of-the-baskervilles/",
+    "title": "The Hound of the Baskervilles",
+    "author": "Arthur Conan Doyle",
+    "summary": "Sir Charles Baskerville is found dead on his own path, his face twisted with fear. Beside him are the footprints of a gigantic hound. Sherlock Holmes doesn’t believe in family curses. Dr Watson, alone on the moor at night, isn’t so sure."
+  },
+  {
     "novel": "https://yashjadeja7.github.io/open-serial/demo/the-time-machine/novel.json",
     "page": "https://yashjadeja7.github.io/open-serial/demo/the-time-machine/",
     "title": "The Time Machine",
@@ -47,5 +54,12 @@
     "title": "Frankenstein",
     "author": "Mary Shelley",
     "summary": "An explorer in the Arctic writes home about the strange, exhausted man he has pulled from the ice, and the story that man has to tell."
+  },
+  {
+    "novel": "https://yashjadeja7.github.io/open-serial/demo/dracula/novel.json",
+    "page": "https://yashjadeja7.github.io/open-serial/demo/dracula/",
+    "title": "Dracula",
+    "author": "Bram Stoker",
+    "summary": "Jonathan Harker goes to Transylvania to sell a house in London to a count. The doors of the castle lock behind him. Told in the diaries, letters and telegrams of the people who find out, too late, what has followed him home."
   }
 ]

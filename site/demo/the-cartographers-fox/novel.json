@@ -45,7 +45,7 @@
     "bundles": [
       {
         "url": "the-cartographers-fox.zip",
-        "updated": "2026-12-22T14:08:12Z"
+        "updated": "2026-12-22T20:17:57Z"
       }
     ]
   },
@@ -123,7 +123,7 @@
     }
   ],
   "signature": "novel.json.sig",
-  "updated": "2026-12-22T14:08:12Z",
+  "updated": "2026-12-22T20:17:57Z",
   "total_entries": 6,
   "total_chapters": 5,
   "entries": [

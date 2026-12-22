@@ -1,0 +1,21 @@
+{
+  "name": "Bram Stoker",
+  "address": "https://bramstoker.example/author.json",
+  "page": "https://bramstoker.example/",
+  "bio": "Irish writer and theatre manager (1847–1912). Example profile made from public-domain works, for testing Open Serial apps; not connected to any estate or organisation.",
+  "location": "Dublin, Ireland",
+  "languages": [
+    "en"
+  ],
+  "links": [],
+  "otherNovels": [],
+  "keys": [
+    {
+      "id": "main",
+      "public_key": "icNHRSKhmU7MgP3YxnVxJjsWdh3zPnJIc0_YKMdDDO8",
+      "created": "2026-08-01T00:00:00Z",
+      "example": true
+    }
+  ],
+  "signingKey": "main"
+}
