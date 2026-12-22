@@ -133,6 +133,7 @@ Environment variables win over the config file. Every setting in the file has a 
 | `dev.allow_localhost` | `OPENSERIAL_DEV_LOCALHOST=1` | `false` | Allow `http://localhost` for the issuer and fetch client info from local addresses. Development only. |
 | `tokens.code_seconds` | – | `300` | Sign-in code lifetime (at most 600). |
 | `tokens.access_seconds`, `tokens.refresh_days`, `tokens.id_seconds` | – | `3600`, `60`, `3600` | Token lifetimes. |
+| `tokens.refresh_grace_seconds` | – | `10` | How long a just-used refresh token, sent again by the same app, gets the same answer instead of ending the sign-in (0 to 60; 0 turns it off). |
 | `sessions.days` | – | `30` | How long a reader stays signed in on the provider's own pages. |
 | `passwords.min_length`, `passwords.scrypt_n` | – | `10`, `32768` | Password rules and hashing cost. |
 | `library.max_bytes` | – | `10485760` | Largest Library (at least 5 MB). |
@@ -177,7 +178,7 @@ Environment variables win over the config file. Every setting in the file has a 
    5. `204` with a new `ETag`: done; keep it. `412`: another device saved in between, so go back to step 1.
 
    After signing in again with different scopes (for example adding personal links), GET once without `If-None-Match`: a `304` would hide links you can now see (readers 7.4).
-7. **Refresh** with `grant_type=refresh_token&refresh_token=…&client_id=…` before or when the access token expires (`401`). You get a **new refresh token every time**; the old one stops working, and if an old one is ever used again the whole sign-in ends (it may have been stolen). Save the new one before using the new access token.
+7. **Refresh** with `grant_type=refresh_token&refresh_token=…&client_id=…` before or when the access token expires (`401`). You get a **new refresh token every time**; the old one stops working, and if an old one is used again later the whole sign-in ends (it may have been stolen). Save the new one before using the new access token, and refresh from one place at a time (in a web app, one tab, for example under the Web Locks API, sharing the result; readers 6.7). For a few seconds the provider forgives a repeat: sending the same request again (a retry after a lost answer, or two tabs at once) gets the same answer back.
 8. **Sign out**: `POST {revocation_endpoint}` with `token=<refresh token>&client_id=…`. That ends this app's sign-in.
 
 The provider's token goes to the provider only (readers 6.4): never to author hosts or anyone else.
@@ -217,7 +218,7 @@ The pages in between (`/signin`, `/signup`, `/authorize/continue`, `POST /author
 | `authorization_code` | `code`, `redirect_uri`, `client_id`, `code_verifier` | `{ "access_token", "token_type": "Bearer", "expires_in": 3600, "refresh_token", "scope", "id_token" }` |
 | `refresh_token` | `refresh_token`, `client_id`, optional `scope` (only narrower) | the same without `id_token`, with a new `refresh_token` |
 
-Errors: `400` with `error` `invalid_request`, `invalid_grant` (wrong, used or expired code; wrong verifier, client or redirect; used refresh token), `invalid_scope`, `unsupported_grant_type`. A code is single-use and lasts 5 minutes; using one twice ends the sign-in it created.
+Errors: `400` with `error` `invalid_request`, `invalid_grant` (wrong, used or expired code; wrong verifier, client or redirect; used refresh token), `invalid_scope`, `unsupported_grant_type`. A code is single-use and lasts 5 minutes; using one twice ends the sign-in it created. A refresh token used again within `tokens.refresh_grace_seconds` (10) by the same app with the same request gets the **same** answer as the first time, as long as the refresh token that answer gave out hasn't been used yet; any other reuse ends the sign-in.
 
 - `access_token`: a JWT (`typ: at+jwt`) with `iss` and `aud` both the issuer, `sub`, `client_id`, `scope`. Apps should treat it as opaque. It stops working at once when the reader removes the app or the app signs out.
 - `id_token` claims: `iss`, `aud` (= `client_id`), `azp`, `sub`, `iat`, `exp`, `auth_time`, `nonce` (if sent), and with `profile`: `name`, `picture` (if set).
@@ -305,7 +306,7 @@ Turn on by setting `OPENSERIAL_ADMIN_TOKEN_SHA256` to the SHA-256 (hex) of a lon
 - **Passwords**: scrypt (N = 32768, r = 8, p = 1, 16-byte salt), compared in constant time; signing in with an unknown email takes as long as a wrong password. Rate limits per IP and per email address.
 - **Pages**: no JavaScript at all and nothing from other sites. `Content-Security-Policy: default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'` (on the consent page `form-action` also allows the app's return address, so browsers follow the redirect). `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `nosniff`, HSTS over HTTPS.
 - **Forms**: a CSRF token tied to the session (or, before sign-in, to an HMAC cookie), plus `Origin` and `Sec-Fetch-Site` checks. Session cookies are `HttpOnly`, `SameSite=Lax`, stored hashed, and over HTTPS `__Host-` prefixed and `Secure`.
-- **Sign-in**: PKCE S256 required; exact `redirect_uri` matching against the app's own published list; codes stored hashed, single-use, 5 minutes; reused codes and refresh tokens end the sign-in; `iss` in every answer to the app. Access tokens are signed for this provider only (`aud` = issuer) and refused if made for anyone else (readers 6.4). Tokens are checked against a live grant, so removing an app takes effect at once.
+- **Sign-in**: PKCE S256 required; exact `redirect_uri` matching against the app's own published list; codes stored hashed, single-use, 5 minutes; reused codes and refresh tokens end the sign-in, except that a refresh repeated within seconds gets the first answer again, never new tokens (so a copied token can't start a chain of its own, and is still caught at its next use), kept encrypted only for those seconds; `iss` in every answer to the app. Access tokens are signed for this provider only (`aud` = issuer) and refused if made for anyone else (readers 6.4). Tokens are checked against a live grant, so removing an app takes effect at once.
 - **Personal links**: AES-256-GCM, a fresh IV each time, bound to the account (a stored value copied into another account doesn't open). Never logged, never in URLs.
 - **Fetching client info**: HTTPS only, no redirects, size and time limits, and every resolved address is checked so it can't reach private or local networks (SSRF).
 - **Everything else**: request size limits on every body, no stack traces in answers, rate limits kept in the store so they hold across function instances.

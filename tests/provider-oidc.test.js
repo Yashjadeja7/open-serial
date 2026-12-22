@@ -10,7 +10,7 @@ const rules = require('../tools/lib/rules');
 const { makeSigner, generateSigningKey, verifyWithJwks } = require('../provider/lib/tokens');
 const { guardedGet, isPublicAddress } = require('../provider/lib/net-guard');
 const { clientIdProblem, cspSourceFor } = require('../provider/lib/client-info');
-const { startProvider, Browser, field, signUp, pkce, authorizePath, signInApp, api, clock, APP, ISSUER } = require('../provider/test-support');
+const { startProvider, testConfig, Browser, field, signUp, pkce, authorizePath, signInApp, api, clock, APP, ISSUER } = require('../provider/test-support');
 
 const form = (o) => ({ method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(o).toString() });
 async function tokenCall(base, o) {
@@ -269,6 +269,75 @@ test('refresh tokens change on every use; an old one coming back ends that sign-
   assert.equal(narrower.json.scope, 'openid');
   const wider = await tokenCall(p.base, { grant_type: 'refresh_token', refresh_token: narrower.json.refresh_token, client_id: APP.client_id, scope: 'openid openserial:reviews' });
   assert.equal(wider.json.error, 'invalid_scope');
+});
+
+test('a just-used refresh token, sent again within seconds by the same app, gets the same answer (readers 6.7)', async (t) => {
+  const now = clock();
+  const p = await startProvider({ now });
+  t.after(() => p.close());
+  const b = new Browser(p.base);
+  await signUp(b);
+  const refresh = (token, extra = {}) => tokenCall(p.base, { grant_type: 'refresh_token', refresh_token: token, client_id: APP.client_id, ...extra });
+  const works = async (access) => (await api(p.base, 'GET', '/api/library', { token: access })).status === 200;
+
+  // A retry after a lost answer: the same tokens again, not new ones.
+  const s = await signInApp(p.base, b);
+  const first = await refresh(s.refresh_token);
+  assert.equal(first.status, 200);
+  now.advance(3000);
+  const retry = await refresh(s.refresh_token);
+  assert.equal(retry.status, 200);
+  assert.deepEqual(retry.json, first.json, 'exactly the first answer: no second chain of tokens');
+  assert.ok(await works(first.json.access_token), 'and the sign-in goes on');
+  const next = await refresh(first.json.refresh_token);
+  assert.equal(next.status, 200, 'the new refresh token works once, as usual');
+  // ...but once that new token has been used, the old one is a third use: everything ends.
+  assert.equal((await refresh(s.refresh_token)).json.error, 'invalid_grant');
+  assert.equal(await works(next.json.access_token), false);
+
+  // Two tabs refreshing at the same moment both get the same answer.
+  const s2 = await signInApp(p.base, b);
+  const [a, c] = await Promise.all([refresh(s2.refresh_token), refresh(s2.refresh_token)]);
+  assert.deepEqual([a.status, c.status], [200, 200]);
+  assert.deepEqual(a.json, c.json);
+  assert.ok(await works(a.json.access_token));
+  // The answer kept for replays is stored encrypted, and only for the grace period.
+  const kept = [...p.ctx.store.items].filter(([k, v]) => v && k.startsWith('refresh-replay:'));
+  assert.ok(kept.length >= 1);
+  for (const [, v] of kept) {
+    assert.doesNotMatch(JSON.stringify(v), new RegExp(a.json.refresh_token), 'no token readable at rest');
+    assert.ok(v.exp - Date.now() <= p.cfg.tokens.refresh_grace_seconds * 1000);
+  }
+
+  // Too late: after the grace period, a reuse ends the sign-in, as before.
+  const s3 = await signInApp(p.base, b);
+  const r3 = await refresh(s3.refresh_token);
+  now.advance((p.cfg.tokens.refresh_grace_seconds + 1) * 1000);
+  assert.equal((await refresh(s3.refresh_token)).json.error, 'invalid_grant');
+  assert.equal(await works(r3.json.access_token), false);
+
+  // Another app, or a different request, within the grace period: not a retry, so it ends too.
+  const s4 = await signInApp(p.base, b);
+  const r4 = await refresh(s4.refresh_token);
+  assert.equal((await refresh(s4.refresh_token, { client_id: 'https://other.test/c.json' })).json.error, 'invalid_grant');
+  assert.equal(await works(r4.json.access_token), false);
+  const s5 = await signInApp(p.base, b);
+  const r5 = await refresh(s5.refresh_token);
+  assert.equal((await refresh(s5.refresh_token, { scope: 'openid' })).json.error, 'invalid_grant');
+  assert.equal(await works(r5.json.access_token), false);
+});
+
+test('with the grace period turned off, any reuse ends the sign-in at once', async (t) => {
+  const p = await startProvider({ overrides: { tokens: { refresh_grace_seconds: 0 } } });
+  t.after(() => p.close());
+  const b = new Browser(p.base);
+  await signUp(b);
+  const s = await signInApp(p.base, b);
+  const first = await tokenCall(p.base, { grant_type: 'refresh_token', refresh_token: s.refresh_token, client_id: APP.client_id });
+  assert.equal(first.status, 200);
+  assert.equal((await tokenCall(p.base, { grant_type: 'refresh_token', refresh_token: s.refresh_token, client_id: APP.client_id })).json.error, 'invalid_grant');
+  assert.equal((await api(p.base, 'GET', '/api/library', { token: first.json.access_token })).status, 401);
+  assert.throws(() => testConfig({ tokens: { refresh_grace_seconds: 600 } }), /0 to 60/);
 });
 
 test('refresh tokens expire', async (t) => {

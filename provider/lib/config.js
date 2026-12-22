@@ -12,7 +12,7 @@ const DEFAULTS = {
   trust_proxy: false, // true: behind one reverse proxy (use the last X-Forwarded-For hop); "first": a platform that overwrites it
   signing_alg: 'ES256',
   dev: { allow_localhost: false }, // allow http://localhost issuer and apps, for development only
-  tokens: { code_seconds: 300, access_seconds: 3600, refresh_days: 60, id_seconds: 3600 },
+  tokens: { code_seconds: 300, access_seconds: 3600, refresh_days: 60, id_seconds: 3600, refresh_grace_seconds: 10 },
   sessions: { days: 30 },
   passwords: { min_length: 10, scrypt_n: 32768 },
   library: { max_bytes: 10 * 1024 * 1024 },
@@ -133,6 +133,8 @@ function check(c) {
   if (!s.cookie_secret || Buffer.from(String(s.cookie_secret), 'base64').length < 32) problems.push('No cookie secret (32 bytes, base64): set OPENSERIAL_COOKIE_SECRET or "secrets_file"');
   if (!(Number.isInteger(c.stats.threshold) && c.stats.threshold >= 10)) problems.push('"stats.threshold" must be at least 10 (community 4.2.2)');
   if (!(c.tokens.code_seconds > 0 && c.tokens.code_seconds <= 600)) problems.push('"tokens.code_seconds" must be at most 600 (codes expire within 10 minutes)');
+  const g = c.tokens.refresh_grace_seconds;
+  if (!(Number.isInteger(g) && g >= 0 && g <= 60)) problems.push('"tokens.refresh_grace_seconds" must be a whole number from 0 to 60 (a few seconds, readers 6.7)');
   if (!(c.library.max_bytes >= 5 * 1024 * 1024)) problems.push('"library.max_bytes" must be at least 5 MB (readers 7.2)');
   if (problems.length) throw new Error(`Provider settings:\n  - ${problems.join('\n  - ')}`);
   return c;

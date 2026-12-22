@@ -226,31 +226,81 @@ async function token(ctx, req, res) {
   }
   if (form.grant_type === 'refresh_token') {
     if (!form.refresh_token || !form.client_id) throw tokenError(400, 'invalid_request', 'refresh_token and client_id are required');
-    const key = sha256url(form.refresh_token);
-    const record = await ctx.store.take(`refresh:${key}`); // each refresh token works once (rotation)
-    if (!record) {
-      // An old refresh token came back: someone may have copied it. End that sign-in everywhere.
-      const used = await ctx.store.get(`refresh-used:${key}`);
-      if (used) {
-        const grant = await ctx.store.get(`grant:${used.grant}`);
-        if (grant) await revokeGrant(ctx, grant);
-      }
-      throw tokenError(400, 'invalid_grant', 'The refresh token is not valid');
-    }
-    await ctx.store.put(`refresh-used:${key}`, { grant: record.grant }, { ttl: Math.max(60, Math.ceil((record.expires - ctx.now()) / 1000)) });
-    if (record.expires <= ctx.now()) throw tokenError(400, 'invalid_grant', 'The refresh token has expired');
-    const grant = await ctx.store.get(`grant:${record.grant}`);
-    if (!grant || grant.client_id !== form.client_id) throw tokenError(400, 'invalid_grant', 'The refresh token is not valid');
-    const user = await accounts.getUser(ctx, grant.user);
-    if (!user) throw tokenError(400, 'invalid_grant', 'The account no longer exists');
-    if (form.scope) { // an app may ask for less, never more
-      const narrower = grant.scope.filter((s) => form.scope.split(' ').includes(s));
-      if (form.scope.split(' ').some((s) => !grant.scope.includes(s))) throw tokenError(400, 'invalid_scope', 'A refresh can\'t add scopes');
-      return sendJson(res, 200, await issueTokens(ctx, user, { ...grant, scope: narrower }, { withIdToken: false }), headers);
-    }
-    return sendJson(res, 200, await issueTokens(ctx, user, grant, { withIdToken: false }), headers);
+    return sendJson(res, 200, await refreshGrant(ctx, form), headers);
   }
   throw tokenError(400, 'unsupported_grant_type', 'grant_type must be authorization_code or refresh_token');
+}
+
+// Refresh tokens rotate: each works once (readers 6.7). Used again, the sign-in ends, since it may
+// have been copied, with one exception: within `tokens.refresh_grace_seconds` of its use, the same
+// app asking again with the same request (two tabs at once, or a retry after a lost answer) gets
+// the *same* answer, never a second set of tokens, so a copied token still can't start its own
+// chain, and the next reuse after that still ends everything.
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function refreshGrant(ctx, form) {
+  const key = sha256url(form.refresh_token);
+  const usedKey = `refresh-used:${key}`;
+  const grace = ctx.cfg.tokens.refresh_grace_seconds;
+  const now = ctx.now();
+  // Marked used before it's taken, atomically, so a second request at the same moment always
+  // sees the first one, never an "unknown token".
+  if (!(await ctx.store.add(usedKey, { at: now }, { ttl: grace + 120 }))) return reused(ctx, form, key);
+  const record = await ctx.store.take(`refresh:${key}`);
+  if (!record) {
+    await ctx.store.del(usedKey); // never one of ours (or long gone): nothing to protect
+    throw tokenError(400, 'invalid_grant', 'The refresh token is not valid');
+  }
+  const ttl = Math.max(60, Math.ceil((record.expires - now) / 1000));
+  const mark = (extra = {}) => ctx.store.put(usedKey, { at: now, grant: record.grant, ...extra }, { ttl });
+  await mark();
+  const fail = async (code, description) => { await mark({ failed: true }); return tokenError(400, code, description); };
+  if (record.expires <= now) throw await fail('invalid_grant', 'The refresh token has expired');
+  const grant = await ctx.store.get(`grant:${record.grant}`);
+  if (!grant || grant.client_id !== form.client_id) throw await fail('invalid_grant', 'The refresh token is not valid');
+  const user = await accounts.getUser(ctx, grant.user);
+  if (!user) throw await fail('invalid_grant', 'The account no longer exists');
+  let issued = grant;
+  if (form.scope) { // an app may ask for less, never more
+    const asked = form.scope.split(' ');
+    if (asked.some((s) => !grant.scope.includes(s))) throw await fail('invalid_scope', 'A refresh can\'t add scopes');
+    issued = { ...grant, scope: grant.scope.filter((s) => asked.includes(s)) };
+  }
+  const out = await issueTokens(ctx, user, issued, { withIdToken: false });
+  if (grace > 0) {
+    await ctx.store.put(`refresh-replay:${key}`, {
+      client_id: form.client_id, scope: form.scope || '', grant: grant.id, next: sha256url(out.refresh_token),
+      sealed: ctx.box.seal(JSON.stringify(out), `refresh-replay:${key}`), // tokens are never stored readable
+    }, { ttl: grace });
+  }
+  return out;
+}
+
+async function reused(ctx, form, key) {
+  const grace = ctx.cfg.tokens.refresh_grace_seconds * 1000;
+  for (let wait = 0; ; wait++) {
+    const used = await ctx.store.get(`refresh-used:${key}`);
+    const recent = used && !used.failed && grace > 0 && ctx.now() - used.at <= grace;
+    if (!recent) break;
+    const replay = await ctx.store.get(`refresh-replay:${key}`);
+    if (replay) {
+      const same = replay.client_id === form.client_id && replay.scope === (form.scope || '');
+      // Only while the tokens it handed out are untouched: if the new refresh token was already
+      // used, this is a third use, not a retry.
+      if (same && (await ctx.store.get(`refresh:${replay.next}`)) && (await ctx.store.get(`grant:${replay.grant}`))) {
+        return JSON.parse(ctx.box.open(replay.sealed, `refresh-replay:${key}`));
+      }
+      break;
+    }
+    // The first request is still being answered: wait for it (at most about two seconds).
+    if (wait >= 20) throw tokenError(400, 'invalid_grant', 'This refresh token was just used. Try again.');
+    await sleep(100);
+  }
+  // An old refresh token came back: someone may have copied it. End that sign-in everywhere.
+  const used = await ctx.store.get(`refresh-used:${key}`);
+  const grant = used && used.grant && (await ctx.store.get(`grant:${used.grant}`));
+  if (grant) await revokeGrant(ctx, grant);
+  throw tokenError(400, 'invalid_grant', 'The refresh token is not valid');
 }
 
 // ---------- using tokens ----------
