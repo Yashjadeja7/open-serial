@@ -119,7 +119,7 @@ export function cancelForm({ local, csrf, flowId, app }) {
 
 // One way to pay, with the total, the fee and what reaches the author (monetization 11.1-11.2).
 export function optionBlock(o, { local, csrf, flowId, currency }) {
-  const head = `<p><strong>${h(o.title)}</strong>${o.kind ? ` <span class="small">· ${h(o.kind)}</span>` : ''}</p>${o.description ? `<p class="small">${h(o.description)}</p>` : ''}`;
+  const head = `<p><strong>${h(o.title)}</strong>${o.kind ? ` <span class="small">· ${h(o.kind)}</span>` : ''}</p>${o.description ? `<p class="small">${h(o.description)}</p>` : ''}${o.note ? `<p class="small">${h(o.note)}</p>` : ''}`;
   if (o.unavailable) return `<div class="option">${head}<p class="small">${h(o.unavailable)}</p></div>`;
   if (o.free) {
     return `<div class="option">${head}${form(local('/unlock/choose'), { csrf, flow: flowId, option: o.key }, `<button type="submit">${h(o.button)}</button>`)}</div>`;

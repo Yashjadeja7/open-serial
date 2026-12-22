@@ -269,6 +269,11 @@ export class Connect {
       if (o && o.includes && o.includes.includes('audio')) opt.kind += ', with narration';
 
       if (o && o.type === 'wait') {
+        // 2.1.7: chapters opened this way are borrowed; any time limit is shown before choosing.
+        const keep = novel.settings.waitKeep;
+        opt.note = keep
+          ? `Each chapter you open this way stays open for ${durationText(keep)}, and only while ${novel.authorName} offers this.`
+          : `Chapters you open this way stay open while ${novel.authorName} offers this.`;
         if (!reader) opt.unavailable = 'Sign in to use this: the waiting time is kept with your account.';
         else {
           const next = waitNext(grants, o, now);

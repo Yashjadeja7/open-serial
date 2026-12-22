@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { sha256 } from './secure.mjs';
 import { checkSplits } from './money.mjs';
+import { parseDuration } from './durations.mjs';
 
 const DEFAULT_LEVELS = [
   { level: 1, label: 'Supporter', when: 'paid' },
@@ -64,6 +65,7 @@ const isDir = (p) => {
 
 function novelSettings(n, resolveDir, where) {
   checkSplits(n.splits, where);
+  if (n.wait_keep != null && !parseDuration(n.wait_keep)) throw new Error(`${where}: "wait_keep" must be an ISO 8601 duration, such as "P7D"`);
   return {
     locked: n.locked ? resolveDir(n.locked) : null,
     pictures: n.pictures ? resolveDir(n.pictures) : null,

@@ -425,6 +425,7 @@ test('free after waiting: needs an account, one chapter per 23 hours (§2 wait)'
   try {
     const b = new Browser(h);
     let s = await startFlow(h, b, { action: 'unlock', entry: 'c2' });
+    assert.match(s.page.text, /Chapters you open this way stay open while Ada Quill offers this\./, 'borrowed, said before choosing (2.1.7)');
     const reg = await register(b, s.page, { email: 'waiter@example.com' });
     assert.match(reg.text, /Unlock for free/);
     const done = await b.submit(reg, '/unlock/choose', {}, { match: { option: 'offer:wait' } });
@@ -445,6 +446,28 @@ test('free after waiting: needs an account, one chapter per 23 hours (§2 wait)'
   } finally {
     await h.close();
   }
+});
+
+test('free after waiting with a time limit: shown before the reader picks a chapter, then applied (2.1.7)', async () => {
+  const site = H.makeSite();
+  const novels = { '/novel.json': { locked: `${site.priv}/texts`, pictures: site.priv, audio: `${site.priv}/audio`, wait_keep: 'P7D' } };
+  const h = await H.startHost({ site, config: H.makeConfig(site, { siteOverrides: { novels } }) });
+  try {
+    const b = new Browser(h);
+    const s = await startFlow(h, b, { action: 'unlock', offer: 'wait' });
+    assert.match(s.page.text, /Each chapter you open this way stays open for 7 days, and only while Ada Quill offers this\./, 'shown before any chapter is picked');
+    const e = await startFlow(h, b, { action: 'unlock', entry: 'c2' });
+    const reg = await register(b, e.page, { email: 'limited@example.com' });
+    assert.match(reg.text, /stays open for 7 days/);
+    const done = await b.submit(reg, '/unlock/choose', {}, { match: { option: 'offer:wait' } });
+    const url = (await swapCode(h, { code: codeFrom(done, e.state).code, verifier: e.pkce.verifier })).json().private;
+    assert.deepEqual(lockedIds(await privateCopy(h, url)), ['c2']);
+    h.clock.advance(7 * 24 * 3600 * 1000);
+    assert.deepEqual(lockedIds(await privateCopy(h, url)), [], 'gone after the time shown');
+  } finally {
+    await h.close();
+  }
+  assert.throws(() => H.makeConfig(site, { siteOverrides: { novels: { '/novel.json': { wait_keep: 'a week' } } } }), /wait_keep/);
 });
 
 test('refunds take the purchase out of the private copy (§8)', async () => {
