@@ -73,7 +73,6 @@ Done since the last update: the whole loop now runs in a real browser as a test 
 
 1. **Real money**: finish and test a payment adapter for a service that supports split payments (the Stripe one is an untested sketch). Needs a payment account, so it's the owner's call.
 2. **The ideas** in [ideas.md](ideas.md), starting with AI rights the author controls, then the spoiler-safe reading companion and character pages.
-3. Update the website (`site/`) to show the new features, and the README test counts.
 
 ## Known issues
 
