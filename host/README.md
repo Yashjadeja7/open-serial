@@ -15,7 +15,7 @@ you finish and test a real payment adapter (see [Real money](#real-money)).
 | The connect flow: unlock, gift, restore, sign in; client info, exact `return_to`, PKCE S256, single-use 10-minute codes, the token address | [monetization §7](../spec/5-monetization.md) | `lib/connect.mjs` |
 | Every way to pay: single entries, bundles, whole book, subscription tiers, passes, free after waiting, tips, gifts, sale prices, author-wide memberships | [monetization §2–§4](../spec/5-monetization.md) | `lib/access.mjs`, `lib/sales.mjs` |
 | Fees shown before paying; gross, fee and net recorded per sale; revenue splits | [monetization §11–§12](../spec/5-monetization.md) | `lib/money.mjs` |
-| Personal links and private copies; owned vs borrowed; refunds; `free_on` | [monetization §6, §8](../spec/5-monetization.md) | `lib/links.mjs` |
+| Personal links and private copies; owned vs borrowed; refunds; `free_on`; owned chapters kept when the author deletes or moves them | [monetization §6, §8, 2.1.3a, 6.9](../spec/5-monetization.md) | `lib/links.mjs` |
 | Stopping a leaked link, Restore, recovery codes, tracing marks, leak warnings | [monetization §9](../spec/5-monetization.md), [identity §5](../spec/7-identity-and-rights.md) | `lib/links.mjs`, `lib/admin.mjs` |
 | Comments: paging, paragraph comments, two-level threads, spoilers, likes, reports, supporter levels, moderation | [community §2, §5](../spec/4-community.md) | `lib/comments.mjs` |
 | Author-reported numbers | [community §4.3](../spec/4-community.md) | `lib/admin.mjs` |
@@ -64,6 +64,10 @@ folders per novel in `novels` (see the example configuration), for example to re
 chapters are served only to readers who may open a chapter that uses them.
 
 `GET /admin/api/overview` lists locked chapters the host has no text for.
+
+The author app empties the private folder on each publish, so a chapter you delete loses its text
+there too. The host keeps its own copy of every locked chapter someone has bought (its entry and
+text, in the store), so its owners keep it (see [Notes for Release Candidate 2](#notes-for-release-candidate-2)).
 
 ## Set up your novel
 
@@ -216,7 +220,7 @@ folder.
 | `sites[].origin` | | `https://my-novel.example` (`http://` only for localhost) |
 | `sites[].public` | | The export folder for this address |
 | `sites[].private` | none | A private folder laid out like the public one (see above) |
-| `sites[].novels["/path/novel.json"]` | | Per novel: `locked`, `pictures`, `audio` folders; `splits`; `tracing` (`false`, or `{ "pairs": [["toward","towards"]] }`); `wait_keep` (ISO duration a waited-for entry stays open) |
+| `sites[].novels["/path/novel.json"]` | | Per novel: `locked`, `pictures`, `audio` folders; `splits`; `tracing` (`false`, or `{ "pairs": [["toward","towards"]] }`); `wait_keep` (ISO 8601 duration a waited-for entry stays open, like `"P7D"`; shown on the connect page) |
 | `sites[].splits` | 100% to the first author | Revenue split per sale: `[{ "name", "role", "share" }]`, shares add up to 100 |
 | `sites[].levels` | Supporter (paid), Subscriber | Supporter levels: `{ "level", "label", "when" }`, `when` = `paid`, `subscriber`, `book`, `tier:N`, `sales:N` |
 | `sites[].author_emails` | | Accounts shown as the author in comments |
@@ -250,12 +254,16 @@ GET /unlock?action=unlock|gift|restore|signin&novel=<public novel address>
 ```
 
 `unlock` needs `entry` or `offer` (with `entry`, every way to get it is shown, including free after
-waiting); `gift` needs a giftable `offer`. The browser comes back to
-`return_to?state=…&code=…` (or `&error=cancelled`). Then, within 10 minutes and once:
+waiting; with the wait offer alone, the reader picks the chapter; with both, it goes straight to
+that chapter, 7.11); `gift` needs a giftable `offer`. The browser comes back to
+`return_to?state=…&code=…`, or `&error=cancelled` (the reader cancelled) or `&error=failed` (the host
+can't complete it: a gift already used, a chapter or offer no longer there, payments down; the page
+says why first, 7.10). If your client info can't be loaded or doesn't list `return_to`, nothing
+goes back to you: the reader sees an error page. Then, within 10 minutes and once:
 
 ```
-POST /unlock/token        (JSON or form)
-{ "code", "client_id", "return_to", "code_verifier", "private"?: "<the personal link you already have>" }
+POST /unlock/token        Content-Type: application/x-www-form-urlencoded   (JSON is accepted too, 7.8)
+code=…&client_id=…&return_to=…&code_verifier=…[&private=<the personal link you already have>]
 
 → 200 { "private": "https://my-novel.example/r/<secret>/novel.json" }         unlock, restore
 → 200 { "access_token": "…", "token_type": "Bearer", "expires_in": 2592000 }  signin (this host only)
@@ -268,8 +276,9 @@ and you get the same link back (7.4). A gift link opens the connect page; add yo
 `return_to`, `state` and PKCE parameters to it, and the reader who accepts gets `{ "private" }`.
 
 **Personal links** ([§6](../spec/5-monetization.md)): `GET /r/<secret>/novel.json` is the private
-copy (entries the reader may open, each with `content: "<id>.md"`, and `reader` with `level`,
-`label`, `since`, `subscription { offer, until }`, `wait_until`). `GET /r/<secret>/<id>.md` is the
+copy (entries the reader may open, each with `content: "<id>.md"`; owned chapters the author
+deleted, marked `"removed": true` (6.9), after the others; and `reader` with `level`, `label`,
+`since`, `subscription { offer, until }`, `wait_until`). `GET /r/<secret>/<id>.md` is the
 text, `…/audio/<id>.mp3` the narration, `…/images/…` pictures. A stopped link answers `410
 { "error": "link_stopped" }` (offer Restore); a link that was joined into another answers `301` to
 the new one.
@@ -333,13 +342,15 @@ not.
 
 ## Records
 
-Keys in the store (values are JSON): `link:<id>` personal links with their grants and purchases,
+Keys in the store (values are JSON): `link:<id>` personal links with their grants and purchases
+(bundles and books list the entries they covered),
 `lsec:<sha256 of secret>` and `lacct:…` to find them, `lrec:<sha256 of recovery code>`,
 `sale:<id>`, `sco:`/`spay:` payment ids, `gift:<sha256 of code>`, `reader:<id>` accounts,
 `email:<site>:<sha256 of email>`, `session:`/`token:`/`flow:`/`code:` (expire by themselves),
 `comment:<id>`, `thread:<novel>:<entry>`, `rl:` rate limits, `cnt:` daily view and download counts
 (no reader or address is recorded), `seen:` keyed hashes of network addresses per link and day, kept two
-days (for leak warnings).
+days (for leak warnings), `kept:<novel>` the owned locked entries as last published and
+`ktext:<novel>:<entry>` their text (so owners keep chapters the author deletes; no reader data).
 
 The JSON-file store keeps one file per key prefix in the data folder, writes a temporary file and
 renames it (a crash leaves the old or the new file, never half), and writes each file one at a
@@ -364,6 +375,35 @@ compare-and-swap and counters, so many function copies can run at once.
   codes, the token address, personal links, comments, likes, reports and the admin API.
 - The admin token is never stored, only its sha256. Personal link addresses are never logged.
 - Locked text never sits in a public folder; a private folder inside the public one is refused.
+
+## Notes for Release Candidate 2
+
+What changed in the host for [RC2](../spec/CHANGES.md), with the tests that check it:
+
+- **Deleted chapters stay with their owners (monetization 6.9, §8).** When a chapter someone bought
+  (on its own, or in a bundle or the whole book) leaves the public copy, it stays in their private
+  copy marked `"removed": true`, with its fields as last published and its `content` link, and its
+  text keeps working (with that reader's tracing marks). Borrowed chapters (subscriptions, passes,
+  waiting) leave with it; a refund takes it away like any other purchase. The host keeps the text
+  from the moment a chapter is bought or first opened by an owner. Public files never say
+  `removed`. Tests: `owned`.
+- **Bundles keep what they covered (2.1.3a).** A volume bundle covers chapters added to the volume
+  later; chapters it covered stay owned if the author moves them to another volume. New buyers get
+  what the volume holds now. Tests: `owned`.
+- **Free after waiting (2.1.7, 7.11).** Before the reader picks a chapter, the page says that
+  chapters opened this way stay open only while the author offers it, and for how long when
+  `wait_keep` is set. The wait offer alone lets the reader pick the chapter. Tests: `connect`.
+- **`error=failed` (7.10).** See the connect section above. A declined card still stays on the page.
+  Tests: `connect`.
+- **The token request is a form (7.8).** The tests, including the end-to-end one, send a form; JSON
+  still works. Tests: `connect`, `interop/tests/host.test.mjs`.
+- **Locked text from the author app.** The author app now writes `connect`, `comments` and `reported`
+  into `novel.json`, and the locked chapters, with cleaned pictures, into `workspace/private/<host>/`
+  ([Where your files go](#where-your-files-go)).
+
+Limits: the host keeps a removed chapter's text, not its pictures, which are served only while
+they are still in the private folder. A chapter added to a bundle's volume and then moved or deleted
+before its owner's app fetched the private copy isn't remembered for that owner.
 
 ## Not done yet
 
