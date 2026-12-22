@@ -9,7 +9,8 @@
 //   POST /unlock/allow      explicit OK for signin and restore; accept a gift; "I already have it"
 //   POST /unlock/recover    restore with a recovery code (readers who never signed in, 7.6)
 //   POST /unlock/continue   after the recovery code was shown
-//   POST /unlock/cancel     back to the app with error=cancelled
+//   POST /unlock/cancel     back to the app with error=cancelled, or error=failed when the host
+//                           can't complete the request (7.10; the page says why first)
 //   POST /unlock/signin, /unlock/register, /unlock/signout
 //   POST /unlock/token      the token address (connect.token): code -> { private } / { access_token } / { gift_link }
 //   POST /unlock/webhook    payment service notifications
@@ -120,8 +121,9 @@ export class Connect {
     ctx.res.end(ctx.method === 'HEAD' ? undefined : bytes);
   }
 
-  errorPage(ctx, status, message, flow = null) {
-    const back = flow && flow.client ? P.cancelForm({ local: ctx.local, csrf: this.csrfToken(ctx), flowId: flow.id, app: flow.client }) : '';
+  // `failed`: the request can't be completed (7.10), so going back tells the app error=failed.
+  errorPage(ctx, status, message, flow = null, { failed = false } = {}) {
+    const back = flow && flow.client ? P.cancelForm({ local: ctx.local, csrf: this.csrfToken(ctx), flowId: flow.id, app: flow.client, failed }) : '';
     this.sendPage(ctx, status, { title: 'Something went wrong', body: `<h1>Something went wrong</h1>${P.errorBox(message)}${back}`, flow });
   }
 
@@ -146,7 +148,8 @@ export class Connect {
     } catch (err) {
       if (!(err instanceof HttpError)) throw err;
       if (err.status === 429) ctx.res.setHeader('Retry-After', String(err.retryAfter || 60));
-      return this.errorPage(ctx, err.status, err.description || err.message);
+      // Errors that carry a flow are ones the host gave up on, for an app it trusts (7.10).
+      return this.errorPage(ctx, err.status, err.description || err.message, err.flow || null, { failed: Boolean(err.flow) });
     }
     return false;
   }
@@ -164,14 +167,13 @@ export class Connect {
     return this.host.store.put(`flow:${flow.id}`, flow, { ttlMs: FLOW_TTL });
   }
 
-  // Step 1: check the request and remember it.
+  // Step 1: check the request and remember it. The app is checked first: if its client info can't
+  // be loaded or doesn't list return_to, nothing ever goes back to that address (7.10). Once the
+  // app is trusted, a request the host can't complete shows why, then goes back with error=failed.
   async start(ctx) {
     await this.host.limiter.check('connect', ctx.ip, 60, MINUTE);
     const q = Object.fromEntries(ctx.query);
     const action = q.action;
-    if (!ACTIONS.has(action)) throw new HttpError(400, 'invalid_request', 'Unknown action. It must be unlock, signin, restore or gift.');
-    const novel = ctx.catalog.novelBySelf(q.novel || '');
-    if (!novel) throw new HttpError(404, 'unknown_novel', 'That novel is not on this site.');
 
     let client = null;
     if (q.client_id || q.return_to) {
@@ -188,34 +190,50 @@ export class Connect {
       throw new HttpError(400, 'invalid_request', 'Signing in is for apps: open this page from a reader app.');
     }
 
-    const flow = { id: `fl_${randomSecret(15)}`, site: ctx.site.origin, browser: sha256(this.browserId(ctx)), created: iso(this.host.now()), action, novel: novel.self, novelPath: novel.path, client, stage: 'choose' };
+    const flow = { id: `fl_${randomSecret(15)}`, site: ctx.site.origin, browser: sha256(this.browserId(ctx)), created: iso(this.host.now()), action, client, stage: 'choose' };
     if (client) Object.assign(flow, { state: q.state, code_challenge: q.code_challenge });
+    const giveUp = (status, code, message) => this.giveUp(flow, status, code, message);
+    if (!ACTIONS.has(action)) throw await giveUp(400, 'invalid_request', 'Unknown action. It must be unlock, signin, restore or gift.');
+    const novel = ctx.catalog.novelBySelf(q.novel || '');
+    if (!novel) throw await giveUp(404, 'unknown_novel', 'That novel is not on this site.');
+    Object.assign(flow, { novel: novel.self, novelPath: novel.path });
     if (action === 'unlock' || action === 'gift') {
       if (q.gift && action === 'unlock') {
         const gift = await this.host.store.get(`gift:${sha256(q.gift)}`);
-        if (!gift || gift.site !== ctx.site.origin || gift.novel !== novel.self) throw new HttpError(404, 'unknown_gift', 'This gift link is not valid.');
-        if (gift.status !== 'active' || gift.redeemed) throw new HttpError(410, 'gift_used', 'This gift has already been used.');
+        if (!gift || gift.site !== ctx.site.origin || gift.novel !== novel.self) throw await giveUp(404, 'unknown_gift', 'This gift link is not valid.');
+        if (gift.status !== 'active' || gift.redeemed) throw await giveUp(410, 'gift_used', 'This gift has already been used.');
         flow.gift = gift.id;
       } else {
         if (q.entry) {
           const e = novel.byId.get(q.entry);
-          if (!e) throw new HttpError(404, 'unknown_entry', 'That chapter is not in this novel.');
+          if (!e) throw await giveUp(404, 'unknown_entry', 'That chapter is not in this novel.');
           flow.entry = e.id;
         }
         if (q.offer) {
           const o = this.findOffer(ctx, novel, q.offer);
-          if (!o) throw new HttpError(404, 'unknown_offer', 'That offer is not available.');
+          if (!o) throw await giveUp(404, 'unknown_offer', 'That offer is not available.');
           flow.offer = o.id;
         }
-        if (!flow.entry && !flow.offer) throw new HttpError(400, 'invalid_request', 'Say what to unlock: an entry or an offer.');
+        if (!flow.entry && !flow.offer) throw await giveUp(400, 'invalid_request', 'Say what to unlock: an entry or an offer.');
         if (action === 'gift') {
           const o = flow.offer && this.findOffer(ctx, novel, flow.offer);
-          if (!o || !o.giftable) throw new HttpError(400, 'not_giftable', 'This can’t be given as a gift.');
+          if (!o || !o.giftable) throw await giveUp(400, 'not_giftable', 'This can’t be given as a gift.');
         }
       }
     }
     await this.saveFlow(flow);
     return redirect(ctx.res, 303, ctx.local(`/unlock?flow=${flow.id}`));
+  }
+
+  // The host can't complete this request (7.10). For an app it trusts, the flow is kept (as
+  // "failed") so the error page can send the reader back with error=failed. Returns the error to throw.
+  async giveUp(flow, status, code, message) {
+    const err = new HttpError(status, code, message);
+    if (flow && flow.client) {
+      await this.saveFlow({ ...flow, stage: 'failed', failure: { status, message } });
+      err.flow = flow;
+    }
+    return err;
   }
 
   // An offer of this novel, or an author-wide offer (monetization 2.4) of a verified author.
@@ -226,8 +244,12 @@ export class Connect {
   }
 
   novelOf(ctx, flow) {
-    const novel = ctx.catalog.novelAt(flow.novelPath);
-    if (!novel) throw new HttpError(404, 'unknown_novel', 'That novel is no longer on this site.');
+    const novel = flow.novelPath ? ctx.catalog.novelAt(flow.novelPath) : null;
+    if (!novel) {
+      const err = new HttpError(404, 'unknown_novel', 'That novel is no longer on this site.');
+      if (flow.client) err.flow = flow;
+      throw err;
+    }
     return novel;
   }
 
@@ -329,7 +351,8 @@ export class Connect {
     return this.render(ctx, flow);
   }
 
-  async render(ctx, flow, { error = null, status = 200 } = {}) {
+  async render(ctx, flow, { error = null, status = 200, failed = false } = {}) {
+    if (flow.stage === 'failed') return this.errorPage(ctx, (flow.failure && flow.failure.status) || 410, (flow.failure && flow.failure.message) || 'This can’t be completed.', flow, { failed: true });
     if (flow.stage === 'paid') return this.finish(ctx, flow);
     if (flow.stage === 'done') return this.sendPage(ctx, 200, { title: 'Done', body: '<h1>All done</h1><p class="done">You can close this page.</p>' });
     const novel = this.novelOf(ctx, flow);
@@ -337,7 +360,7 @@ export class Connect {
     const csrf = this.csrfToken(ctx);
     const base = { local: ctx.local, csrf, flowId: flow.id };
     const who = P.whoBox({ app: flow.client, action: flow.action, novelTitle: novel.data.title, siteHost: ctx.site.host });
-    const cancel = P.cancelForm({ ...base, app: flow.client });
+    const cancel = P.cancelForm({ ...base, app: flow.client, failed });
     const title = h(novel.data.title);
     let body;
 
@@ -357,7 +380,7 @@ export class Connect {
       body += cancel;
     } else if (flow.gift) {
       const gift = await this.host.store.get(`gift:${flow.gift}`);
-      if (!gift || gift.status !== 'active' || gift.redeemed) return this.errorPage(ctx, 410, 'This gift has already been used.', flow);
+      if (!gift || gift.status !== 'active' || gift.redeemed) return this.errorPage(ctx, 410, 'This gift has already been used.', flow, { failed: true });
       body = `<h1>A gift for you: ${h(gift.title)}</h1><p>From <em>${title}</em> by ${h(novel.authorName)}.</p>${who}${P.errorBox(error)}`;
       body += P.accountBox({ ...base, reader, purpose: 'Signing in keeps the gift with your account, so you can restore it on any device.' });
       body += P.form(ctx.local('/unlock/allow'), { csrf, flow: flow.id }, '<button type="submit">Accept the gift</button>') + cancel;
@@ -376,7 +399,8 @@ export class Connect {
       body += P.accountBox({ ...base, reader, purpose: 'Signing in keeps all your purchases together, lets you restore them on a new device, and lets you comment.' });
       body += P.currencyNav({ currencies, currency, local: ctx.local, flowId: flow.id });
       body += `<div class="box"><h2>${flow.action === 'gift' ? 'Choose the gift' : 'Ways to get it'}</h2>${options.length ? options.map((o) => P.optionBlock(o, { ...base, currency })).join('') : '<p>Nothing can be bought here right now.</p>'}${notes.map((n) => `<p class="small">${h(n)}</p>`).join('')}</div>`;
-      body += cancel;
+      // Nothing to choose: the reader can't fix that here, so going back is error=failed (7.10).
+      body += options.length ? cancel : P.cancelForm({ ...base, app: flow.client, failed: true });
     }
     return this.sendPage(ctx, status, { title: `${novel.data.title}: ${flow.action}`, body, flow });
   }
@@ -420,9 +444,10 @@ export class Connect {
     return redirect(ctx.res, 303, ctx.local(`/unlock?flow=${flow.id}`));
   }
 
-  async cancel(ctx, flow) {
+  async cancel(ctx, flow, fields = {}) {
     await this.host.store.del(`flow:${flow.id}`);
-    if (flow.client) return redirect(ctx.res, 303, this.returnUrl(flow, { error: 'cancelled' }));
+    const why = flow.stage === 'failed' || fields.why === 'failed' ? 'failed' : 'cancelled';
+    if (flow.client) return redirect(ctx.res, 303, this.returnUrl(flow, { error: why }));
     return this.sendPage(ctx, 200, { title: 'Cancelled', body: '<h1>Cancelled</h1><p>Nothing was charged. You can close this page.</p>' });
   }
 
@@ -489,7 +514,8 @@ export class Connect {
       });
     } catch (e) {
       await this.host.sales.fail(sale.id, e.message);
-      return this.render(ctx, flow, { error: 'The payment service could not start the payment. Please try again later.', status: 502 });
+      // Payments are down: the reader may try again, or go back to the app with error=failed (7.10).
+      return this.render(ctx, flow, { error: 'The payment service could not start the payment. Please try again later.', status: 502, failed: true });
     }
     await this.host.sales.setCheckout(sale, checkout.checkoutId);
     flow.stage = 'paying';
@@ -552,7 +578,7 @@ export class Connect {
       flow.result = { reader: reader.id };
     } else if (flow.gift) {
       flow.result = await this.redeemGift(ctx, flow, novel, reader);
-      if (flow.result.error) return this.render(ctx, { ...flow, result: undefined }, { error: flow.result.error, status: 410 });
+      if (flow.result.error) return this.errorPage(ctx, 410, flow.result.error, flow, { failed: true });
     } else {
       if (!reader) return this.render(ctx, flow, { error: 'Sign in first.', status: 401 });
       const { link, refused } = await this.host.links.linkForAccount(ctx.site, novel, reader.id);

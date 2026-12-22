@@ -420,6 +420,83 @@ test('gifts: the buyer gets a single-use gift link; the first to open it gets th
   }
 });
 
+test('7.10: when the host can’t complete a request it says why, then goes back with error=failed; never to an unchecked address', async () => {
+  const h = await H.startHost();
+  try {
+    const backToApp = (page) => H.formsIn(page.text).find((f) => f.action.endsWith('/unlock/cancel'));
+    const failedBack = async (b, page, state) => {
+      assert.equal(backToApp(page).fields.why, 'failed');
+      assert.match(page.text, /Go back to Test Reader/);
+      const back = codeFrom(await b.submit(page, '/unlock/cancel'), state);
+      assert.equal(back.error, 'failed');
+      assert.equal(back.code, null);
+    };
+
+    // A gift link already used.
+    const giver = new Browser(h);
+    const s = await startFlow(h, giver, { action: 'gift', offer: 'book' });
+    const paid = await H.payWithCard(giver, await giver.submit(s.page, '/unlock/choose', {}, { match: { option: 'offer:book' } }));
+    const giftLink = (await swapCode(h, { code: codeFrom(paid, s.state).code, verifier: s.pkce.verifier })).json().gift_link;
+    const withApp = (state) => {
+      const g = new URL(giftLink);
+      const p = H.pkce();
+      for (const [k, v] of Object.entries({ client_id: CLIENT_ID, return_to: RETURN_TO, state, code_challenge: p.challenge, code_challenge_method: 'S256' })) g.searchParams.set(k, v);
+      return h.url(g.href);
+    };
+    const first = new Browser(h);
+    const second = new Browser(h);
+    const firstPage = await first.go(withApp('one'));
+    const secondPage = await second.go(withApp('two'));
+    let ok = await first.submit(firstPage, '/unlock/allow');
+    if (/Your recovery code/.test(ok.text)) ok = await first.submit(ok, '/unlock/continue');
+    assert.ok(codeFrom(ok, 'one').code);
+    const lost = await second.submit(secondPage, '/unlock/allow');
+    assert.equal(lost.status, 410, 'both opened it; the second to accept is too late');
+    assert.match(lost.text, /already been used/);
+    await failedBack(second, lost, 'two');
+    const third = new Browser(h);
+    const late = await third.go(withApp('three'));
+    assert.equal(late.status, 410);
+    await failedBack(third, late, 'three');
+
+    // A chapter that isn't in the novel, and one nobody can buy.
+    for (const [entry, status, text] of [['gone', 404, /not in this novel/], ['c1', 200, /Nothing can be bought here/]]) {
+      const b = new Browser(h);
+      const f = await startFlow(h, b, { action: 'unlock', entry });
+      assert.equal(f.page.status, status);
+      assert.match(f.page.text, text);
+      await failedBack(b, f.page, f.state);
+    }
+
+    // Payments are down: the reader may try again here, or go back with error=failed.
+    const start = h.host.adapter.createCheckout;
+    h.host.adapter.createCheckout = async () => {
+      throw new Error('service unavailable');
+    };
+    const b = new Browser(h);
+    const f = await startFlow(h, b, { action: 'unlock', entry: 'c2' });
+    const down = await b.submit(f.page, '/unlock/choose', {}, { match: { option: 'entry' } });
+    assert.equal(down.status, 502);
+    assert.match(down.text, /could not start the payment/);
+    assert.ok(H.formsIn(down.text).some((x) => x.action.endsWith('/unlock/choose')), 'the ways to pay are still there');
+    h.host.adapter.createCheckout = start;
+    await failedBack(b, down, f.state);
+
+    // An app whose client info doesn't list the return address is never sent anywhere.
+    const p = H.pkce();
+    const bad = await new Browser(h).go(H.connectUrl(h, { action: 'unlock', novel: H.NOVEL, entry: 'gone', client_id: CLIENT_ID, return_to: 'https://evil.example/catch', state: 'x', code_challenge: p.challenge, code_challenge_method: 'S256' }));
+    assert.equal(bad.status, 400);
+    assert.match(bad.text, /did not list this return address/, 'the app is checked before anything else');
+    assert.equal(backToApp(bad), undefined);
+    assert.ok(!bad.text.includes('evil.example'), 'no link or form leads there');
+    const noApp = await startFlow(h, new Browser(h), { action: 'unlock', entry: 'gone' }, { client: false });
+    assert.equal(noApp.page.status, 404);
+    assert.equal(backToApp(noApp.page), undefined, 'without an app there is nowhere to go back to');
+  } finally {
+    await h.close();
+  }
+});
+
 test('free after waiting: needs an account, one chapter per 23 hours (§2 wait)', async () => {
   const h = await H.startHost();
   try {

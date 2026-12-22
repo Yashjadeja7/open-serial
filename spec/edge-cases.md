@@ -178,8 +178,8 @@ Unusual situations, what should happen, which rule says so, and which test check
 | Gift link opened in a reader app | App checks it is the novel's `connect.page`, adds its own client info and PKCE, gets `{ "private" }` | monetization 7.7.1 | host `connect` (gifts) |
 | Token request sent as a form or as JSON | Form always accepted; JSON accepted too | monetization 7.8 | host `connect` (both); interop `host` (JSON) |
 | Host sign-in token expires | `401`; the app signs in again (no refresh tokens in 1.0) | monetization 7.9, community 2.5.4 | host `comments` (401 without a token) |
-| Declined card | Stays on the host's page to try again; `error=failed` only when the host gives up | monetization 7.10 | host `connect` (declined, then paid; cancel) |
-| Unknown app or unlisted return address | Error page, no redirect | monetization 7.10 | host `connect`; provider `oidc` (same rule for sign-in) |
+| Declined card | Stays on the host's page to try again; `error=failed` only when the host gives up | monetization 7.10 | host `connect` (declined, then paid; cancel; gift already used, unknown or unsellable chapter, payments down: `failed`) |
+| Unknown app or unlisted return address | Error page, no redirect | monetization 7.10 | host `connect` (checked before anything else, no link or form to it); provider `oidc` (same rule for sign-in) |
 | Free-after-waiting asked for with `entry`, or `entry` plus the wait offer | Both reach the wait route; the wait offer alone asks which chapter | monetization 7.11, 2.1.7 | host `connect` |
 | Free-after-waiting used again too soon | Refused until the interval has passed; needs an account | monetization §2 | host `access`, `connect` |
 | Subscription tier lower than the chapter's tier | Not unlocked | monetization 2.1.4 | host `access` |

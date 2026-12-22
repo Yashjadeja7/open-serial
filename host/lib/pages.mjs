@@ -113,7 +113,10 @@ export function accountBox({ reader, csrf, flowId, local, required, purpose }) {
   return `<div class="box">${intro}${signin}<h2>New here?</h2>${register}${close}</div>`;
 }
 
-export function cancelForm({ local, csrf, flowId, app }) {
+// Back to the app. `failed` (monetization 7.10): the host can't complete the request and the reader
+// can't fix it on the page, so the app hears error=failed rather than error=cancelled.
+export function cancelForm({ local, csrf, flowId, app, failed = false }) {
+  if (failed && app) return form(local('/unlock/cancel'), { csrf, flow: flowId, why: 'failed' }, `<button class="secondary" type="submit">Go back to ${h(app.name)}</button>`);
   return form(local('/unlock/cancel'), { csrf, flow: flowId }, `<button class="secondary" type="submit">Cancel${app ? ` and go back to ${h(app.name)}` : ''}</button>`);
 }
 
