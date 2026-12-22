@@ -80,7 +80,7 @@ for (const [kind, open] of Object.entries(STORES)) {
       const page = await s.call('GET', `/${typed}`);
       assert.equal(page.status, 200);
       assert.match(page.text, new RegExp(`type="application/vnd.openserial\\+json" href="https://clubs.example/c/${c.code}/"`));
-      assert.match(page.text, /http-equiv="refresh" content="0;url=https:\/\/reader\.example\/#\/join\//);
+      assert.match(page.text, /http-equiv="refresh" content="0;url=https:\/\/reader\.example\/#\/join\?c=/);
     }
     const qr = await s.call('GET', `/c/${c.code}/qr.svg`);
     assert.match(qr.headers.get('content-type'), /svg/);

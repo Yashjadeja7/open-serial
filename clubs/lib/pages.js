@@ -7,7 +7,7 @@ const spaced = (code) => `${code.slice(0, 3)} ${code.slice(3)}`;
 const STYLE = `body{margin:0;min-height:100vh;background:#fff;color:#111;font:1.0625rem/1.5 system-ui,sans-serif}main{max-width:36rem;margin:0 auto;padding:15vh 1.5rem 4rem}h1{font-size:clamp(2.25rem,9vw,3.75rem);line-height:1;letter-spacing:-.03em;margin:0 0 1rem}h2{font-size:1.125rem;margin:2rem 0 .25rem}p{margin:0 0 1rem}a{color:inherit}.go{display:inline-block;background:#ffe02e;color:#111;font-weight:700;text-decoration:none;padding:.9rem 1.5rem;border-radius:.75rem}a:focus-visible{outline:3px solid #111;outline-offset:3px}.join{background:#ffe02e}.join .go{background:#111;color:#fff}`;
 const page = (title, body, { head = '', cls = '' } = {}) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>${head}<style>${STYLE}</style></head><body class="${cls}"><main>${body}</main></body></html>`;
 
-const appLink = (config, address) => `${config.reader}#/join/${encodeURIComponent(address)}`;
+const appLink = (config, address) => `${config.reader}#/join?c=${encodeURIComponent(address)}`;
 
 function invitePage({ club, total, items, address, link, config }) {
   const go = appLink(config, address);
