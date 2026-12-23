@@ -3,6 +3,6 @@
   "kind": "signature",
   "key": "https://yashjadeja7.github.io/open-serial/demo/bram-stoker/author.json#main",
   "algorithm": "ed25519",
-  "signature": "VhaKZgN4ddNAOmMaNPChoUnmZExHxqx-80W6ivovwDgBoT0rkH4MyxJm-yoy93Wg2TtK13w-h0aKdjjv-KGNAg",
-  "signed": "2026-12-22T20:17:57Z"
+  "signature": "g8qla2P2xFArlCcnKRlfIXaS_adqNFp50FnvalwsG5nZSCo1c38Sm_vnqcCNLknSKEzUYtOhF0WdqPfqIq7sDg",
+  "signed": "2026-12-23T22:26:23Z"
 }

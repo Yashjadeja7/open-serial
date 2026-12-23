@@ -3,6 +3,6 @@
   "kind": "signature",
   "key": "https://yashjadeja7.github.io/open-serial/demo/mary-shelley/author.json#main",
   "algorithm": "ed25519",
-  "signature": "nuIXVCO6kJOFZVitbaWu7Rfz7XSKaqiawowx4oy2CkTWx2JzOXfBHKC14rfUKEvcN8VhDH4j2DHFYxyrT9n3Dw",
-  "signed": "2026-12-22T20:17:57Z"
+  "signature": "qbpTLWC0tFD5ioxmR0Ci_7-JQ66I6BW5yadhdziUKkQfm6OHD4VSfBymY38wMMnKsKqDIcZ3XiQ2Paf_7BqYCw",
+  "signed": "2026-12-23T22:26:23Z"
 }

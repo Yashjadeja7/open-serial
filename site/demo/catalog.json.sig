@@ -3,6 +3,6 @@
   "kind": "signature",
   "key": "https://yashjadeja7.github.io/open-serial/demo/catalog-maintainer.json#main",
   "algorithm": "ed25519",
-  "signature": "RrQfqRlmqjsbDMtq_yFKy8qZFHCz2Jq4RwJLbWPh7GAVrpW0fbubMTEcaDxYVIZH3s64hs5OEpMcuRar-WRTCw",
-  "signed": "2026-12-22T20:17:57Z"
+  "signature": "zX26i76tE-5VKfP3YLapCwQ7DPkOiW4rS4C07VlXQ7VO1WV649J_Ze78CCZ6V0a2M3mIdfCVDbBVYmizQsGeCQ",
+  "signed": "2026-12-23T22:26:23Z"
 }

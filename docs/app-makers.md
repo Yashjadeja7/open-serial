@@ -1,8 +1,22 @@
 # Building a reader app
 
-A practical, step-by-step guide. The [spec](../spec/README.md) has the exact rules; [terms](../spec/terms.md) explains the jargon.
+The whole path, step by step, from opening a novel to paid chapters. The [spec](../spec/README.md) has the exact rules, and [terms](../spec/terms.md) explains the words.
 
-**No permission, API key or account is needed to build an app.** Novels are plain files on the web.
+**No permission, API key or account is needed to build an app.** Novels are plain files on the web. In a hurry? [Build a reader in one page of code](build-a-reader.md) gets you to the first level today.
+
+## Three levels
+
+Stop at any of them: each one is a useful app ([readers §1](../spec/3-readers.md#1-what-every-reader-app-must-do)).
+
+| Level | Your readers can | Steps |
+|---|---|---|
+| **Opens** | Read any free novel from its link | 1 to 4 |
+| **Keeps** | Follow novels, keep their place, read offline, take everything to another app | 5 and 6 |
+| **Unlocks** | Buy chapters, open personal links and gifts | 8 |
+
+Accounts, comments, reviews and checking seals (steps 7, 9 and 10) are extras you can add at any level that makes sense for them.
+
+**Meeting something above your level?** Say so in plain words and offer what you can do, such as the free chapters. Never show an error ([readers 1.2](../spec/3-readers.md#1-what-every-reader-app-must-do)).
 
 ## What this repo gives you
 
@@ -12,7 +26,8 @@ A practical, step-by-step guide. The [spec](../spec/README.md) has the exact rul
 | Text test vectors | [`tests/vectors/serial-markdown.json`](../tests/vectors/serial-markdown.json) | Prove your text renderer matches everyone else's |
 | Reference code (plain JavaScript) | [`tools/lib/`](../tools/lib/) | Use it directly, or read it as an exact description |
 | Example files | [`examples/`](../examples/) | Test data covering every feature |
-| Validator | `node tools/validate.js <folder>` | Check your own test files |
+| Checker for a folder | `node tools/validate.js <folder>` | Check your own test files |
+| Checker for an address | `node tools/check-address.js <address>`, or [the page](https://yashjadeja7.github.io/open-serial/check/) | When a real novel won't open: is it you or the website? |
 
 | Reference file | Gives you |
 |---|---|
@@ -20,7 +35,8 @@ A practical, step-by-step guide. The [spec](../spec/README.md) has the exact rul
 | `offers.js` | `unlockOptions` (every way to get a locked chapter), `pickPrice`, `onSale` |
 | `share.js` | `shareLink`, `parseShareLink`, `followLink`, `parseFollowLink`, `quoteAllowed` |
 | `library-merge.js` | `mergeLibraries`, `isRead` |
-| `integrity.js` | `hash`, `verifySignatureFile` (with key pinning) |
+| `integrity.js` | `hash`, `verifySignatureFile` (with key pinning), `newKeysAccepted` |
+| `find-paragraph.js`, `moves.js` | Where a comment belongs after an edit, and whether a move is confirmed |
 | `rules.js`, `schemas.js` | Every check the validator does |
 
 ---
@@ -37,6 +53,7 @@ JSON:
   private == true        → a personal link: fetch its "public" address too;
                            check both are on the same host (else refuse);
                            follow the PUBLIC address and store the personal link as "private"
+                           (below the level "Unlocks": say what it is, and open "public"
   kind == "author"       → show the author's novels
   kind is novel / book / articles / documents → a novel
   anything else          → "This link isn't supported"
@@ -51,7 +68,7 @@ spec doesn't start with "1." → "This novel needs a newer version of the app"
 Title, cover (with `cover_alt`), summary, authors, status, rating, warnings, `rights`, links, and notices as news.
 
 - Hide `adult` novels (and unknown ratings) unless the reader opted in.
-- **Verified author:** show the badge only if the author profile lists this novel too ([core 8.2](../spec/1-core.md#8-author-profiles-one-author-many-books)).
+- **Who it's by:** link to the author's profile only if that profile lists this novel too ([core 8.2](../spec/1-core.md#8-author-profiles-one-author-many-books)).
 - A big **Follow** button. Never show "RSS", "feed" or "JSON".
 
 ## Step 3: The chapter list
@@ -109,6 +126,7 @@ After you add a story to a club, fetch its catalog again past any cache, or the 
 - Store follows as in [`library.json`](../spec/3-readers.md#5-library-export-and-import), keyed by the **public** address.
 - Library home: **Continue reading**, **New chapters**, **Unlocked**.
 - Check followed novels at most every 15 minutes, with caching headers. Respect `Retry-After`; back off on errors.
+- `upcoming` says when the next chapter is planned: "Next chapter Sunday, 6 pm". Drop it quietly when the time passes and nothing came ([core 3.7](../spec/1-core.md#37-whats-coming-upcoming-and-schedule)).
 - "New" means entry ids you haven't seen. Ignore revisions unless `major`.
 - Moves: follow `moved_to` and redirects for reading, but switch the follow only when confirmed; otherwise ask the reader ([core 13.2](../spec/1-core.md#132-moving)).
 - **Export and Import**: import merges, never replaces.
@@ -116,12 +134,13 @@ After you add a story to a club, fetch its catalog again past any cache, or the 
 - Register as a handler for `web+openserial:` links if your platform allows.
 
 - **Bookmarks, highlights, notes and shelves** are stored in the Library (`annotations`, `shelves`) so they move with the reader. Find highlights again after edits with `findQuote` ([readers §11–12](../spec/3-readers.md#11-bookmarks-highlights-and-notes)).
-- Show `license` in plain words and a link to `rights_contact` if present. Never describe "verified" as a real identity ([identity and rights](../spec/7-identity-and-rights.md)).
+- Show `license` in plain words and a link to `rights_contact` if present. A seal says "from the same person as before". Never say it proves who wrote the story ([identity and rights](../spec/7-identity-and-rights.md)).
 
-*You now have a complete basic reader app.* Everything below is optional.
+*Your app now "Keeps".* Everything below is optional.
 
 ## Step 7: Accounts and sync
 
+- Publish your client info first ([step 8](#step-8-buying-and-signing-in-at-author-hosts), number 1): the provider reads it instead of asking you to register.
 - Sign in with OpenID Connect at the provider's `issuer`. Ask for `openserial:library-private` only if the reader wants paid links synced, and `openserial:reviews` only if you post reviews; then read the granted `scope` ([readers 6.3.1](../spec/3-readers.md#6-accounts-one-login-across-apps-optional)).
 - The ID token comes straight from the provider over HTTPS, so you may rely on that; if you check its signature, support `ES256` and `RS256` and use the algorithm of the provider's published key (readers 6.1.1).
 - Refresh tokens change at every use: refresh from one place at a time (one tab, under a lock), and save the new refresh token first (readers 6.7).
@@ -130,13 +149,24 @@ After you add a story to a club, fetch its catalog again past any cache, or the 
 
 ## Step 8: Buying and signing in at author hosts
 
-1. Publish your [client info](../spec/5-monetization.md#7-the-connect-flow) file listing your return addresses.
+1. Publish your **client info**, a small public file that says who your app is. Its address is your `client_id` everywhere: for hosts, and for account services too ([readers 6.1.2](../spec/3-readers.md#6-accounts-one-login-across-apps-optional)). There is no other registration. Send it with `Access-Control-Allow-Origin: *`.
+
+   ```json
+   {
+     "spec": "1.0",
+     "kind": "client",
+     "client_id": "https://your-app.example/openserial-client.json",
+     "name": "Your App",
+     "return_to": ["https://your-app.example/"]
+   }
+   ```
 2. Open the **system browser** at `connect.page` with `action`, `novel`, `entry`/`offer`, `client_id`, `return_to`, `state` and a PKCE challenge.
 3. On return: check `state`; `POST` to `connect.token`, as a form (`application/x-www-form-urlencoded`, [monetization 7.8](../spec/5-monetization.md#7-the-connect-flow)), with `code`, `client_id`, `return_to`, `code_verifier`, and the reader's existing personal link (if any). `error=cancelled` is the reader's choice; `error=failed` deserves a short message (7.10).
 4. Store the returned `private` link in the follow (with `private_updated`), or the host's own `access_token` for comments: send it only to that host, and sign in again when it answers `401` (no refresh tokens, 7.9).
 5. Personal link answers 401/403/410 → "Your access link stopped working" + **Restore**. (404: retry later.)
 6. Keep owned chapters readable offline; remove borrowed ones when the private copy drops them (unless the host is gone).
 7. Never log or share personal links.
+8. Next to anything the reader pays for every month, show **Manage or cancel**: open `connect.manage`, or `connect.page` if there is none ([monetization 13.6](../spec/5-monetization.md#13-seeing-changing-and-cancelling-what-you-pay-for)). `subscription.renews` says when the next payment is, `null` means it ends.
 
 **Try it against a real host.** The [reference author host](../host/README.md#for-app-makers-the-addresses-and-what-they-answer) runs the whole flow in test mode (card `4242 4242 4242 4242`). Its token address answers exactly:
 
@@ -152,7 +182,7 @@ A gift link opens the connect page: check it is the novel's own `connect.page`, 
 
 ## Step 9: Comments and reviews
 
-- Comments only if the novel has `comments`. Posting needs the host's own token (step 8, `action=signin`). Hide spoilers. Show a paragraph comment at the end if the revision doesn't match.
+- Comments only if the novel has `comments`. Posting needs the host's own token (step 8, `action=signin`). Hide spoilers. When the chapter was edited since, find the paragraph again by its `quote` ([`find-paragraph.js`](../tools/lib/find-paragraph.js)), and show the comment at the end of the chapter only if it is gone.
 - With the reference host: `POST {api}` answers `201` with the comment; likes answer `200 { "id", "likes", "liked" }`; reports `202 { "reported": true }`; delete `204`. Replies to replies come back attached to the first comment (two levels).
 - Reviews: post to the reader's provider (scope `openserial:reviews`); edit and delete at the review's own `id` address. Read from providers you know, by the novel's address; `?novel_id=` also finds reviews written under older addresses, but count a review only if its `novel` is one of the novel's own or confirmed-moved addresses ([community 3.2.8](../spec/4-community.md#32-rules)).
 
@@ -175,6 +205,6 @@ A gift link opens the connect page: check it is the novel's own `connect.page`, 
 ## Testing your app
 
 1. Serve [`examples/`](../examples/) locally with any static file server, and map the `.example` addresses to it.
-2. Run the text vectors.
+2. Run the test cases in [`tests/vectors/`](../tests/vectors/). They are plain JSON, so they work in any language: chapter text, links, merging two Libraries, ways to unlock, signatures and moves.
 3. Feed your app broken files: [`tests/`](../tests/) shows dozens of ways files go wrong.
 4. Use [edge-cases.md](../spec/edge-cases.md) as your QA checklist. Every "Spec only" row is a test your app should have.

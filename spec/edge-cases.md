@@ -240,6 +240,20 @@ Unusual situations, what should happen, which rule says so, and which test check
 | Rights contact that isn't https or mailto | Error | identity 4.5 | new-fields |
 | Picture with GPS location in its metadata | Removed by the author tool before publishing | identity 2.5 | Spec only (author app) |
 | Verified shown as "real name" | Not allowed | identity 2.3 | Spec only |
+| Neither `license` nor `rights` | Apps don't suggest that anything is allowed | identity 4.2.1 | Spec only |
+| The same story twice, and the copy has the earlier `published` date | The dates in the files count for nothing; a person decides, with dates others recorded | identity 4.6 | clubs (waits for a person) |
+| A listed novel suddenly has another seal | Held back; a person sees both. Never dropped or accepted without a word | identity 4.6.1 | clubs (changed seal) |
+| Dated receipt for another file; without a fingerprint | Warning; error | identity 4.8 | new-fields `W_PROOF_OTHER_FILE`, schema |
+| Dated receipt for the version before the last edit | Fine | identity 4.8 | new-fields |
+| `ai` says nothing about training | "The author hasn't said", never yes | identity 6.1.1 | Spec only |
+| `ai` says no to everything, and the reader is blind | Screen reader and read-aloud still work | identity 6.1.3 | Spec only |
+| `"made": { "text": "human" }` | "The author says: written by a person". Not a badge, not checked | identity 6.2.2 | Spec only |
+| Host keeps its logs for years | Not allowed to use them to follow one reader; addresses go within 30 days | identity 1.1 | Spec only |
+| Author picks a Creative Commons license | The tool first says that it can't be taken back for copies already out there | identity 4.2.2 | Spec only (writing tool) |
+| `"training": false` and CC0 together | The tool points out that the license already gave it away | identity 6.1.5 | Spec only (writing tool) |
+| Author with a pen name sends a copyright notice | Warned first: it needs a real name and often reaches the copier | identity 7.5 | Spec only (writing tool) |
+| Value from a later version in `ai` or `made`; `"no"` instead of `false` | Valid; error | identity §6 | new-fields (5 cases) |
+| Somebody copied a story | List, then host, then search engine, then lawyer; the tool prepares the letter and never sends it | identity §7 | Spec only (writing tool) |
 
 ## Bookmarks, highlights and shelves
 
@@ -309,20 +323,6 @@ Cross-app checks (the author app publishes, the reader app reads) are in [`inter
 | Linked chapter or picture missing; broken JSON | Error | rules (validator) |
 | Signed novel without `updated` | Error | integrity |
 | All examples | Pass; 3 verified; 1 signed | rules, integrity |
-| Neither `license` nor `rights` | Apps don't suggest that anything is allowed | identity 4.2.1 | Spec only |
-| The same story twice, and the copy has the earlier `published` date | The dates in the files count for nothing; a person decides, with dates others recorded | identity 4.6 | clubs (waits for a person) |
-| A listed novel suddenly has another seal | Held back; a person sees both. Never dropped or accepted without a word | identity 4.6.1 | clubs (changed seal) |
-| Dated receipt for another file; without a fingerprint | Warning; error | identity 4.8 | new-fields `W_PROOF_OTHER_FILE`, schema |
-| Dated receipt for the version before the last edit | Fine | identity 4.8 | new-fields |
-| `ai` says nothing about training | "The author hasn't said", never yes | identity 6.1.1 | Spec only |
-| `ai` says no to everything, and the reader is blind | Screen reader and read-aloud still work | identity 6.1.3 | Spec only |
-| `"made": { "text": "human" }` | "The author says: written by a person". Not a badge, not checked | identity 6.2.2 | Spec only |
-| Host keeps its logs for years | Not allowed to use them to follow one reader; addresses go within 30 days | identity 1.1 | Spec only |
-| Author picks a Creative Commons license | The tool first says that it can't be taken back for copies already out there | identity 4.2.2 | Spec only (writing tool) |
-| `"training": false` and CC0 together | The tool points out that the license already gave it away | identity 6.1.5 | Spec only (writing tool) |
-| Author with a pen name sends a copyright notice | Warned first: it needs a real name and often reaches the copier | identity 7.5 | Spec only (writing tool) |
-| Value from a later version in `ai` or `made`; `"no"` instead of `false` | Valid; error | identity §6 | new-fields (5 cases) |
-| Somebody copied a story | List, then host, then search engine, then lawyer; the tool prepares the letter and never sends it | identity §7 | Spec only (writing tool) |
 
 ## Comments and numbers
 

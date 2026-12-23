@@ -163,8 +163,8 @@ A rule that no program follows yet is only a good intention. As of 23 December 2
 | Seals, checking copies | Yes | **Yes.** Changing keys: only in tests |
 | Catalogs, clubs | [Club service](../clubs/README.md) | **Yes** |
 | Sign-in, sync, reviews | [Account service](../provider/README.md) | In tests. No public service runs yet |
-| Publishing from an account | [Account service](../provider/README.md) | Being built |
-| Analytics from the host | [Host](../host/README.md) | Being built |
+| Publishing from an account, with chapters that come out by themselves | [Account service](../provider/README.md) | **Yes, on test servers:** writing app and account service. No public service runs yet |
+| Analytics from the host or the account | [Host](../host/README.md), [account service](../provider/README.md) | **Yes, on test servers:** writing app and account service |
 | Moving with your readers | Rules and test cases | Readers' side partly; no writing tool makes a move yet |
 | Next chapter, `ai`, `made`, dated receipts, recovery seal, comment quotes and counts, `connect.manage` | Schemas, checker, tests | **Not yet** (new in rc.3) |
 | Reading signals | Schema, examples, tests | **Not yet** |

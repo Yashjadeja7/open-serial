@@ -3,6 +3,6 @@
   "kind": "signature",
   "key": "https://yashjadeja7.github.io/open-serial/demo/arthur-conan-doyle/author.json#main",
   "algorithm": "ed25519",
-  "signature": "sfl-VkISGat39uSFi_qYpkxK3x3uxcxLV5U8my_2tIYFTowId-tpXpw8z-fNhFP1zP5IOeNrHY0lMGGBRWqoBw",
-  "signed": "2026-12-22T20:17:57Z"
+  "signature": "nNjA0JhVmQVSwCu-03b0PQFLPxsOITLjYRJ4PIfHkprLFppQYrKGe28nE38uciPFuN3Z2iqmZarh794BV9hoBA",
+  "signed": "2026-12-23T22:26:23Z"
 }

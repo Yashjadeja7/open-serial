@@ -37,7 +37,7 @@ Asha is reading *The Salt Lantern* in her reader app. Chapter 4 is early access.
 3. She pays with a card or bank transfer and is sent back to her app.
 4. Chapter 4 opens. Next Sunday, chapter 5 is already unlocked for her, because her subscription covers it.
 5. She gets a new phone. She signs in on the checkout page (**Restore**), and everything she unlocked is back.
-6. She stops subscribing. Chapters she **bought** stay hers forever; chapters she only **borrowed** through the subscription lock again, unless they've turned free by then.
+6. She stops subscribing, with **Manage or cancel** next to the subscription. Chapters she **bought** stay hers forever; chapters she only **borrowed** through the subscription lock again, unless they've turned free by then.
 
 She never typed card details into a reader app, and she can switch apps tomorrow without losing anything.
 
@@ -115,6 +115,7 @@ None of these needs rights to anyone's novel.
 
 - **What are coins?** A prepaid balance readers top up and spend across authors. The format supports coin prices today, but running a coin wallet means holding readers' money, which may need financial approval (in India, rules for prepaid payment instruments). It waits for legal advice; real-money prices work without it.
 - **Why not charge ₹2 per chapter?** Card and bank fees make tiny payments expensive or impossible. Bundles, day passes, subscriptions or coins solve it.
+- **How do readers cancel?** On the author's own page, in no more steps than it took to subscribe, and without giving a reason. Apps show a button that opens it, and say when the next payment is due ([monetization §13](../spec/5-monetization.md#13-seeing-changing-and-cancelling-what-you-pay-for)).
 - **Refunds and chargebacks?** The host handles them under its own policy and the law. A refunded purchase is removed from the reader's access; nothing else changes.
 - **Taxes and payouts?** The host and payment service handle payouts, and tax rules depend on the country (prices are tax-inclusive). Check with an accountant.
 - **What if a host shuts down?** Readers keep the chapters they bought (they're saved in their app), and the author moves to another host and takes their readers along.
@@ -126,13 +127,13 @@ None of these needs rights to anyone's novel.
 
 | Part | Status |
 |---|---|
-| Prices, offers and every earning route in the format | ✅ In the spec, fully tested |
-| Setting prices and offers | ✅ In the author app |
-| Showing every way to unlock a chapter | ✅ In the reader app |
-| Tracing leaked paid chapters | ✅ Reference tool |
-| **Checkout page, personal links, comments, author dashboard API** | ✅ [Reference author host](../host/README.md): every offer type, gifts, restore, refunds, fees and splits recorded; tested end to end with both apps; runs on a server, Docker, Vercel or Netlify |
-| **Taking real money and paying authors** | ⏳ Test mode only: the payment adapter for a real service (a Stripe sketch exists) still has to be finished and tested |
-| Coin wallet | ❌ Waiting for legal advice |
+| Prices, offers and every earning route in the format | **Works** |
+| Setting prices and offers | **Works**, on the writing desk |
+| Showing every way to unlock a chapter | **Works**, in Serial Reader |
+| Finding out who leaked a paid chapter | **Works**, as a tool for hosts |
+| Checkout page, personal links, comments, sales figures | **Works with test cards**, on the example [author host](../host/README.md): every kind of offer, gifts, getting purchases back, refunds, fees |
+| Taking real money and paying authors | **Not yet.** The connection to a payment service has to be finished and tested |
+| A coin wallet for every author | **Not started.** It waits for legal advice |
 
 ---
 

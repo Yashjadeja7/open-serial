@@ -1,30 +1,32 @@
-# Publish the website (site/) to GitHub Pages: https://yashjadeja7.github.io/open-serial/
+# Build the website and publish it to GitHub Pages: https://yashjadeja7.github.io/open-serial/
 #
-# The demo novels, reading list and catalog are not kept up by hand: every run builds them again from the
-# author app's examples with its own publish step. It runs when the website changes and once a day, so a
-# chapter scheduled in an example comes out (or leaves early access) on its day, and a novel added to the
-# author app's examples/ appears in Serial Reader's Home and Discover by itself.
+# The pages are made from the Markdown of the spec (spec/) and the guides (docs/), so changing a rule or a
+# guide changes the website. The demo novels, reading list and catalog aren't kept up by hand either: every
+# run builds them again from the author app's examples with its own publish step. It runs when something the
+# website is made of changes, and once a day, so a chapter scheduled in an example comes out (or leaves
+# early access) on its day, and a novel added to the author app's examples/ appears in Serial Reader's Home
+# and Discover by itself.
+#
+# A broken link stops the build, and the website that is already up stays as it is. On a pull request the
+# website is only built, never published.
 name: Website
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'tools/**', '.github/workflows/pages.yml']
+    paths: &made-from ['spec/**', 'docs/**', 'schema/**', 'examples/**', 'tools/**', 'tests/**', 'site/**', 'package.json', 'package-lock.json', '.github/workflows/pages.yml']
+  pull_request:
+    paths: *made-from
   schedule:
     - cron: '23 18 * * *'
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,9 +42,31 @@ jobs:
         working-directory: open-serial
       - run: node site/build-demo.mjs
         working-directory: open-serial
-      - uses: actions/configure-pages@v5
+      - name: Test the website's builder
+        run: node --test site/tests/*.test.mjs
+        working-directory: open-serial
+      # Only for the number on the page for developers. tests.yml decides whether the tests are fine; when one
+      # fails here, the website is published without a number.
+      - name: Count the tests
+        run: npm test > tests.txt 2>&1 || true
+        working-directory: open-serial
+      - run: node site/build.mjs --tests tests.txt
+        working-directory: open-serial
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with:
-          path: open-serial/site
+          path: open-serial/site/dist
+  publish:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
       - id: deployment
         uses: actions/deploy-pages@v4

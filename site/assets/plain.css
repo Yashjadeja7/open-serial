@@ -1,0 +1,12 @@
+/* For the small pages that stand on their own: the smallest novel and the demo's checkout. */
+@font-face { font-family: Figtree; src: url(fonts/figtree.woff2) format('woff2'); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: Bricolage; src: url(fonts/bricolage.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
+:root { color-scheme: light dark; --bg: #fff; --ink: #111; --muted: #5f5f64; --line: #e3e3df; --mint: #86f0b4; }
+@media (prefers-color-scheme: dark) { :root { --bg: #101013; --ink: #f5f5f2; --muted: #a9a9b2; --line: #303037; } }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 38rem; padding: 3.5rem 20px; background: var(--bg); color: var(--ink); font: 1.0625rem/1.6 Figtree, system-ui, sans-serif; }
+h1 { font: 800 clamp(2rem, 7vw, 2.9rem)/1.05 Bricolage, Figtree, sans-serif; letter-spacing: -.03em; margin: 0 0 1rem; text-wrap: balance; }
+a { color: inherit; text-underline-offset: .18em; }
+.muted { color: var(--muted); }
+.go { display: inline-block; margin: .6rem .8rem .6rem 0; padding: .8rem 1.3rem; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 650; text-decoration: none; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
