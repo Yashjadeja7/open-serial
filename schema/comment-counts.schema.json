@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openserial.example/schema/1/comment-counts.schema.json",
+  "title": "Open Serial comment counts (v1.0)",
+  "description": "How many comments an entry has, per paragraph, so an app can show the bubbles without loading every comment: GET {api}/counts?entry=<id>. See spec/4-community.md §2.4.",
+  "type": "object",
+  "required": ["spec", "kind", "total"],
+  "properties": {
+    "spec": { "$ref": "novel.schema.json#/$defs/specVersion" },
+    "kind": { "const": "comment-counts" },
+    "entry": { "$ref": "novel.schema.json#/$defs/id", "description": "Missing: the comments about the whole novel." },
+    "total": { "type": "integer", "minimum": 0, "description": "All comments on the entry, replies included, deleted ones not." },
+    "paragraphs": {
+      "type": "object",
+      "description": "Paragraph number -> comments on it, replies included. Numbers are for the entry as it is now.",
+      "propertyNames": { "pattern": "^[1-9][0-9]{0,5}$" },
+      "additionalProperties": { "type": "integer", "minimum": 1 }
+    }
+  }
+}

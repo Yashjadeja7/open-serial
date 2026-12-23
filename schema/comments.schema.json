@@ -45,6 +45,12 @@
             "minimum": 1,
             "description": "The entry revision the paragraph number refers to."
           },
+          "quote": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "The first 200 characters of the paragraph as plain text, so the comment finds its place again after an edit."
+          },
           "parent": {
             "type": "string",
             "description": "id of the comment this replies to."

@@ -1,6 +1,6 @@
 # Open Serial 1.0 *(release candidate)*
 
-> **Status:** Release Candidate 2, 2026-12-17. The design is complete and the file formats are fully tested (547 automated tests for the standard and its reference servers, plus end-to-end tests between the reader app, the author app, the reference author host and the reference account provider). RC2 settles the questions those servers raised ([changes since RC1](CHANGES.md)); every change is a clarification or an addition, so RC1 files stay valid. Behaviour that still needs a running app (marked "Spec only" in [edge cases](edge-cases.md)) will be tested in the reader apps. After that, and once no breaking changes have been needed, this becomes **1.0 final**.
+> **Status:** Release Candidate 3, 2026-12-23. Files made for rc.1 and rc.2 stay valid. What changed, and what building two apps taught us: [changes](CHANGES.md). What already works between real programs, and what is only written down: [below](#what-is-proven-and-what-isnt).
 > **Working name:** "Open Serial" is a placeholder. **License:** spec CC BY 4.0, code Apache 2.0 ([LICENSING.md](../LICENSING.md)); implementing the standard is free for everyone.
 
 ## What this is
@@ -15,18 +15,48 @@ It works like podcasts in one way: **the author hosts the files, and any app can
 |---|---|---|
 | 1 | [Core](1-core.md) | The novel file, chapters, volumes, revisions, long novels, translations, author profiles, links, finding novels, hosting, moving |
 | 2 | [Chapter text](2-text.md) | Serial Markdown: the small formatting language for chapters and author notes |
-| 3 | [Readers](3-readers.md) | What reader apps do, the Library, sharing, accounts, sync, bookmarks, highlights, notes and shelves |
-| 4 | [Community](4-community.md) | Comments, reviews and popularity metrics |
+| 3 | [Readers](3-readers.md) | What reader apps do (three levels), the Library, sharing, accounts, sync, bookmarks, highlights, notes and shelves |
+| 4 | [Community](4-community.md) | Comments, reviews, popularity numbers, and an author's own analytics |
 | 5 | [Monetization](5-monetization.md) | Every way creators earn, how routes combine, private copies, the connect flow |
 | 6 | [Permanence](6-permanence.md) | Signatures, key pinning, permanent copies, peer-to-peer sharing |
-| 7 | [Identity and rights](7-identity-and-rights.md) | Pen names and anonymity, what can reveal an author, copyright and licenses, complaints, piracy and tracing |
-| 8 | [Discovery](8-discovery.md) | Catalogs, directories and search, standard lists (new, updated, popular, genres), announcements, fairness |
+| 7 | [Identity and rights](7-identity-and-rights.md) | Pen names and anonymity, what can reveal an author, copyright and licenses, piracy and tracing, AI, what to do when somebody copies a story |
+| 8 | [Discovery](8-discovery.md) | Catalogs, directories and search, standard lists (new, updated, popular, genres), announcements, fairness, clubs |
+| 9 | [Publishing](9-publishing.md) | Accounts for authors: a writing desk that travels, publishing with one press, chapters that come out by themselves, a locked copy of the seal |
 | | [Scenarios](scenarios.md) | Everyday situations for readers, authors and others, and how each is handled |
 | | [Edge cases](edge-cases.md) | Unusual situations, what should happen, and the test that checks each one |
 | | [Terms](terms.md) | Plain-words explanations of every technical term |
-| | [Changes since RC1](CHANGES.md) | What Release Candidate 2 clarified and added, notes for 2.0, and what's left open |
+| | [Changes](CHANGES.md) | What each release candidate changed and why, notes for 2.0, and what's left open |
 
 Practical guides: [how money works](../docs/earning.md), [FAQ](../docs/faq.md), [for app makers](../docs/app-makers.md) and [for authors](../docs/authors.md).
+
+## Where to start
+
+You don't have to read all of this. Most people need one page.
+
+| You want to | Read |
+|---|---|
+| Put a novel online | [The smallest novel](1-core.md#start-here-the-smallest-novel): two files |
+| Build a reading app | [Three levels](3-readers.md#1-what-every-reader-app-must-do). "Opens" is one page of rules. |
+| Build a writing tool | Core, then [publishing](9-publishing.md) if authors should be able to press one button |
+| Know what your copyright and your seal do | [Identity and rights §4](7-identity-and-rights.md#4-copyright-and-licensing) and [§7](7-identity-and-rights.md#7-when-somebody-copies-a-story) |
+
+### Levels
+
+A program says which level it reaches. Each level includes the one before.
+
+| Reading apps | What a reader can do |
+|---|---|
+| **Opens** | Read any free novel from its link |
+| **Keeps** | Follow novels, read offline, take the Library along |
+| **Unlocks** | Buy chapters, open personal links and gifts |
+
+| Websites with novels | What they need | Rules |
+|---|---|---|
+| **Files** | A novel file and its texts on any web host that lets web apps read them | [Core](1-core.md) §1–3 and 13.1, [chapter text](2-text.md) |
+| **Sealed** | The same, signed. Readers' apps can tell if anything was changed | [Permanence §3–4](6-permanence.md#3-fingerprints-hashes) |
+| **Host** | A server: selling chapters, comments, or numbers for the author. Any of them alone is fine | [Monetization](5-monetization.md), [community](4-community.md) |
+
+`node tools/check-address.js https://…` looks at a novel's address the way an app does, and says which of the first two it reaches and what's missing.
 
 ## How to read the rules
 
@@ -42,6 +72,9 @@ Rules are numbered (for example **core 5.3**) so tests, bug reports and apps can
 | **Reader app** | Shows novels, keeps the Library | Core, Chapter text, Readers |
 | **Account provider** *(optional)* | One sign-in and Library sync across apps | Readers §6–8 |
 | **Paid host** *(optional)* | Sells and delivers locked chapters | Monetization |
+| **Writing tool** | Turns an author's drafts into novel files | Core, Chapter text, Identity and rights, Publishing |
+| **Author's account service** *(optional)* | Keeps the desk and puts novels online | Publishing |
+| **Directory, club or catalog** *(optional)* | Lists novels so readers find them | Discovery |
 | **Mirror** *(optional)* | Keeps permanent copies when authors allow it | Permanence |
 
 One person or company can play several roles. No role needs anyone's permission: there is no central server and no registration.
@@ -55,7 +88,7 @@ One person or company can play several roles. No role needs anyone's permission:
 | `glossary.json`: characters, places, terms | `glossary` | [glossary](../schema/glossary.schema.json) |
 | `author.json`: an author's profile, novels, series, keys | `author` | [author](../schema/author.schema.json) |
 | `*.md`: chapter text | none | [2-text](2-text.md) |
-| `*.sig`: proof a file came from its author | `signature` | [signature](../schema/signature.schema.json) |
+| `*.sig`: a seal, which shows that a file is unchanged and who holds the same key as before | `signature` | [signature](../schema/signature.schema.json) |
 | `library.json`: a reader's Library | `library` | [library](../schema/library.schema.json) |
 | A shareable reading list | `list` | [list](../schema/list.schema.json) |
 | `/.well-known/openserial.json`: an account provider | `account-provider` | [provider](../schema/provider.schema.json) |
@@ -63,8 +96,13 @@ One person or company can play several roles. No role needs anyone's permission:
 | A catalog of novels; a directory's info; search results | `catalog`, `directory`, `search-results` | [catalog](../schema/catalog.schema.json), [directory](../schema/directory.schema.json), [search results](../schema/search-results.schema.json) |
 | An author's replies to reviews | `review-replies` | [review replies](../schema/review-replies.schema.json) |
 | Comments, reviews, popularity totals (API responses) | `comments`, `reviews`, `stats` | [comments](../schema/comments.schema.json), [reviews](../schema/reviews.schema.json), [stats](../schema/stats.schema.json) |
+| How many comments each paragraph has | `comment-counts` | [comment counts](../schema/comment-counts.schema.json) |
+| Reading signals; an author's analytics | `signals`, `analytics` | [signals](../schema/signals.schema.json), [analytics](../schema/analytics.schema.json) |
+| An author's desk; what they publish; what's online now; the locked copy of a seal | `desk`, `site`, `publish-status`, `locked-key` | [desk](../schema/desk.schema.json), [site](../schema/site.schema.json), [publishing status](../schema/publish-status.schema.json), [locked key](../schema/locked-key.schema.json) |
 
 Every JSON file starts with `"spec"` (version) and `"kind"` (file type).
+
+The schemas call themselves `https://openserial.example/schema/1/…` in `$id`. That's a name, not an address you can open: load them from the [`schema/`](../schema/) folder. They refer to each other by file name, so keep them in one folder.
 
 ---
 
@@ -94,23 +132,58 @@ Every JSON file starts with `"spec"` (version) and `"kind"` (file type).
 | glossary `type` | `term` | |
 | `direction` | Work it out from `language` | |
 | `mood`, `warnings` | Show the word as-is (moods: no music) | Free-text by design |
+| names in `ai` | Ignore that name. It never means yes | Only what the author said counts |
+| `made` values | Show nothing | Never guess how a story was made |
+| `proof` `type` | Show who made the receipt and when, without checking it | |
+| key `use` | Don't trust the key for signing novels | It was made for something else |
+| signal report `type` | The host ignores the report | |
+| analytics `unit` | Use `from` and `to` | |
 | `kind` (whole file) | Skip the file | |
 
 ---
 
-## Decisions still needed
+## What can change, and what can't
 
-None of these change the file format.
+**Fixed until 2.0:** every field, value and address in the nine parts, except for the short list below. That includes the technical names with "openserial" in them ([core 12.1.1](1-core.md#121-from-a-web-page)): the project may get another name one day, and they stay.
+
+**May still change a little** before 1.0 is final, because no two programs have used them together yet:
+
+- the reading signals ([community §6](4-community.md#6-reading-signals-from-apps-to-the-author)) and the parts of the analytics file that come from them;
+- the names inside `ai`, if the IETF's draft on AI preferences settles on others. Today's names would keep working.
+
+## What is proven, and what isn't
+
+A rule that no program follows yet is only a good intention. As of 23 December 2026:
+
+| Part | Reference code here | Between separate programs |
+|---|---|---|
+| Novel files, text, archives, translations, early access | Checker, parser, tests | **Yes:** reader app and writing app, [end to end](../interop/README.md) |
+| Library, export, merging | Yes | **Yes** |
+| Buying, gifts, restoring | [Host](../host/README.md) | **Yes, with test cards only.** No real money has moved |
+| Seals, checking copies | Yes | **Yes.** Changing keys: only in tests |
+| Catalogs, clubs | [Club service](../clubs/README.md) | **Yes** |
+| Sign-in, sync, reviews | [Account service](../provider/README.md) | In tests. No public service runs yet |
+| Publishing from an account | [Account service](../provider/README.md) | Being built |
+| Analytics from the host | [Host](../host/README.md) | Being built |
+| Moving with your readers | Rules and test cases | Readers' side partly; no writing tool makes a move yet |
+| Next chapter, `ai`, `made`, dated receipts, recovery seal, comment quotes and counts, `connect.manage` | Schemas, checker, tests | **Not yet** (new in rc.3) |
+| Reading signals | Schema, examples, tests | **Not yet** |
+| Instant updates (`push`), directories telling each other (`peers`), moods and music | Schemas | **Not yet** |
+
+**Before 1.0 is final** we want two things: a reading app at the level "Keeps" written by somebody else from this text alone, and one real novel moved between two hosts without losing its readers.
+
+## Decisions still needed
 
 | # | Decision | Who |
 |---|---|---|
-| 1 | **Final name** and web media type (`application/vnd.openserial+json` is a placeholder) | Project owner |
+| 1 | **Final name** of the project. The technical names inside files and links stay as they are | Project owner |
 | 2 | **Shared coin wallet:** whether one platform may hold readers' prepaid money | Project owner and a chartered accountant (RBI rules in India, similar elsewhere) |
 | 3 | **Tax on prices:** how GST/VAT is included and shown | Chartered accountant |
 | 4 | **Age checks** for adult novels | Lawyer |
 
 ## Changelog
 
+- **1.0-rc.3 (2026-12-23).** Easier to start with, a publishing part, numbers for authors, plain words about copyright and seals, and what building the apps taught us ([full list, with reasons](CHANGES.md)).
 - **After rc.2 (2026-12-22).** Additions from redesigning both apps: catalogs built by a program (discovery 2.7) and showing stories from live sources (discovery §9). How the two apps connect is written up in [connected apps](../docs/connected-apps.md).
 - **1.0-rc.2 (2026-12-17).** Questions from building the reference author host and account provider, settled ([full list](CHANGES.md)), all as clarifications or additions:
   - **Connect flow:** the token request is a form (JSON accepted too); sign-in tokens without refresh; `cancelled` vs `failed`; gift links; asking for a wait unlock; `entry` and `offer` together.

@@ -45,7 +45,7 @@ const listFiles = (dir, base = dir) => fs.readdirSync(dir, { withFileTypes: true
 test('pack: the host, the tools it needs, the site and the private folder; no dotfiles; no secrets', () => {
   const { out } = packed('vercel');
   const files = listFiles(out);
-  for (const f of ['vercel.json', 'package.json', 'api/host.mjs', 'host/lib/host.mjs', 'host/lib/serverless.mjs', 'host/lib/payments/test-adapter.mjs', 'tools/lib/offers.js', 'tools/lib/tracing.js', 'tools/lib/serial-markdown.js', 'site/novel.json', 'site/chapters/c1.md', 'private/texts/c2.md', 'private/audio/c4.mp3']) {
+  for (const f of ['vercel.json', 'package.json', 'api/host.mjs', 'host/lib/host.mjs', 'host/lib/analytics.mjs', 'host/lib/author-analytics.mjs', 'host/lib/serverless.mjs', 'host/lib/payments/test-adapter.mjs', 'tools/lib/offers.js', 'tools/lib/tracing.js', 'tools/lib/serial-markdown.js', 'site/novel.json', 'site/chapters/c1.md', 'private/texts/c2.md', 'private/audio/c4.mp3']) {
     assert.ok(files.includes(f), `${f} missing`);
   }
   assert.ok(!files.some((f) => f.startsWith('site/.')), 'the export marker and other dotfiles stay out');
@@ -101,7 +101,10 @@ test('Vercel: the packed function serves the novel, keeps private text private, 
   const copies = [nodeHandler({ baseDir: out, options }), nodeHandler({ baseDir: out, options })];
   let turn = 0;
   let useEntry = true;
-  const v = await vercelLike((req, res) => (useEntry ? entry.default(req, res) : copies[turn++ % 2](req, res)));
+  let onEnd = null;
+  // Just before the answer ends: afterwards, the next request may already have been counted.
+  const atEndOf = (res, fn) => { const end = res.end; res.end = function (...a) { fn(); return end.apply(this, a); }; };
+  const v = await vercelLike((req, res) => (onEnd && atEndOf(res, onEnd), useEntry ? entry.default(req, res) : copies[turn++ % 2](req, res)));
   try {
     const novel = await H.request(`${v.base}/novel.json`);
     assert.equal(novel.status, 200);
@@ -131,6 +134,24 @@ test('Vercel: the packed function serves the novel, keeps private text private, 
       assert.ok(b.jar.has('__Host-os-b'), 'secure cookie names on https');
       assert.ok(turn > 6, 'both copies answered');
     }
+
+    // Counting works across copies too, and is done before the answer ends (a function may be
+    // stopped right after it).
+    const month = new Date().toISOString().slice(0, 7);
+    const opens = () => [...fake.data].filter(([k]) => k.startsWith(`os:an-${month}:`)).flatMap(([, r]) => [...r.v]).filter(([name]) => name.endsWith(':open:c1')).reduce((n, [, v]) => n + Number(v), 0);
+    const atEnd = [];
+    onEnd = () => atEnd.push(opens());
+    const first = await H.request(`${v.base}/chapters/c1.md`);
+    await H.request(`${v.base}/chapters/c1.md`, { headers: { 'If-None-Match': first.headers.etag } });
+    await H.request(`${v.base}/chapters/c1.md`);
+    onEnd = null;
+    assert.deepEqual(atEnd, [1, 2, 3]);
+    const mine = await H.request(`${v.base}/analytics/?period=${month}`, { headers: { Authorization: `Bearer ${H.ADMIN_TOKEN}` } });
+    assert.equal(mine.status, 200, mine.text);
+    assert.equal(mine.json().chapters[0].opens, 3);
+    assert.equal(mine.json().unlocks[0].opened_unlock, 1);
+    assert.ok(!mine.json().unlocks.some((u) => 'bought' in u), 'left out while the month runs');
+    assert.equal((await H.request(`${v.base}/analytics/?period=${month}`)).status, 401);
   } finally {
     await v.close();
     for (const k of ['VERCEL', 'KV_REST_API_URL', 'KV_REST_API_TOKEN']) delete process.env[k];

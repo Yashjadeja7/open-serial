@@ -1,6 +1,6 @@
 {
   "name": "open-serial",
-  "version": "1.0.0-rc.2",
+  "version": "1.0.0-rc.3",
   "private": true,
   "description": "An open standard for web novels: spec, JSON Schemas, reference tools and test suite.",
   "license": "Apache-2.0 AND CC-BY-4.0",

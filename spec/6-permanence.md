@@ -6,10 +6,11 @@ An optional part of the spec for writing that should be **very hard to destroy, 
 
 **It can:**
 - Let anyone keep and share **exact copies** of a novel, when the author allows it.
-- Let readers **check that a copy is genuine, unaltered and current**, wherever it came from: a mirror, a peer-to-peer download, a USB stick.
+- Let readers **check that a copy has the same seal as before, is unchanged and is current**, wherever it came from: a mirror, a peer-to-peer download, a USB stick.
 - Keep a novel findable and readable when its website disappears, is blocked, or is forced offline.
 
 **It can't, and shouldn't pretend to:**
+- **Show who wrote it.** Anyone can make a seal and put it on anything, also on a stolen story. A seal says "the same person as last time, and nothing changed on the way". It never says "the real author" ([identity 4.4](7-identity-and-rights.md#4-copyright-and-licensing)).
 - **Guarantee forever.** A copy survives as long as someone keeps one. This makes keeping copies easy and checking them reliable; it can't force anyone to host anything.
 - **Copy paid chapters.** Only public parts can be copied.
 - **Override the author.** Copies need the author's explicit permission. This isn't a tool for spreading other people's work without consent.
@@ -43,6 +44,8 @@ A **hash** is a short fingerprint of a file's exact bytes: change one letter and
 
 ## 4. Signatures and key pinning
 
+*(For readers and authors we call a signature a **seal**: like the wax seal on a letter. Anyone can seal a letter, but only one person has this stamp.)*
+
 The author's **public** keys are in their profile; the matching secret keys never leave the author's hands:
 
 ```json
@@ -68,11 +71,30 @@ A signature sits next to the file it signs, at the same address plus `.sig` ([sc
 - **4.3 Changing keys.**
   - **Planned change:** add the new key to the profile, sign the updated profile itself (`author.json.sig`) with the **old** key, then mark the old key `revoked`. Apps that see a profile signed by a pinned key pin the new key too.
   - **Lost or stolen key:** add a new key and revoke the old one. Apps MUST NOT trust any signature by a revoked key, whatever its date (a thief could fake dates). They MUST NOT accept the new key silently either: they tell the reader ("This author's signing key changed. This can happen if they lost it.") and let them decide.
+  - **With a recovery seal** nobody has to be asked. The author makes a second key, marks it `"use": "recovery"` in the profile, and puts its secret part away on paper or on a stick. Its only job is to say which key comes next:
+    1. Apps remember recovery keys together with the main key: those in the profile when they first pin the author, and later ones only if a pinned main key signed the profile that adds them.
+    2. If the author's main key is lost or stolen, they take the recovery key out of the drawer, and sign a profile (`author.json.sig`) that names the new main key. Apps that remember that recovery key pin the new key without a warning.
+    3. A recovery key MUST NOT sign novels, and apps MUST refuse a novel signed by one.
+    4. A profile signed only by a main key can't take away a recovery key that an app remembers. *Why:* otherwise a thief who has the main key throws out the recovery key first.
+    5. Older apps don't know `use`. They warn about the new key, as before.
 - **4.4 No going back in time.** A signed novel file MUST have `updated`. Apps MUST NOT accept a copy whose `updated` is older than the newest version they've already seen.
-  *Why:* otherwise a mirror could serve an older, genuinely signed version: from before a correction, before `gone`, or before a key change.
+  *Why:* otherwise a mirror could serve an older version with a perfectly good seal: from before a correction, before `gone`, or before a key change.
 - **4.5 Keeping the secret key safe.** It never goes online or into the novel folder. Keep it offline and backed up, like a password. [`tools/seal.js`](../tools/seal.js) makes a key (`--new-key`), fills in every hash, and signs the novel in one step, and refuses to read a key file from inside the novel folder.
 - **4.6 Algorithms.** Ed25519 (a widely used, fast signature method) is the only one in 1.0. Later versions may add more; older apps then report "can't check" rather than "invalid".
+- **4.6.1 Four results, four sentences.** Apps MUST keep these apart:
+
+  | Result | What the app says |
+  |---|---|
+  | The seal fits, first time | "Sealed by its publisher." |
+  | The seal fits, and it's the pinned one | "Same seal as last time." |
+  | The seal doesn't fit, or a fingerprint is wrong | "This was changed after it was sealed." The app doesn't show the changed text as the novel. |
+  | It couldn't be checked: no connection, an unknown algorithm, no profile | "We couldn't check the seal just now." **Never** a word about tampering. |
+
+  A fitting seal made with a **new** key is a case of its own: 4.3 says what to tell the reader.
+
+  Apps MUST NOT say "genuine", "verified author", or that a seal shows who wrote the story.
 - **4.7 Not covered:** the cover, glossary, pictures and audio. Bundles carry them (§5.3).
+- **4.8** Test cases for apps in any language: [`tests/vectors/signatures.json`](../tests/vectors/signatures.json).
 
 ---
 
@@ -85,22 +107,25 @@ A signature sits next to the file it signs, at the same address plus `.sig` ([sc
   "allowed": true,
   "mirrors": [ "https://mirror.example/saltlantern/novel.json" ],
   "bundles": [ { "url": "salt-lantern.zip", "size": 482113, "updated": "…" } ],
-  "p2p": [ "magnet:?xt=urn:btih:…", "ipfs://bafy…" ]
+  "p2p": [ "ipns://k51qzi5uqu5d…" ]
 }
 ```
 
 - **5.1.1** `allowed: true` is the author's permission for anyone to keep and share **exact copies of the public files**. Without it, mirrors MUST NOT copy the novel.
+  - It's a promise that is hard to take back, so a tool MUST NOT set it unless the author chose it, and MUST say what it means first: "Anyone may keep and share your free chapters, unchanged. Copies that are already out there stay out there."
+  - `license` and `copies` can seem to disagree: "all rights reserved" next to "anyone may share exact copies". Both are true: the copy permission is an addition. So an app that shows the license MUST also show `copies.allowed` when it's `true` ("…but the author lets anyone share exact copies").
 - **5.1.2** `mirrors` serve the **same bytes** at the same relative paths: novel file, signature, archives, chapters.
 - **5.1.3** `bundles` are single downloadable files with everything (§5.3).
 - **5.1.4** `p2p` are peer-to-peer links to a bundle: BitTorrent "magnet" links or IPFS addresses. Apps that support them MAY use them; others ignore them.
+- **5.1.5 A bundle can't contain its own address.** A `magnet:` or `ipfs://` link is made from the bundle's contents, and the bundle contains the novel file. Write the link into the novel file, and the bundle changes, and so does the link: it never fits. So in the novel file `p2p` SHOULD hold only addresses that stay the same when the content changes (`ipns://`). A magnet link can go on the novel's web page, next to the download.
 
 ### 5.2 Reading from a copy
 
 When the novel's address fails for a long time, or is blocked or gone, apps that support permanence SHOULD try their cached copy, then `mirrors`, then `p2p`.
 
-- **5.2.1** Before showing anything from a copy **as genuine**, apps MUST check the signature against a **pinned** key (§4.2) and the no-going-back rule (§4.4), or check the hashes against a novel file they already trust.
-- **5.2.1a** A copy that can't be checked (unsigned, or the app has never seen the novel and is offline) MAY still be opened, but only with a clear warning ("We couldn't check this copy. It may have been changed.") and never labelled as genuine.
-- **5.2.2** Apps tell readers they're reading a copy ("Reading a verified copy. The original site is unavailable.").
+- **5.2.1** Before showing anything from a copy **without a warning**, apps MUST check the signature against a **pinned** key (§4.2) and the no-going-back rule (§4.4), or check the hashes against a novel file they already trust.
+- **5.2.1a** A copy that can't be checked (unsigned, or the app has never seen the novel and is offline) MAY still be opened, but only with a clear warning ("We couldn't check this copy. It may have been changed.") and never labelled as checked.
+- **5.2.2** Apps tell readers they're reading a copy ("You're reading a copy. It has the same seal as the original, which isn't available right now.").
 - **5.2.3** A copy keeps its original `self`. The mirror's address never becomes the novel's home ([core 2.2.2](1-core.md#22-the-self-rule)).
 
 ### 5.3 Bundles
@@ -109,7 +134,7 @@ A bundle is a **ZIP file** with the public files at the same relative paths as o
 
 - **5.3.1** A bundle MUST include the novel file, stored as `novel.json` at the top of the ZIP whatever its name on the host, its `.sig` if signed, all archives, and all public chapters with their pictures. It MUST NOT include private copies or locked content.
 - **5.3.1a** A bundle SHOULD also include the author's `author.json` (and its `.sig`, if signed) under `author/`, so an app that has never seen the novel can check the signature offline (pinning the key as usual). Pictures, the cover and audio in a bundle aren't covered by the signature: apps treat them as unchecked.
-- **5.3.2** A bundle is checked by its **contents**: the signed `novel.json` inside proves the archives and chapters through their hashes. (A bundle's own fingerprint can't be listed in the novel file, because that file is inside the bundle.)
+- **5.3.2** A bundle is checked by its **contents**: the signed `novel.json` inside vouches for the archives and chapters through their hashes. (A bundle's own fingerprint can't be listed in the novel file, because that file is inside the bundle.)
 - **5.3.3** Bundles are also the easy way to **back up** a novel, **move hosts**, and **read offline**.
 
 ### 5.4 Helping keep a novel alive
@@ -138,10 +163,12 @@ A writing tool can show an author their novel in a reader app **before anything 
 - **5.6.3** The reader app SHOULD ask the reader before opening a preview from a writing tool it wasn't set up to trust, and MAY refuse very large bundles (the reference reader app takes up to 50 MB).
 - **5.6.4** Browsers silently cut the link between the windows if either page sends `Cross-Origin-Opener-Policy: same-origin`. The reader app's preview page SHOULD send no such header (or `unsafe-none`); the writing tool MAY use `same-origin-allow-popups`, which keeps it.
 
+- **5.6.5** These message names, with their `open-serial/` in front, are permanent ([core 12.1.1](1-core.md#121-from-a-web-page)).
+
 *Why between windows?* Nothing is uploaded, so an author sees an unpublished novel exactly as readers will, and no server learns about it.
 
 ---
 
 ## 6. Edit history
 
-Each revision of a chapter MAY record the hash of the version before it (`revision.previous_hash`). That makes a chain, like git commits: anyone with old copies can prove which version came first and that nothing was quietly rewritten in between. For investigations and journalism, this shows exactly what changed and when. The format stores only the chain. Keeping the old texts is up to authors, mirrors and archivists.
+Each revision of a chapter MAY record the hash of the version before it (`revision.previous_hash`). That makes a chain, like git commits: anyone with old copies can check which version came first and that nothing was quietly rewritten in between. For investigations and journalism, this shows exactly what changed. *When* is still the author's word, unless someone else kept a dated copy or there's a dated receipt ([identity 4.8](7-identity-and-rights.md#4-copyright-and-licensing)). The format stores only the chain. Keeping the old texts is up to authors, mirrors and archivists.

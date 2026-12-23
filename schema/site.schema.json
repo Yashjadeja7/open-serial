@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openserial.example/schema/1/site.schema.json",
+  "title": "Open Serial site (v1.0)",
+  "description": "What a writing tool sends to put an author's files online: what readers see now and, sealed in advance, what they'll see from later dates. See spec/9-publishing.md §5.",
+  "type": "object",
+  "required": ["spec", "kind", "versions"],
+  "properties": {
+    "spec": { "$ref": "novel.schema.json#/$defs/specVersion" },
+    "kind": { "const": "site" },
+    "versions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 60,
+      "description": "The first is what readers see now, so it has no 'from'. Each later one replaces all files at its 'from', soonest first.",
+      "prefixItems": [{ "$ref": "#/$defs/files", "properties": { "from": { "const": null } } }],
+      "items": { "$ref": "#/$defs/files", "required": ["from"], "properties": { "from": { "$ref": "novel.schema.json#/$defs/datetime" } } }
+    }
+  },
+  "$defs": {
+    "files": {
+      "type": "object",
+      "required": ["files"],
+      "properties": {
+        "from": { "description": "When readers start to see this version." },
+        "files": { "$ref": "desk.schema.json#/$defs/files", "minProperties": 1, "description": "Every file of the author's folder in this version, not only the changed ones." }
+      }
+    }
+  }
+}

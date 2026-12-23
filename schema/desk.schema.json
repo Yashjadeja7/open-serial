@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openserial.example/schema/1/desk.schema.json",
+  "title": "Open Serial writing desk (v1.0)",
+  "description": "The list of files that make up one writing desk, kept in an author's account so it opens on any device. The service never looks inside the files. See spec/9-publishing.md §3.",
+  "type": "object",
+  "required": ["spec", "kind", "files"],
+  "properties": {
+    "spec": { "$ref": "novel.schema.json#/$defs/specVersion" },
+    "kind": { "const": "desk" },
+    "name": { "type": "string", "pattern": "^[a-z0-9-]{1,40}$", "description": "Set by the service in its answers." },
+    "updated": { "$ref": "novel.schema.json#/$defs/datetime", "description": "Set by the service: when it was last saved. Missing if it never was." },
+    "files": { "$ref": "#/$defs/files" }
+  },
+  "$defs": {
+    "files": {
+      "type": "object",
+      "description": "Path -> which file is there. The files themselves are sent separately, each once, by fingerprint.",
+      "maxProperties": 20000,
+      "propertyNames": { "$ref": "#/$defs/path" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["hash", "size"],
+        "properties": {
+          "hash": { "$ref": "novel.schema.json#/$defs/hash" },
+          "size": { "type": "integer", "minimum": 0, "description": "In bytes." }
+        }
+      }
+    },
+    "path": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "^(?!\\.{1,2}(/|$))(?!.*/(\\.{1,2})?(/|$))[^\\\\/\\u0000-\\u001f\\u007f-\\u009f][^\\\\\\u0000-\\u001f\\u007f-\\u009f]*$", "description": "A plain path like novels/my-novel/project.json: no empty parts, no . or .. parts, no backslashes." }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "spec": "1.0",
+  "kind": "desk",
+  "name": "writing-desk",
+  "updated": "2026-11-29T09:12:00Z",
+  "files": {
+    "novels/my-novel/project.json": {
+      "hash": "sha256-G1uXj8AJbIZA1BQFExez4yRFboF+y6GwhKW4zSMCXmU=",
+      "size": 68
+    },
+    "novels/my-novel/texts/one.md": {
+      "hash": "sha256-a5uZy+ShnvX9mR1vjtT0HoG8SvzcxaYkqtOCEmgUKmA=",
+      "size": 104
+    },
+    "novels/my-novel/texts/two.md": {
+      "hash": "sha256-ty4N9Y1fCzU6jZjEIxigUHWrSaEotgGXImlwX1i5SAQ=",
+      "size": 29
+    },
+    "profile.json": {
+      "hash": "sha256-lkXy9mfUX/70SRvrZK4HVawOmPitHtNrbCPPLyrIq4A=",
+      "size": 20
+    },
+    "seals/icNHRSKhmU7MgP3YxnVxJjsWdh3zPnJIc0_YKMdDDO8.json": {
+      "hash": "sha256-EOEZfB4TE/FI/rSLV4Vu7MPaDGZfwLPacxSa7I5+1fY=",
+      "size": 348
+    }
+  }
+}

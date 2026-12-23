@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openserial.example/schema/1/publish-status.schema.json",
+  "title": "Open Serial publishing status (v1.0)",
+  "description": "What the service answers when a writing tool asks what's online for this author: GET {publish}. See spec/9-publishing.md §4.",
+  "type": "object",
+  "required": ["name", "address", "site", "stopped", "limits"],
+  "properties": {
+    "name": { "type": ["string", "null"], "pattern": "^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$", "description": "The author's name in their address. null: not chosen yet." },
+    "address": { "description": "The author's folder. Everything they publish is inside it.", "anyOf": [{ "type": "null" }, { "$ref": "novel.schema.json#/$defs/url", "pattern": "/$" }] },
+    "suggested": { "type": "string", "description": "A name that is free, to offer an author who hasn't chosen one." },
+    "site": {
+      "description": "What's online, or null.",
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["etag", "updated", "live", "versions"],
+          "properties": {
+            "etag": { "type": "string", "minLength": 1, "description": "Send it as If-Match to replace the site." },
+            "updated": { "$ref": "novel.schema.json#/$defs/datetime" },
+            "live": { "type": "integer", "minimum": 0, "description": "Which version readers see at this moment, counted from 0." },
+            "versions": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["from", "files", "size"],
+                "properties": {
+                  "from": { "description": "null for the one that was live at once.", "anyOf": [{ "type": "null" }, { "$ref": "novel.schema.json#/$defs/datetime" }] },
+                  "files": { "type": "integer", "minimum": 1, "description": "How many." },
+                  "size": { "type": "integer", "minimum": 0, "description": "In bytes, all files together." }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "novels": {
+      "type": "array",
+      "description": "Each novel that is online now.",
+      "items": {
+        "type": "object",
+        "required": ["folder"],
+        "properties": {
+          "folder": { "type": "string", "description": "Its folder under the author's address, as in the site's paths. Empty: at the top." },
+          "analytics": {
+            "type": "object",
+            "description": "Where the author's numbers for it are (spec/4-community.md 7.1.1). Missing: this service doesn't count.",
+            "required": ["url"],
+            "properties": {
+              "url": { "$ref": "novel.schema.json#/$defs/url", "description": "Add ?period=… to it." },
+              "since": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "The day counting began (UTC)." }
+            }
+          }
+        }
+      }
+    },
+    "stopped": { "type": ["string", "null"], "description": "Why the service stopped showing this author's folder, in plain words. null: it isn't stopped." },
+    "limits": { "$ref": "#/$defs/limits" }
+  },
+  "$defs": {
+    "limits": {
+      "type": "object",
+      "description": "In bytes, except versions.",
+      "properties": {
+        "file": { "type": "integer", "minimum": 0, "description": "The largest file it takes." },
+        "total": { "type": "integer", "minimum": 0, "description": "All of this author's files together." },
+        "used": { "type": "integer", "minimum": 0 },
+        "versions": { "type": "integer", "minimum": 1, "description": "How many versions a site may have." }
+      }
+    }
+  }
+}

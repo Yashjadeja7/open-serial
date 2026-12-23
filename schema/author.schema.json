@@ -106,7 +106,7 @@
     },
     "keys": {
       "type": "array",
-      "description": "Public signing keys. Files signed with one of these are proven to come from this author, wherever the copy was found (spec/6-permanence.md).",
+      "description": "Public signing keys. A file signed with one of these comes from whoever holds the key: the same person as before, wherever the copy was found (spec/6-permanence.md).",
       "items": {
         "type": "object",
         "required": [
@@ -132,6 +132,10 @@
           "created": {
             "type": "string",
             "format": "date-time"
+          },
+          "use": {
+            "$ref": "novel.schema.json#/$defs/word",
+            "description": "Known: sign (default), recovery (kept offline; its only job is to say which key comes next, and it never signs novels). Unknown: don't use the key. See spec/6-permanence.md 4.3."
           },
           "revoked": {
             "type": "string",

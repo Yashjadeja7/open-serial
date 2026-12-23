@@ -7,6 +7,7 @@
 //   /r/<secret>/…                 personal links and private copies (links.mjs)
 //   <novel folder>/api/comments   the comments API (comments.mjs)
 //   /admin/api/…                  the author's API (admin.mjs)
+//   /analytics/<novel>?period=…   the author's analytics file (author-analytics.mjs)
 //   /healthz                      "I'm up" for load balancers and containers
 //   anything else                 the author's public files (static.mjs)
 import crypto from 'node:crypto';
@@ -15,7 +16,7 @@ import { serveSite, resolveInside, sendFile } from './static.mjs';
 import { openStore } from './store.mjs';
 import { Catalog, isId } from './novels.mjs';
 import { Accounts } from './accounts.mjs';
-import { Links, novelKey } from './links.mjs';
+import { Links } from './links.mjs';
 import { Sales } from './sales.mjs';
 import { ClientDirectory } from './clients.mjs';
 import { RateLimiter } from './ratelimit.mjs';
@@ -23,8 +24,8 @@ import { createAdapter } from './payments/index.mjs';
 import { Connect } from './connect.mjs';
 import { Comments } from './comments.mjs';
 import { Admin } from './admin.mjs';
+import { Analytics } from './author-analytics.mjs';
 import { randomSecret } from './secure.mjs';
-import { iso } from './durations.mjs';
 
 // The host's own secret (form protection, encrypted links, tracing marks): from the environment
 // (recommended, so a copy of the data alone is less useful), or made once and kept in the store.
@@ -44,9 +45,10 @@ export async function createHost({ config, store = null, now = () => Date.now(),
   host.accounts = new Accounts({ store, config, now });
   host.links = new Links({ store, now, hostSecret });
   host.catalogs = new Map(config.sites.map((s) => [s.origin, new Catalog(s)]));
-  host.sales = new Sales({ store, links: host.links, accounts: host.accounts, now, hostSecret, config, catalogs: host.catalogs });
+  host.analytics = new Analytics(host);
+  host.sales = new Sales({ store, links: host.links, accounts: host.accounts, now, hostSecret, config, catalogs: host.catalogs, analytics: host.analytics });
   host.clients = new ClientDirectory({ dev: config.dev, now, fetchText: fetchClientText });
-  host.limiter = new RateLimiter({ store, now });
+  host.limiter = new RateLimiter({ store, now, hostSecret });
   host.adapter = adapter || createAdapter(config, { env });
   host.connect = new Connect(host);
   host.comments = new Comments(host);
@@ -121,6 +123,9 @@ export async function handle(host, req, res) {
     }
     if (pathname.startsWith('/r/')) return await personalLink(host, ctx);
     if (pathname.startsWith('/admin/api/')) return await host.admin.handle(ctx, pathname.slice('/admin/api/'.length));
+    // An author's own folder of that name stays readable: only the address for the author has a period.
+    const an = /^\/analytics(?:\/(.*))?$/.exec(pathname);
+    if (an && (ctx.query.has('period') || (resolveInside(site.public, '/analytics') || { missing: true }).missing)) return await host.analytics.handle(ctx, an[1] || '');
     const cm = /^((?:\/[^/]+)*\/)api\/comments(\/.*)?$/.exec(pathname);
     if (cm) {
       const novel = ctx.catalog.novelAt(`${cm[1]}novel.json`);
@@ -132,15 +137,6 @@ export async function handle(host, req, res) {
     console.error('[host] error:', err && err.stack ? err.stack : err);
     if (!res.headersSent) sendJson(res, 500, { error: 'server_error', error_description: 'Something went wrong on the host.' }, CORS);
     else res.destroy();
-  }
-}
-
-// Daily counts for the author-reported numbers (community 4.3). No address or reader is recorded.
-async function count(host, novel, what) {
-  try {
-    await host.store.incr(`cnt:${novelKey(novel.self)}:${iso(host.now()).slice(0, 10)}:${what}`, 1);
-  } catch {
-    /* counting must never break reading */
   }
 }
 
@@ -164,14 +160,7 @@ async function publicFile(host, ctx) {
     return res.end();
   }
   if (!serveSite(req, res, site, ctx.path, { basePath: ctx.basePath })) return notFound(res);
-  if (ctx.method === 'GET' && (res.statusCode === 200 || res.statusCode === 304)) {
-    const isPage = ctx.path.endsWith('/') || ctx.path.endsWith('.html');
-    const isText = ctx.path.endsWith('.md');
-    if (isPage || isText) {
-      const novel = novelForPath(ctx.catalog, ctx.path.endsWith('/') ? ctx.path + 'index.html' : ctx.path);
-      if (novel) await count(host, novel, isPage ? 'views' : 'downloads');
-    }
-  }
+  if (/(?:\/|\.html|\.md)$/.test(ctx.path)) await host.analytics.served(ctx, novelForPath(ctx.catalog, ctx.path));
 }
 
 // Personal links: /r/<secret>/novel.json, /r/<secret>/<entry>.md, …/audio/<file>, …/images/<file>.
@@ -218,8 +207,8 @@ async function personalLink(host, ctx) {
     if (!isId(id) || !a || !a.includes.has('text')) return notFound(res);
     const body = await host.links.chapterText(novel, link, id, ctx.catalog, a);
     if (body === null) return notFound(res);
-    if (ctx.method === 'GET') await count(host, novel, 'downloads');
-    return sendText(ctx, body, priv);
+    sendText(ctx, body, priv);
+    return await host.analytics.opened(ctx, novel, a.removed ? a.entry : novel.byId.get(id), { locked: true });
   }
   const audio = /^audio\/([A-Za-z0-9._-]{1,64})\.(mp3|m4a|ogg|opus)$/.exec(parsed.rest);
   if (audio) {

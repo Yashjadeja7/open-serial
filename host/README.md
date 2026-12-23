@@ -19,6 +19,7 @@ you finish and test a real payment adapter (see [Real money](#real-money)).
 | Stopping a leaked link, Restore, recovery codes, tracing marks, leak warnings | [monetization §9](../spec/5-monetization.md), [identity §5](../spec/7-identity-and-rights.md) | `lib/links.mjs`, `lib/admin.mjs` |
 | Comments: paging, paragraph comments, two-level threads, spoilers, likes, reports, supporter levels, moderation | [community §2, §5](../spec/4-community.md) | `lib/comments.mjs` |
 | Author-reported numbers | [community §4.3](../spec/4-community.md) | `lib/admin.mjs` |
+| Analytics for the author, without identifying readers ([below](#analytics-for-authors)) | [community §7](../spec/4-community.md), [schema](../schema/analytics.schema.json) | `lib/analytics.mjs` (the counting rules), `lib/author-analytics.mjs` |
 | Payment adapters: test (default), Stripe (untested skeleton) | | `lib/payments/` |
 | Storage: JSON files, or Redis REST (Vercel KV, Upstash) | | `lib/store.mjs` |
 
@@ -102,6 +103,63 @@ they belong to the reader rather than to one novel's personal link.
 
 Prices are in the smallest unit (cents, paise). Coin prices are shown by apps but this host can't
 take coins (it runs no wallet), so a coin-only price is "not sold here".
+
+## Analytics for authors
+
+The host counts what helps you decide what to write next and where to advertise, and nothing about
+who your readers are. Your writing app can fetch it as one file per week, per month, or for the
+whole time:
+
+```
+GET https://my-novel.example/analytics/<novel folder or id>?period=2026-11      a month
+                                                           ?period=2026-W47     a week, Monday to Sunday
+                                                           ?period=all          everything up to last Sunday
+Authorization: Bearer <admin token>
+```
+
+For a novel at the top of the site, use `/analytics/` or `/analytics/<id>`. The admin overview gives
+each novel's address, and the day counting began (`analytics: { url, since }`). All days are UTC.
+
+| In the file | What it is | Exact? |
+|---|---|---|
+| `page_visits` | Times the novel's page was opened | yes |
+| `chapters[].opens` | Times a chapter's text was fetched, in any app or browser. One person can count more than once: it's opens, not readers | free chapters: yes. Locked chapters (also if they were locked for only part of the time): to the nearest 5, and not under 10 |
+| `opens_by_hour` | When free chapters are opened: seven weekdays from Monday, 24 hours each. Leaves out a chapter's first 7 days (those only show when you published), and needs 200 opens | yes |
+| `unlocks[]` | Per chapter: times its unlock page was opened (`opened_unlock`), and sales that began there (`bought`), whatever was bought in the end | unlock page: yes. `bought`: to the nearest 5, not under 10, and only once the week or month is over |
+| `money[]` | Per currency: sales, money taken, fees, what's left, refunds, and the same per chapter and offer. A refund counts on the day you paid it back | yes |
+| `campaigns[]` | Visits per link you put in an ad or a newsletter: add `?from=<tag>` to your novel page's address and list the tag in the novel's `campaigns` (everyone can see that list). A tag that isn't listed is not counted or kept | yes |
+| `paragraphs[]` | The paragraphs with the most comments | yes |
+
+How to read it:
+
+- **`few`** lists numbers that are too small to show: fewer than 10, possibly none. The host knows
+  who bought a locked chapter, so a small exact number could tell you what one reader did.
+- **A number that isn't there wasn't counted.** It doesn't mean zero. For the time before counting
+  began there are only sales and comments.
+- **`final: false`** means that the numbers can still change. A week or month becomes final 8 days
+  after it ends, and its file never changes after that, even if you later refund a sale or delete a
+  chapter. Opens of locked chapters are only given once the week or month is over.
+- The first week and month are partial if counting began in the middle of them.
+- This host doesn't know how many *readers* you have, how far they read, or who came back. That
+  needs reading apps to report it, with the reader's agreement (community §6), which this host
+  doesn't take yet.
+
+Not counted: programs that say they are robots or link previews, `HEAD` requests, parts of files, and
+notices. A program that pretends to be a browser is counted. Chapters that an app or a service in
+between keeps a copy of are opened without the host noticing.
+
+**If you run a host:** counters only ever say "one more": no network address, account, personal link
+or exact time goes with them.
+Until a sale is paid or fails, its record says which chapter's unlock page it began on; then that is
+removed. Finished files are made once a day by the long-running server, and on function hosts when
+the author first asks. Keep in mind:
+
+- The JSON-file store writes counters about 5 seconds late, all together, so a crash can lose the last
+  few seconds of counting (never sales). Redis gets each one at once: one command per counted page.
+- Only pages that reach the host are counted. A cache in front of it hides opens.
+- A web server in front has its own access log, with addresses. Turn it off or keep it short, or the
+  care taken here is for nothing.
+- Counting is tied to the novel's address. Before you move or remove a novel, fetch its files.
 
 ## Host it anywhere
 
@@ -305,7 +363,8 @@ novel.
 
 | Request | What |
 |---|---|
-| `GET /admin/api/overview` | Novels, locked chapters without text, store, payment adapter, fees |
+| `GET /admin/api/overview` | Novels (each with `analytics: { url, since }`), locked chapters without text, store, payment adapter, fees |
+| `GET /analytics/<novel folder or id>?period=…` | The author's file for a week, a month or the whole time ([what's in it](#analytics-for-authors)). Works from a web page on another address (CORS). `400 invalid_request`: not a period; `404 not_yet`: it hasn't begun, or no week is over yet for `all`; `404 unknown_novel`; `401`: wrong token |
 | `GET /admin/api/sales?status=paid` | Every sale: what, gross, fee (platform + payment), net, split, reader, link |
 | `GET /admin/api/sales/totals?by=day\|month\|offer` | Totals per group and per currency, with refunds |
 | `POST /admin/api/sales/{id}/refund { reason }` | Refund through the adapter; the purchase leaves the private copy |
@@ -317,7 +376,7 @@ novel.
 | `POST /admin/api/comments { novel, entry, parent, paragraph, text }` | Reply as the author |
 | `POST /admin/api/comments/{id}/hide\|unhide\|pin\|unpin\|delete` | Moderate |
 | `POST /admin/api/readers/{id}/block\|unblock` | Block a reader from commenting |
-| `GET /admin/api/reported?novel=…` | `reported` numbers for the novel file |
+| `GET /admin/api/reported?novel=…` | `reported` numbers for the novel file: `views` are visits to the novel's page, `downloads` are chapter opens (locked chapters join in, rounded, once they have ten) |
 
 ## Payment adapters
 
@@ -347,8 +406,10 @@ Keys in the store (values are JSON): `link:<id>` personal links with their grant
 `lsec:<sha256 of secret>` and `lacct:…` to find them, `lrec:<sha256 of recovery code>`,
 `sale:<id>`, `sco:`/`spay:` payment ids, `gift:<sha256 of code>`, `reader:<id>` accounts,
 `email:<site>:<sha256 of email>`, `session:`/`token:`/`flow:`/`code:` (expire by themselves),
-`comment:<id>`, `thread:<novel>:<entry>`, `rl:` rate limits, `cnt:` daily view and download counts
-(no reader or address is recorded), `seen:` keyed hashes of network addresses per link and day, kept two
+`comment:<id>`, `thread:<novel>:<entry>`, `rl:` rate limits (addresses only as keyed hashes) and
+`rlday:` the secret of the day they are made with, `an:<novel>` when counting began, `an-<month>:<novel>:…`
+that month's counters, its totals once folded, and the author's finished files (no reader or address is
+recorded), `cnt:` daily counts from before that (read, no longer written), `seen:` keyed hashes of network addresses per link and day, kept two
 days (for leak warnings), `kept:<novel>` the owned locked entries as last published and
 `ktext:<novel>:<entry>` their text (so owners keep chapters the author deletes; no reader data).
 
@@ -356,6 +417,9 @@ The JSON-file store keeps one file per key prefix in the data folder, writes a t
 renames it (a crash leaves the old or the new file, never half), and writes each file one at a
 time. Only one server process may use a data folder. The Redis REST store uses Lua scripts for
 compare-and-swap and counters, so many function copies can run at once.
+
+Analytics has one key prefix per month, so with files a busy month never rewrites the older ones. Once a
+month is final, its daily counters are folded into totals per week and deleted.
 
 ## Security notes
 
@@ -372,7 +436,9 @@ compare-and-swap and counters, so many function copies can run at once.
 - `return_to` must match the app's client info exactly; client info is fetched over HTTPS only from
   public addresses (no redirects, 32 KB, 5 seconds), and cached for 10 minutes.
 - Rate limits on the connect page, sign-in (per address and per email), account creation, recovery
-  codes, the token address, personal links, comments, likes, reports and the admin API.
+  codes, the token address, personal links, comments, likes, reports and the admin API. The address or
+  email is kept only as a hash with a random secret that changes every day (and `OPEN_SERIAL_HOST_SECRET`),
+  so it can't be found by trying every address.
 - The admin token is never stored, only its sha256. Personal link addresses are never logged.
 - Locked text never sits in a public folder; a private folder inside the public one is refused.
 
@@ -414,7 +480,10 @@ before its owner's app fetched the private copy isn't remembered for that owner.
   who forgets their password can still use a recovery code for purchases made without signing in.
 - **Payouts and taxes**: the host records gross, fees, net and splits; paying people is the payment
   service's job.
-- **A dashboard page**: the admin API is ready for the author app or any tool to show.
+- **A dashboard page**: the admin API and the analytics file are ready for the author app or any tool
+  to show.
+- **Reading reports from apps** (community §6): the host doesn't take them, so it can't say how many
+  readers there are, how far they read, or which campaign link led to sales.
 - **Narration upload**: the host serves paid narration from the `audio` folder; the author app does
   not make those files yet.
 - Cloudflare Workers.

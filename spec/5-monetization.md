@@ -83,7 +83,7 @@ One locked chapter is usually obtainable several ways at once. Apps SHOULD show 
 > **Chapter 4 · The Drowned Bell** 🔒
 > ₹10 · or 10 coins · included in **Privilege** (₹99/month) · **Day pass** ₹19 · **free in 23 h** · in **All of Part One** · in **The whole story** · free for everyone on 3 Jan
 
-The reference function [`unlockOptions(novel, entry)`](../tools/lib/offers.js) lists every route for an entry (tested in `tests/monetization.test.js`). A route applies if:
+The reference function [`unlockOptions(novel, entry)`](../tools/lib/offers.js) lists every route for an entry. Test cases for apps in any language: [`tests/vectors/unlock-ways.json`](../tests/vectors/unlock-ways.json). A route applies if:
 
 | Route | Applies when |
 |---|---|
@@ -132,6 +132,8 @@ A reader's private copy MAY include their standing with this author:
 The host decides how levels are earned and named. Apps show them on the reader's view and next to their comments, and use `subscription.until` for renewal reminders. `wait_until` (optional) is when this reader can next use a "free after waiting" offer, so apps can show "free in 5 h" for this reader. Levels are per author because only the author's host knows what a reader actually supported.
 
 - **5.1** `subscription.offer` names one of **this novel's own** offers (the validator checks it). A membership bought through an author-wide offer (§2.4) shows through `level` and `label`; a place for its renewal date is left for a later version.
+- **5.2 Does it renew?** `subscription.renews` says when the next payment is taken: `"renews": "2026-12-28T00:00:00Z"`. `null` means "it won't renew: access ends at `until`", for example after the reader cancelled. If the field is missing, the app doesn't know, and says only "Paid until 28 December".
+  *Why:* "until 28 December" can mean "you'll be charged again" or "it ends". People need to know which.
 
 ---
 
@@ -153,7 +155,7 @@ A private copy is an **overlay**: a small file that adds this reader's access on
 
 - **6.1** It lists only the entries this reader has access to beyond the public copy (bought or subscribed locked entries, with their `content` and paid audio links), plus drafts for beta readers.
 - **6.2** Apps read the **public** copy for the chapter list, details, offers, `connect`, comments and authors. They take only `entries` (matched by id) and `reader` from the private copy. Anything else in a private copy is ignored.
-- **6.3 Hijack protection.** The private copy's address MUST be on the **same host as its public copy**, and apps MUST check this before trusting it, including when a reader pastes a personal link. Every private entry MUST exist in the public copy, unless it's a draft or a removed entry the reader owns (6.9).
+- **6.3 Hijack protection.** The private copy's address MUST be on the **same host as its public copy** (at a [shared address](1-core.md#131-hosting), in the same `@` folder: core 13.1.6), and apps MUST check this before trusting it, including when a reader pastes a personal link. Every private entry MUST exist in the public copy, unless it's a draft or a removed entry the reader owns (6.9).
   *Why:* otherwise a fake personal link could point at a popular novel and replace its payment page with an attacker's.
 - **6.4** The secret part of the address MUST be long and random (at least 128 bits, about 22 random letters and digits). It works like a password.
 - **6.5** One private address per reader per novel. New purchases add to the same copy.
@@ -225,6 +227,7 @@ Rules:
 - **7.9 Sign-in tokens.** Apps send the `signin` token as `Authorization: Bearer <token>`, and only to addresses on the host that gave it (such as its comments `api`). There are no refresh tokens in 1.0: when the token expires or a request answers `401`, the app runs `action=signin` again. Hosts choose how long the token lasts and say so in `expires_in` (seconds). Because signing in again means a trip through the browser, hosts SHOULD make it last days or weeks rather than an hour (the reference host uses 30 days).
 - **7.10 Errors.** `error=cancelled` means the reader chose not to go on: pressed Cancel, or said no on the consent screen. `error=failed` means the host can't complete the request and the reader can't fix it on the page: the novel, entry, offer or gift is no longer available, or payments are down. A declined payment SHOULD stay on the host's page so the reader can try again or pay another way; the host returns `failed` only when it gives up. If `client_id` can't be loaded or doesn't list `return_to`, the host MUST NOT redirect at all: it shows the reader an error page, because that address can't be trusted.
 - **7.11 Unlocking one entry.** `action=unlock&entry=<id>` asks for one entry: the host shows every way to get it (§3), including a `wait` offer that covers it. `offer=<id>` alone asks for that offer. Apps MAY send both to go straight to one route for that entry, and hosts SHOULD accept that; it's how an app asks for a free-after-waiting unlock directly (`offer` is the wait offer, `entry` the chapter to open). A `wait` offer without `entry` names nothing to open, so hosts then ask the reader which chapter.
+- **7.12 The page to manage payments.** `connect.manage` is a page on the author's host where readers see, change and cancel what they pay for (§13). It MUST be on the same host as `connect.page`. Apps open it in the system browser, without adding anything to the address: readers sign in there.
 
 ---
 
@@ -280,3 +283,21 @@ The format already supports coins (§4.2). A wallet is simply another way to pay
 ## 12. Sharing revenue
 
 Splitting money between co-authors, a translator and the original author, or a narrator is set up in the host's payment service (split payments support several recipients). `authors[].role` shows readers who did what. Official translations SHOULD have an agreement between author and translator; the format records the relationship, not the contract.
+
+---
+
+## 13. Seeing, changing and cancelling what you pay for
+
+```json
+"connect": { "page": "https://saltlantern.example/unlock", "token": "…", "manage": "https://saltlantern.example/account" }
+```
+
+- **13.1** A host that sells anything that **charges again by itself** MUST have a `connect.manage` page. It shows what the reader pays for, how much, and when the next payment is taken, and lets them cancel.
+- **13.2** Cancelling MUST take no more steps than subscribing did, and MUST NOT need an email, a phone call or a reason.
+- **13.3** After cancelling, access lasts until the time already paid for (`until`), and `renews` becomes `null`.
+- **13.4** If a payment fails, the host tells the reader, and MAY leave access open for a few days while they fix it. It MUST NOT charge for that time later without saying so.
+- **13.5** Before a price goes up for people who already pay, the host MUST tell them, with enough time to cancel first.
+- **13.6** Apps that show a subscription SHOULD show a "Manage or cancel" button that opens `connect.manage`. Without `manage`, the button opens `connect.page`.
+- **13.7** A subscription that just ends after its period needs none of this. The host says so before the reader pays ("One month, doesn't renew").
+
+*Why this is in the standard:* readers subscribe to unknown authors more easily when they know they can leave. Many countries also have laws about cancelling; this doesn't replace them.

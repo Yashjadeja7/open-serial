@@ -221,7 +221,7 @@ export class Connect {
         }
       }
     }
-    await this.saveFlow(flow);
+    await Promise.all([this.saveFlow(flow), action === 'unlock' && flow.entry && this.host.analytics.unlockPage(ctx, novel, flow.entry)]);
     return redirect(ctx.res, 303, ctx.local(`/unlock?flow=${flow.id}`));
   }
 
@@ -509,7 +509,8 @@ export class Connect {
     }
     const what = opt.key === 'entry' ? { kind: 'entry', entry: flow.entry } : { kind: 'offer', offer: structuredClone(opt.offer), ...(opt.author ? { author: opt.offer.author } : {}) };
     if (what.offer) delete what.offer.author;
-    const sale = await this.host.sales.create({ site: ctx.site, novel, action: flow.action, what, currency: cur, amount, reader, flow: flow.id, adapter: this.host.adapter.name, title: opt.key === 'entry' ? entryLabel(novel.byId.get(flow.entry)) : opt.offer.title });
+    const on = flow.action === 'unlock' && novel.byId.get(flow.entry);
+    const sale = await this.host.sales.create({ site: ctx.site, novel, action: flow.action, what, currency: cur, amount, reader, flow: flow.id, adapter: this.host.adapter.name, title: opt.key === 'entry' ? entryLabel(novel.byId.get(flow.entry)) : opt.offer.title, began: on && on.access === 'locked' ? on.id : null });
     let checkout;
     try {
       checkout = await this.host.adapter.createCheckout({

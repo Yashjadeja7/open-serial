@@ -23,6 +23,13 @@ const KIND_TO_FILE = {
   catalog: 'catalog.schema.json',
   'review-replies': 'review-replies.schema.json',
   client: 'client.schema.json',
+  'comment-counts': 'comment-counts.schema.json',
+  signals: 'signals.schema.json',
+  analytics: 'analytics.schema.json',
+  desk: 'desk.schema.json',
+  site: 'site.schema.json',
+  'publish-status': 'publish-status.schema.json', // an answer without its own "kind": name it when validating
+  'locked-key': 'locked-key.schema.json',
 };
 
 let cache;
@@ -50,4 +57,4 @@ function validate(data, kind = data && data.kind) {
   return v.errors.map((e) => `${e.instancePath || '/'} ${e.message}${e.params && e.params.allowedValues ? ' ' + JSON.stringify(e.params.allowedValues) : ''}`);
 }
 
-module.exports = { validate, isSerialKind, SERIAL_KINDS, KINDS: Object.keys(KIND_TO_FILE) };
+module.exports = { validate, isSerialKind, SERIAL_KINDS, KINDS: Object.keys(KIND_TO_FILE), KIND_TO_FILE, SCHEMA_DIR };

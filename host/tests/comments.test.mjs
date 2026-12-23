@@ -277,7 +277,7 @@ test('admin: supporters, links with leak warnings, tracing a leaked chapter, aut
     await request(h.url(`${API}/${c.id}/like`), { method: 'POST', headers: auth(tok) });
     const rep = (await admin(h, 'GET', `reported?novel=${encodeURIComponent(NOVEL)}`)).json();
     assert.equal(rep.views, 1);
-    assert.ok(rep.downloads >= 3, 'public and private chapter downloads');
+    assert.equal(rep.downloads, 1, 'free chapters; opens of locked ones join in once there are ten');
     assert.equal(rep.supporters, 2);
     assert.equal(rep.unlocks, 2);
     assert.equal(rep.comments, 1);

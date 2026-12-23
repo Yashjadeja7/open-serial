@@ -144,6 +144,42 @@
         }
       }
     },
+    "catalogs": {
+      "type": "array",
+      "description": "Catalogs and clubs the reader added, and default ones they took out (readers §5). Never a club's owner key.",
+      "items": {
+        "type": "object",
+        "required": [
+          "url",
+          "updated"
+        ],
+        "properties": {
+          "url": {
+            "$ref": "#/$defs/url",
+            "description": "The catalog's address."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "description": "The public key the app pinned for it, if it's signed (discovery §2.1)."
+          },
+          "added": {
+            "$ref": "#/$defs/datetime"
+          },
+          "removed": {
+            "$ref": "#/$defs/datetime",
+            "description": "Set when the reader takes it out. Kept, so an app's default list never comes back by itself."
+          },
+          "updated": {
+            "$ref": "#/$defs/datetime"
+          }
+        }
+      }
+    },
     "annotations": {
       "type": "array",
       "description": "Bookmarks, highlights and notes (readers §11). Private, like the rest of the Library.",

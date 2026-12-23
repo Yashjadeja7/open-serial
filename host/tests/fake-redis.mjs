@@ -1,11 +1,11 @@
 // A tiny stand-in for a Redis REST service (the API of Upstash and Vercel KV), enough for the
-// host's store: GET, MGET, SET (PX, NX), DEL, PTTL, SCAN (MATCH, COUNT) and the store's two Lua
+// host's store: GET, MGET, SET (PX, NX), DEL, PTTL, HGETALL, SCAN (MATCH, COUNT) and the store's Lua
 // scripts (recognised by their text; real Redis runs them). Requests need the bearer token.
 import http from 'node:http';
-import { CAS_SCRIPT, INCR_SCRIPT } from '../lib/store.mjs';
+import { CAS_SCRIPT, INCR_SCRIPT, COUNT_SCRIPT } from '../lib/store.mjs';
 
 export async function startFakeRedis({ token = 'test-redis-token', now = () => Date.now() } = {}) {
-  const data = new Map(); // key -> { v: string, exp: ms | null }
+  const data = new Map(); // key -> { v: string, or a Map for a hash, exp: ms | null }
   const log = [];
   const live = (k) => {
     const r = data.get(k);
@@ -22,10 +22,15 @@ export async function startFakeRedis({ token = 'test-redis-token', now = () => D
     switch (String(cmd).toUpperCase()) {
       case 'GET': {
         const r = live(a[0]);
+        if (r && typeof r.v !== 'string') throw new Error('WRONGTYPE Operation against a key holding the wrong kind of value');
         return r ? r.v : null;
       }
+      case 'HGETALL': {
+        const r = live(a[0]);
+        return r ? [...r.v].flat() : [];
+      }
       case 'MGET':
-        return a.map((k) => (live(k) ? live(k).v : null));
+        return a.map((k) => (live(k) && typeof live(k).v === 'string' ? live(k).v : null));
       case 'SET': {
         const [k, v, ...opts] = a;
         let exp = null;
@@ -80,6 +85,12 @@ export async function startFakeRedis({ token = 'test-redis-token', now = () => D
           const v = (cur ? Number(cur.v) : 0) + Number(argv[0]);
           data.set(key, { v: String(v), exp: cur ? cur.exp : argv[1] !== '' ? now() + Number(argv[1]) : null });
           return v;
+        }
+        if (script === COUNT_SCRIPT) {
+          const cur = live(key) || { v: new Map(), exp: null };
+          for (let i = 0; i < argv.length; i += 2) cur.v.set(argv[i], String(Number(cur.v.get(argv[i]) || 0) + Number(argv[i + 1])));
+          data.set(key, cur);
+          return 1;
         }
         throw new Error('NOSCRIPT unknown script');
       }

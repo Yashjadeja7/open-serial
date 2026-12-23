@@ -1,0 +1,331 @@
+{
+  "about": "Every way to get a locked chapter (spec/5-monetization.md §3). \"ways\" is what an app shows for the entry, in this order: the chapter's own price is \"chapter\", an offer is its id, an author-wide offer is \"author:\" and its id, turning free by itself is \"free_on\".",
+  "cases": [
+    {
+      "name": "a free chapter needs no unlocking",
+      "entry": {
+        "id": "c1",
+        "number": 1,
+        "title": "One",
+        "published": "2026-11-01T00:00:00Z",
+        "access": "free",
+        "content": "1.md"
+      },
+      "offers": [
+        {
+          "title": "book",
+          "id": "book",
+          "type": "book",
+          "price": [
+            {
+              "amount": 500,
+              "currency": "USD"
+            }
+          ]
+        }
+      ],
+      "ways": []
+    },
+    {
+      "name": "its own price",
+      "entry": {
+        "id": "c4",
+        "number": 4,
+        "title": "Four",
+        "published": "2026-11-22T00:00:00Z",
+        "access": "locked",
+        "price": [
+          {
+            "amount": 25,
+            "currency": "USD"
+          }
+        ]
+      },
+      "offers": [],
+      "ways": [
+        "chapter"
+      ]
+    },
+    {
+      "name": "a higher tier covers a lower one, not the other way round",
+      "entry": {
+        "id": "c4",
+        "number": 4,
+        "title": "Four",
+        "published": "2026-11-22T00:00:00Z",
+        "access": "locked",
+        "tier": 2
+      },
+      "offers": [
+        {
+          "title": "plain",
+          "id": "plain",
+          "type": "subscription",
+          "tier": 1,
+          "period": "month",
+          "price": [
+            {
+              "amount": 300,
+              "currency": "USD"
+            }
+          ]
+        },
+        {
+          "title": "plus",
+          "id": "plus",
+          "type": "subscription",
+          "tier": 2,
+          "period": "month",
+          "price": [
+            {
+              "amount": 600,
+              "currency": "USD"
+            }
+          ]
+        }
+      ],
+      "ways": [
+        "plus"
+      ]
+    },
+    {
+      "name": "a membership without a tier covers every tier",
+      "entry": {
+        "id": "c4",
+        "number": 4,
+        "title": "Four",
+        "published": "2026-11-22T00:00:00Z",
+        "access": "locked",
+        "tier": 3
+      },
+      "offers": [
+        {
+          "title": "all-in",
+          "id": "all-in",
+          "type": "subscription",
+          "period": "month",
+          "price": [
+            {
+              "amount": 300,
+              "currency": "USD"
+            }
+          ]
+        }
+      ],
+      "ways": [
+        "all-in"
+      ]
+    },
+    {
+      "name": "a bundle covers its own volume or list only",
+      "entry": {
+        "id": "c4",
+        "number": 4,
+        "title": "Four",
+        "published": "2026-11-22T00:00:00Z",
+        "access": "locked",
+        "volume": "v2"
+      },
+      "offers": [
+        {
+          "title": "part-one",
+          "id": "part-one",
+          "type": "bundle",
+          "volume": "v1",
+          "price": [
+            {
+              "amount": 99,
+              "currency": "USD"
+            }
+          ]
+        },
+        {
+          "title": "part-two",
+          "id": "part-two",
+          "type": "bundle",
+          "volume": "v2",
+          "price": [
+            {
+              "amount": 99,
+              "currency": "USD"
+            }
+          ]
+        },
+        {
+          "title": "picked",
+          "id": "picked",
+          "type": "bundle",
+          "entries": [
+            "c4"
+          ],
+          "price": [
+            {
+              "amount": 50,
+              "currency": "USD"
+            }
+          ]
+        }
+      ],
+      "ways": [
+        "part-two",
+        "picked"
+      ]
+    },
+    {
+      "name": "the whole book, a day pass and waiting all count; a tip never does",
+      "entry": {
+        "id": "c4",
+        "number": 4,
+        "title": "Four",
+        "published": "2026-11-22T00:00:00Z",
+        "access": "locked"
+      },
+      "offers": [
+        {
+          "title": "book",
+          "id": "book",
+          "type": "book",
+          "price": [
+            {
+              "amount": 500,
+              "currency": "USD"
+            }
+          ]
+        },
+        {
+          "title": "day",
+          "id": "day",
+          "type": "pass",
+          "duration": "P1D",
+          "price": [
+            {
+              "amount": 49,
+              "currency": "USD"
+            }
+          ]
+        },
+        {
+          "title": "wait",
+          "id": "wait",
+          "type": "wait",
+          "interval": "PT23H"
+        },
+        {
+          "title": "tea",
+          "id": "tea",
+          "type": "tip",
+          "flexible": true,
+          "price": [
+            {
+              "amount": 100,
+              "currency": "USD"
+            }
+          ]
+        }
+      ],
+      "ways": [
+        "book",
+        "day",
+        "wait"
+      ]
+    },
+    {
+      "name": "an offer of an unknown kind, or with an unknown period, unlocks nothing",
+      "entry": {
+        "id": "c4",
+        "number": 4,
+        "title": "Four",
+        "published": "2026-11-22T00:00:00Z",
+        "access": "locked",
+        "price": [
+          {
+            "amount": 25,
+            "currency": "USD"
+          }
+        ]
+      },
+      "offers": [
+        {
+          "title": "raffle",
+          "id": "raffle",
+          "type": "raffle"
+        },
+        {
+          "title": "decade",
+          "id": "decade",
+          "type": "subscription",
+          "period": "decade",
+          "price": [
+            {
+              "amount": 300,
+              "currency": "USD"
+            }
+          ]
+        }
+      ],
+      "ways": [
+        "chapter"
+      ]
+    },
+    {
+      "name": "a chapter with unknown access is locked, with no way to unlock it",
+      "entry": {
+        "id": "c4",
+        "number": 4,
+        "title": "Four",
+        "published": "2026-11-22T00:00:00Z",
+        "access": "members-only",
+        "price": [
+          {
+            "amount": 25,
+            "currency": "USD"
+          }
+        ]
+      },
+      "offers": [
+        {
+          "title": "book",
+          "id": "book",
+          "type": "book",
+          "price": [
+            {
+              "amount": 500,
+              "currency": "USD"
+            }
+          ]
+        }
+      ],
+      "ways": []
+    },
+    {
+      "name": "an author-wide membership counts too, and so does the day it turns free",
+      "entry": {
+        "id": "c4",
+        "number": 4,
+        "title": "Four",
+        "published": "2026-11-22T00:00:00Z",
+        "access": "locked",
+        "free_on": "2027-01-03T18:00:00Z"
+      },
+      "offers": [],
+      "author_offers": [
+        {
+          "title": "everything",
+          "id": "everything",
+          "type": "subscription",
+          "period": "month",
+          "price": [
+            {
+              "amount": 900,
+              "currency": "USD"
+            }
+          ]
+        }
+      ],
+      "ways": [
+        "author:everything",
+        "free_on"
+      ]
+    }
+  ]
+}

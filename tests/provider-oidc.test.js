@@ -36,13 +36,13 @@ test('discovery: the provider file is valid, on the issuer\'s own host, and Open
   assert.equal(info.status, 200);
   assert.deepEqual(validate(info.json), []);
   assert.deepEqual(rules.checkProvider(info.json), []);
-  for (const f of ['library', 'reviews', 'stats']) assert.equal(new URL(info.json[f]).origin, ISSUER);
+  for (const f of ['library', 'reviews', 'stats', 'desk', 'publish']) assert.equal(new URL(info.json[f]).origin, ISSUER);
   assert.equal(info.headers.get('access-control-allow-origin'), '*', 'web apps can read it');
   const oc = (await api(p.base, 'GET', '/.well-known/openid-configuration')).json;
   assert.equal(oc.issuer, ISSUER);
   assert.deepEqual(oc.code_challenge_methods_supported, ['S256']);
   assert.deepEqual(oc.response_types_supported, ['code']);
-  assert.deepEqual(oc.scopes_supported, ['openid', 'profile', 'openserial:library', 'openserial:library-private', 'openserial:reviews'], 'every scope of readers 6.3.1');
+  assert.deepEqual(oc.scopes_supported, ['openid', 'profile', 'openserial:library', 'openserial:library-private', 'openserial:reviews', 'openserial:desk', 'openserial:publish'], 'every scope of readers 6.3.1, and an author\'s');
   for (const k of ['authorization_endpoint', 'token_endpoint', 'userinfo_endpoint', 'jwks_uri', 'revocation_endpoint']) assert.equal(new URL(oc[k]).origin, ISSUER);
   const jwks = (await api(p.base, 'GET', '/jwks.json')).json;
   assert.equal(jwks.keys.length, 1);

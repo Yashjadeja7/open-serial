@@ -1,0 +1,35 @@
+{
+  "spec": "1.0",
+  "kind": "site",
+  "versions": [
+    {
+      "files": {
+        "my-novel/novel.json": {
+          "hash": "sha256-JPcVMJ6tDMUfN6bB8e1L859w8B1EcXK8IAvCLlzEuE4=",
+          "size": 281
+        },
+        "my-novel/1.md": {
+          "hash": "sha256-a5uZy+ShnvX9mR1vjtT0HoG8SvzcxaYkqtOCEmgUKmA=",
+          "size": 104
+        }
+      }
+    },
+    {
+      "from": "2026-12-06T18:00:00Z",
+      "files": {
+        "my-novel/novel.json": {
+          "hash": "sha256-zM2l9TJUFLD5n+Y7Vyv+9Ek3vwAl2pIfoku1dAlz1TQ=",
+          "size": 348
+        },
+        "my-novel/1.md": {
+          "hash": "sha256-a5uZy+ShnvX9mR1vjtT0HoG8SvzcxaYkqtOCEmgUKmA=",
+          "size": 104
+        },
+        "my-novel/2.md": {
+          "hash": "sha256-Cyeu4FrskXUR+iDzSsFFHz7nD8WwBkS2FPgfTNG4WOU=",
+          "size": 16
+        }
+      }
+    }
+  ]
+}

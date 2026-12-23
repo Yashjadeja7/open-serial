@@ -1,0 +1,86 @@
+{
+  "about": "Where a paragraph comment belongs after the chapter was edited (spec/4-community.md 2.4.2). \"paragraphs\" is the plain text of the chapter now. \"place\" is the paragraph number, or null: show the comment at the end.",
+  "cases": [
+    {
+      "name": "a paragraph was added above it",
+      "paragraphs": [
+        "A new opening line.",
+        "In the morning, Ilse made porridge and talked about the weather.",
+        "She went past the posts, and the mud held firm under her boots.",
+        "She looked back.",
+        "Then, very softly, from deep beneath her feet, a bell began to ring."
+      ],
+      "comment": {
+        "paragraph": 3,
+        "quote": "She looked back."
+      },
+      "place": 4
+    },
+    {
+      "name": "a typo in it was fixed",
+      "paragraphs": [
+        "In the morning, Ilse made porridge and talked about the weather.",
+        "She went past the posts, and the mud held firm under her boots.",
+        "She looked back.",
+        "Then, very softly, from deep beneath her feet, a bell began to ring."
+      ],
+      "comment": {
+        "paragraph": 2,
+        "quote": "She went past the posts, and the mud held firm under her bots."
+      },
+      "place": 2
+    },
+    {
+      "name": "the paragraph was cut",
+      "paragraphs": [
+        "In the morning, Ilse made porridge and talked about the weather.",
+        "She went past the posts, and the mud held firm under her boots.",
+        "Then, very softly, from deep beneath her feet, a bell began to ring."
+      ],
+      "comment": {
+        "paragraph": 3,
+        "quote": "She looked back."
+      },
+      "place": null
+    },
+    {
+      "name": "the same words twice: the one closest to where it was",
+      "paragraphs": [
+        "She looked back.",
+        "In the morning, Ilse made porridge and talked about the weather.",
+        "She went past the posts, and the mud held firm under her boots.",
+        "She looked back.",
+        "Then, very softly, from deep beneath her feet, a bell began to ring."
+      ],
+      "comment": {
+        "paragraph": 5,
+        "quote": "She looked back."
+      },
+      "place": 4
+    },
+    {
+      "name": "no quote: numbers alone can't be trusted after an edit",
+      "paragraphs": [
+        "In the morning, Ilse made porridge and talked about the weather.",
+        "She went past the posts, and the mud held firm under her boots.",
+        "She looked back."
+      ],
+      "comment": {
+        "paragraph": 3
+      },
+      "place": null
+    },
+    {
+      "name": "a long paragraph is recognised by its first 200 characters",
+      "paragraphs": [
+        "In the morning, Ilse made porridge and talked about the weather.",
+        "She went past the posts, and the mud held firm under her boots. She went past the posts, and the mud held firm under her boots. She went past the posts, and the mud held firm under her boots. She went past the posts, and the mud held firm under her boots. She went past the posts, and the mud held firm under her boots. She went past the posts, and the mud held firm under her boots. And a new last sentence."
+      ],
+      "comment": {
+        "paragraph": 1,
+        "quote": "She went past the posts, and the mud held firm under her boots. She went past the posts, and the mud held firm under her boots. She went past the posts, and the mud held firm under her boots. She went"
+      },
+      "place": 2
+    }
+  ]
+}

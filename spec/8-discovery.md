@@ -113,6 +113,16 @@ A public directory SHOULD publish the full list of novels it knows about as a ca
 ## 4. Announcing a novel
 
 - **4.1** Authors (or their hosts or tools) announce a new or moved novel with `POST {submit}` and `{ "novel": "<public address>" }`. The directory fetches the novel file, checks it, and adds it. It MUST NOT trust anything in the request except the address.
+- **4.1.1 What it answers.**
+
+  | Answer | Meaning | What the author's tool does |
+  |---|---|---|
+  | `200 { "state": "listed" }` | It's in, or was already | Says so |
+  | `200 { "state": "waiting", "why": "…" }` | A person looks at it first (§10.3) | Says so |
+  | `422 { "error": "not-reachable", "message": "…" }` | The file couldn't be read just now | **Tries again later** by itself: after a few minutes, then more and more slowly, for a day |
+  | Any other `4xx` with `error` and `message` | It won't be listed like this | Shows `message`, which is a sentence for people |
+
+  *Why `not-reachable` isn't an error:* new files often need a minute until the whole world can see them, and an author who presses Publish and Announce right after each other shouldn't be told "failed".
 - **4.2** Directories SHOULD re-check novels on their own schedule, and SHOULD follow a novel's `push` hub ([core 12.4](1-core.md#124-instant-updates-optional)) to hear about new chapters within seconds.
 - **4.3** Directories MAY share announcements with their `peers` (other directories), so announcing once reaches many. A directory receiving a shared announcement checks the novel itself, exactly as in 4.1.
 - **4.4** Directories SHOULD also find novels by following links: author profiles' `novels`, `related`, `translations`, reading lists and catalogs.
@@ -148,6 +158,10 @@ Already built into the standard:
 ## 7. Web search engines
 
 The author's novel page is a normal web page, so ordinary web search finds it. Author tools SHOULD give the page a clear `<title>` and description; social preview tags (`og:title`, `og:description`, `og:image`, so shared links show a card); and structured data describing the work as a book series (for example the widely used `schema.org` `BookSeries` vocabulary). They SHOULD also list chapter pages for search engines (a sitemap). Locked chapters only ever show their title and teaser.
+
+- **7.1 Every novel gets a cover.** If the author has no cover, tools SHOULD make one from the title and publish that. *Why:* a story without a picture is the one people scroll past, in every list and every chat.
+- **7.2 As JPEG or PNG.** The picture for link previews (`og:image`) MUST NOT be only an SVG: the programs that show previews in chats and on social pages ignore SVG files, so the link looks empty.
+- **7.3 AI and search are separate wishes.** `"ai": { "search": true, "training": false }` means "find me, but don't train on me" ([identity 6.1](7-identity-and-rights.md#6-ai-what-the-author-allows-and-how-it-was-made)). Directories MUST NOT read a missing `ai` as a wish to be left out: that's what `unlisted` is for (§10.4).
 
 ---
 
@@ -189,7 +203,7 @@ A club's info file ([schema](../schema/directory.schema.json), [example](../exam
 
 ### 10.2 Starting and running one
 
-- **10.2.1** A service SHOULD let anyone start a club without an account. It answers with an **owner key**, a secret that proves who started it. The service keeps only a hash of it. Apps MUST keep it on the owner's device, MUST NOT show it with the invitation, and SHOULD let the owner carry it to another device.
+- **10.2.1** A service SHOULD let anyone start a club without an account. It answers with an **owner key**, a secret that proves who started it. The service keeps only a hash of it. Apps MUST keep it on the owner's device, MUST NOT show it with the invitation, and SHOULD let the owner carry it to another device. It never goes into the Library or a shared file ([readers §5](3-readers.md#5-library-export-and-import)).
 - **10.2.2** `adding` says who can add novels: `anyone` (listed at once), `checked` (the owner looks first) or `owner`.
 - **10.2.3** Owners can always take a novel off their list. A novel an owner took off MUST NOT come back because someone else adds it.
 - **10.2.4** Everything shown about a novel comes from the novel file, never from whoever added it (§4.1), and is read again at least once a day (§2.7). A novel that can't be reached for a short time SHOULD stay listed.
@@ -207,10 +221,14 @@ The same novel gets added by many people, moves house, and gets copied. A club, 
 | Another file claims a listed novel's `id` without its key | Refuses it. An `id` proves nothing on its own. |
 | Same title, author name and language, or the same first chapter (`content_hash`), without the same key | Waits for a person, who sees both. A program can't tell which one is real. |
 | A translation | A novel of its own. |
-| A signed novel's address starts serving a file without that signature | Keeps the old summary and doesn't take the new file. |
+| A signed novel's address starts serving a file without that signature, or with another seal | Doesn't take the new file, and asks a person to look ([identity 4.6.1](7-identity-and-rights.md#4-copyright-and-licensing)). |
 
 - **10.3.1** Apps that put several lists together MUST NOT let an entry from one list replace an entry with the same `id` at a different address from another. They keep the first, or a signed one over an unsigned one.
-- **10.3.2** Which copy came first is not proof of who wrote it. The service SHOULD tell the person adding a waiting novel why it waits.
+- **10.3.2** Which copy came first is not proof of who wrote it. The service SHOULD tell the person adding a waiting novel why it waits. A date typed into a file counts for nothing here; a date the service wrote down itself, when it first saw each copy, helps the person who decides ([identity 4.6](7-identity-and-rights.md#4-copyright-and-licensing)).
+- **10.3.3 Reports.** Every list has a "Report this story" that anyone can use: copied, illegal, or something else, with room for words. It reaches the person who runs the list. A number of reports alone MUST NOT take a novel off.
+  - The info file names it: `"report": "https://clubs.example/c/482913/report"`. Apps send `POST` with `{ "novel", "reason", "note", "original", "contact" }`; only `novel` and `reason` are needed. `reason` is `copied`, `rating` (the age rating is wrong), `illegal`, `broken`, `spam` or `other`; unknown words count as `other`. `original` is a link to the original, `contact` is how to reach the person, and only whoever runs the service may see it.
+  - `contact` in the info file is an address for people (an `https` page or `mailto:`).
+- **10.3.4 First seen.** Each novel in a list MAY have `first_seen`: when this list first had it, by the list's own clock. It's a date somebody other than the author kept, so it helps when two people claim one story ([identity 4.4](7-identity-and-rights.md#4-copyright-and-licensing)). It doesn't show who wrote it.
 
 ### 10.4 Authors who don't want to be listed
 

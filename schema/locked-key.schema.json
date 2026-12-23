@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openserial.example/schema/1/locked-key.schema.json",
+  "title": "Open Serial locked seal (v1.0)",
+  "description": "An author's secret signing key, locked with a phrase only the author knows, so a copy can be kept in an account that can't use it. See spec/9-publishing.md §8.",
+  "type": "object",
+  "required": ["spec", "kind", "public_key", "kdf", "cipher", "iv", "data"],
+  "properties": {
+    "spec": { "$ref": "novel.schema.json#/$defs/specVersion" },
+    "kind": { "const": "locked-key" },
+    "public_key": { "type": "string", "pattern": "^[A-Za-z0-9_-]{43}$", "description": "Whose lock this is. Its characters are also the cipher's additional data, so a lock can't be passed off as another key's." },
+    "kdf": {
+      "type": "object",
+      "description": "How the phrase becomes a key.",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 50, "description": "Known: PBKDF2-SHA256. Unknown: say a newer tool is needed." },
+        "iterations": { "type": "integer", "minimum": 600000 },
+        "salt": { "type": "string", "pattern": "^[A-Za-z0-9_-]{22,}$", "description": "At least 16 random bytes, base64url." }
+      },
+      "if": { "properties": { "name": { "const": "PBKDF2-SHA256" } } },
+      "then": { "required": ["iterations", "salt"] }
+    },
+    "cipher": { "type": "string", "minLength": 1, "maxLength": 50, "description": "Known: AES-256-GCM. Unknown: say a newer tool is needed." },
+    "iv": { "type": "string", "minLength": 1, "description": "For AES-256-GCM: 12 random bytes, base64url." },
+    "data": { "type": "string", "minLength": 1, "description": "For AES-256-GCM: the 32-byte secret key and the 16-byte check, base64url." }
+  },
+  "if": { "properties": { "cipher": { "const": "AES-256-GCM" } } },
+  "then": { "properties": { "iv": { "pattern": "^[A-Za-z0-9_-]{16}$" }, "data": { "pattern": "^[A-Za-z0-9_-]{64}$" } } }
+}

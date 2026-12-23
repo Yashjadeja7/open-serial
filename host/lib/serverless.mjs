@@ -69,7 +69,20 @@ export function nodeHandler(opts = {}) {
       return setupError(res, err);
     }
     restorePath(req);
-    return host.handle(req, res);
+    // A function may be stopped the moment its answer ends, so the end waits for the host's last
+    // bit of work (counting an opened chapter). A longer file that is still being sent ends by itself.
+    const end = res.end;
+    let held = null;
+    res.end = (...args) => {
+      held = held || args;
+      return res;
+    };
+    try {
+      await host.handle(req, res);
+    } finally {
+      res.end = end;
+      if (held) res.end(...held);
+    }
   };
 }
 

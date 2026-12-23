@@ -1,0 +1,14 @@
+{
+  "spec": "1.0",
+  "kind": "signals",
+  "novel": "https://saltlantern.example/novel.json",
+  "batch": "q7Zt0Yw3VnC2mXe8LrA5Bg",
+  "reports": [
+    { "type": "read", "day": "2026-11-15", "entry": "second-path", "started": true, "within": "P30D", "reached": 100, "finished": true, "minutes": 10 },
+    { "type": "follow", "day": "2026-11-15" },
+    { "type": "active", "day": "2026-11-15", "per": "week", "reader": "new" },
+    { "type": "read", "day": "2026-11-15", "entry": "what-ilse-kept", "started": true, "within": "P1D", "reached": 50, "minutes": 5 },
+    { "type": "read", "day": "2026-11-15", "entry": "low-tide", "started": true, "within": "P30D", "reached": 100, "finished": true, "minutes": 15 },
+    { "type": "active", "day": "2026-11-15", "per": "month", "reader": "new", "via": "follow-link", "campaign": "ad-nov" }
+  ]
+}

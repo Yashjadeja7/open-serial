@@ -1,0 +1,83 @@
+{
+  "spec": "1.0",
+  "kind": "analytics",
+  "novel": "https://saltlantern.example/novel.json",
+  "novel_id": "urn:uuid:5a1e7a4e-2c1b-4d6e-9f3a-8b0c1d2e3f40",
+  "counted_by": "https://saltlantern.example/",
+  "period": { "unit": "month", "name": "2026-11", "from": "2026-11-01", "to": "2026-11-30", "final": true },
+  "generated": "2026-12-09T00:10:00Z",
+  "threshold": 10,
+  "rounded_to": 5,
+  "sharing": 31,
+  "page_visits": 5210,
+  "readers": {
+    "active": 920,
+    "new": 920,
+    "follows": 330,
+    "few": ["returning", "back", "unfollows"],
+    "weeks": [
+      { "week": "2026-W44", "few": ["active", "new", "returning", "back"] },
+      { "week": "2026-W45", "active": 175, "new": 170, "few": ["returning", "back"] },
+      { "week": "2026-W46", "active": 485, "new": 405, "returning": 75, "came_back": 43, "few": ["back"] },
+      { "week": "2026-W47", "active": 360, "new": 190, "returning": 145, "back": 25, "came_back": 30 },
+      { "week": "2026-W48", "active": 175, "new": 145, "returning": 25, "came_back": 7, "few": ["back"] }
+    ],
+    "arrivals": [{ "via": "catalog", "new": 305 }, { "via": "follow-link", "new": 290 }, { "via": "share", "new": 165 }, { "via": "club", "new": 95 }, { "via": "author", "new": 65 }]
+  },
+  "chapters": [
+    { "entry": "low-tide", "opens": 3030, "starts": 920, "finishes": 695, "finished": 76, "reached": { "0": 95, "25": 60, "50": 30, "75": 40, "100": 695 }, "minutes": 9.4 },
+    { "entry": "second-path", "opens": 2071, "starts": 640, "finishes": 550, "finished": 86, "reached": { "0": 45, "25": 20, "50": 15, "75": 15, "100": 550 }, "minutes": 11 },
+    { "entry": "what-ilse-kept", "opens": 1593, "starts": 495, "finishes": 450, "finished": 91, "reached": { "0": 25, "100": 450 }, "minutes": 12.8 },
+    { "entry": "drowned-bell", "opens": 145, "starts": 50, "finishes": 45, "finished": 90, "reached": { "100": 45 }, "minutes": 12.1 }
+  ],
+  "releases": [
+    { "entry": "low-tide", "released": "2026-11-01T18:00:00+05:30", "within": { "P1D": 30, "P3D": 80, "P7D": 175 }, "few": ["PT1H"] },
+    { "entry": "second-path", "released": "2026-11-08T18:00:00+05:30", "within": { "PT1H": 20, "P1D": 80, "P3D": 140, "P7D": 380 } },
+    { "entry": "what-ilse-kept", "released": "2026-11-15T18:00:00+05:30", "within": { "PT1H": 60, "P1D": 195, "P3D": 310, "P7D": 400 } },
+    { "entry": "drowned-bell", "released": "2026-11-22T18:00:00+05:30", "within": { "P1D": 30, "P3D": 40, "P7D": 50 }, "few": ["PT1H"] }
+  ],
+  "opens_by_hour": [
+    [8,9,8,5,4,4,4,4,4,4,5,7,9,14,18,20,17,12,7,4,3,4,5,7],
+    [7,9,7,5,4,4,4,4,4,4,5,6,9,14,17,19,16,11,6,4,2,4,5,6],
+    [8,9,8,5,4,4,4,4,4,4,5,7,9,14,18,20,17,12,7,4,3,4,5,7],
+    [7,9,7,5,4,4,4,4,4,4,5,6,9,14,17,19,16,11,6,4,2,4,5,6],
+    [8,10,8,6,4,4,4,4,4,4,6,7,10,15,19,21,18,12,7,4,3,4,6,7],
+    [10,11,10,6,5,5,5,5,5,5,6,8,11,17,22,24,21,14,8,5,3,5,6,8],
+    [10,12,10,7,5,5,5,5,5,5,7,9,12,19,24,26,22,16,9,5,3,5,7,9]
+  ],
+  "unlocks": [{ "entry": "drowned-bell", "saw_offer": 190, "opened_unlock": 299, "bought": 130, "bought_share": 43 }],
+  "money": [
+    {
+      "currency": "INR",
+      "sales": 120,
+      "gross": 989500,
+      "fees": 64686,
+      "net": 924814,
+      "refunded": 9900,
+      "by": [
+        { "offer": "privilege", "sales": 70, "gross": 693000, "net": 651910 },
+        { "offer": "whole-book", "sales": 8, "gross": 239200, "net": 229864 },
+        { "offer": "day-pass", "sales": 17, "gross": 32300, "net": 26265 },
+        { "entry": "drowned-bell", "sales": 25, "gross": 25000, "net": 16775 }
+      ]
+    },
+    {
+      "currency": "USD",
+      "sales": 33,
+      "gross": 8474,
+      "fees": 1245,
+      "net": 7229,
+      "refunded": 0,
+      "by": [{ "offer": "privilege", "sales": 26, "gross": 7774, "net": 6760 }, { "offer": "tip", "sales": 7, "gross": 700, "net": 469 }]
+    }
+  ],
+  "campaigns": [
+    { "campaign": "ad-nov", "visits": 1690, "new": 205, "sales": 30, "net": [{ "currency": "INR", "amount": 180000 }, { "currency": "USD", "amount": 3100 }] },
+    { "campaign": "newsletter", "visits": 640, "new": 85, "sales": 15, "net": [{ "currency": "INR", "amount": 130000 }] }
+  ],
+  "paragraphs": [
+    { "entry": "low-tide", "revision": 1, "paragraph": 20, "comments": 31, "highlights": 85 },
+    { "entry": "low-tide", "revision": 1, "paragraph": 6, "comments": 12, "highlights": 40 },
+    { "entry": "second-path", "revision": 1, "paragraph": 8, "comments": 9 }
+  ]
+}

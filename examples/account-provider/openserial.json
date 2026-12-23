@@ -5,5 +5,7 @@
   "issuer": "https://accounts.readers.example",
   "library": "https://accounts.readers.example/api/library",
   "reviews": "https://accounts.readers.example/api/reviews",
-  "stats": "https://accounts.readers.example/api/stats"
+  "stats": "https://accounts.readers.example/api/stats",
+  "desk": "https://accounts.readers.example/api/desk",
+  "publish": "https://accounts.readers.example/api/publish"
 }

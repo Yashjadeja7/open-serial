@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openserial.example/schema/1/signals.schema.json",
+  "title": "Open Serial reading signals (v1.0)",
+  "description": "What a reader app sends to a novel's 'signals' address, only after the reader said yes: short reports about reading, never about who read. The host adds each report to its totals and deletes it. Unlike the other schemas this one is closed: an extra field is how an id would sneak in, so later versions add new report types instead of new fields. New and not built yet: expect small changes until two apps have shipped it. See spec/4-community.md §6.",
+  "type": "object",
+  "required": ["spec", "kind", "novel", "batch", "reports"],
+  "additionalProperties": false,
+  "properties": {
+    "spec": { "$ref": "novel.schema.json#/$defs/specVersion" },
+    "kind": { "const": "signals" },
+    "novel": { "$ref": "novel.schema.json#/$defs/url", "description": "The novel's public address. Never a private copy's." },
+    "batch": { "type": "string", "pattern": "^[A-Za-z0-9_-]{22}$", "description": "Random, made fresh for every body. Used again only when the same body is sent again, so it isn't counted twice." },
+    "readers": { "type": "integer", "minimum": 10, "description": "Only when an app's own server adds up several readers before passing the reports on: how many readers (at least 10)." },
+    "reports": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 500,
+      "description": "In no particular order. At most 20 unless 'readers' is given.",
+      "items": { "$ref": "#/$defs/report" }
+    }
+  },
+  "if": { "not": { "required": ["readers"] } },
+  "then": { "properties": { "reports": { "maxItems": 20, "items": { "not": { "required": ["count"] } } } } },
+  "$defs": {
+    "report": {
+      "type": "object",
+      "required": ["type", "day"],
+      "properties": {
+        "type": { "$ref": "novel.schema.json#/$defs/word", "description": "Known: read, active, offer, follow, unfollow, highlight. Unknown: ignore the report." },
+        "day": { "$ref": "#/$defs/day" }
+      },
+      "allOf": [
+        { "if": { "properties": { "type": { "const": "read" } } }, "then": { "$ref": "#/$defs/read" } },
+        { "if": { "properties": { "type": { "const": "active" } } }, "then": { "$ref": "#/$defs/active" } },
+        { "if": { "properties": { "type": { "const": "offer" } } }, "then": { "$ref": "#/$defs/offer" } },
+        { "if": { "properties": { "type": { "enum": ["follow", "unfollow"] } } }, "then": { "$ref": "#/$defs/follow" } },
+        { "if": { "properties": { "type": { "const": "highlight" } } }, "then": { "$ref": "#/$defs/highlight" } }
+      ]
+    },
+    "day": { "type": "string", "format": "date", "description": "The UTC day the sitting began. Never a time." },
+    "count": { "type": "integer", "minimum": 1, "description": "How many readers' equal reports this stands for. Only in a body with 'readers'." },
+    "read": {
+      "type": "object",
+      "description": "One chapter in one sitting. A sitting ends when the app is closed or hidden, or nothing has moved for 30 minutes.",
+      "required": ["type", "day", "entry"],
+      "additionalProperties": false,
+      "properties": {
+        "type": true,
+        "day": true,
+        "count": { "$ref": "#/$defs/count" },
+        "entry": { "$ref": "novel.schema.json#/$defs/id" },
+        "started": { "const": true, "description": "This was the first time this reader opened the chapter." },
+        "within": { "enum": ["PT1H", "P1D", "P3D", "P7D", "P30D"], "description": "With 'started': how soon after the chapter came out for this reader. The shortest that fits; left out when it was longer than 30 days." },
+        "reached": { "enum": [0, 25, 50, 75, 100], "description": "With 'started': how far they got in that sitting, in percent, rounded down." },
+        "finished": { "const": true, "description": "This was the first time this reader reached the end of the chapter's text." },
+        "minutes": { "type": "integer", "minimum": 5, "maximum": 120, "multipleOf": 5, "description": "Reading time in that sitting, rounded up or down to a multiple of 5 by chance so that totals come out right. Left out when it rounds to 0." }
+      },
+      "dependentRequired": { "started": ["reached"], "reached": ["started"], "within": ["started"] },
+      "if": { "required": ["started", "finished"] },
+      "then": { "properties": { "reached": { "const": 100 } } }
+    },
+    "active": {
+      "type": "object",
+      "description": "Sent once for each calendar week, and once for each calendar month, in which the reader read this novel.",
+      "required": ["type", "day", "per", "reader"],
+      "additionalProperties": false,
+      "properties": {
+        "type": true,
+        "day": true,
+        "count": { "$ref": "#/$defs/count" },
+        "per": { "enum": ["week", "month"], "description": "Weeks are ISO weeks (Monday to Sunday), months are calendar months, both UTC, containing 'day'." },
+        "reader": { "enum": ["new", "returning", "back"], "description": "new: never read this novel in this app before. returning: also read it in the week (or month) just before. back: read it before, but not in the one just before." },
+        "via": { "$ref": "novel.schema.json#/$defs/word", "description": "Only with new and per month, so it is sent once: how they found it. Known: share, follow-link, author, related, catalog, directory, club, search, import, other. Unknown: other." },
+        "campaign": { "$ref": "novel.schema.json#/$defs/campaign", "description": "Only with new and per month: the tag of the link they came by, and only if the novel file lists it." }
+      },
+      "if": { "not": { "properties": { "reader": { "const": "new" }, "per": { "const": "month" } } } },
+      "then": { "not": { "anyOf": [{ "required": ["via"] }, { "required": ["campaign"] }] } }
+    },
+    "offer": {
+      "type": "object",
+      "description": "The first time this reader was shown how to unlock this chapter.",
+      "required": ["type", "day", "entry"],
+      "additionalProperties": false,
+      "properties": { "type": true, "day": true, "count": { "$ref": "#/$defs/count" }, "entry": { "$ref": "novel.schema.json#/$defs/id" } }
+    },
+    "follow": {
+      "type": "object",
+      "description": "The reader followed (or unfollowed) the novel.",
+      "additionalProperties": false,
+      "properties": { "type": true, "day": true, "count": { "$ref": "#/$defs/count" } }
+    },
+    "highlight": {
+      "type": "object",
+      "description": "The reader marked words in this paragraph. Needs its own yes. Never the words, never a note.",
+      "required": ["type", "day", "entry", "paragraph", "revision"],
+      "additionalProperties": false,
+      "properties": {
+        "type": true,
+        "day": true,
+        "count": { "$ref": "#/$defs/count" },
+        "entry": { "$ref": "novel.schema.json#/$defs/id" },
+        "paragraph": { "type": "integer", "minimum": 1 },
+        "revision": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

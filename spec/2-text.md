@@ -75,6 +75,10 @@ Everything else (HTML, links, lists, tables, code) shows as **plain text, exactl
 - **5.4** Formats: PNG, JPEG, WebP, GIF (including animated), AVIF, SVG. Keep each under 2 MB and 4096 px.
 - **5.5** Apps MUST show pictures in a way that can't run code (for example an HTML `<img>`, never by inserting SVG into the page). Apps SHOULD pause animations when the device asks for reduced motion, and SHOULD let readers turn pictures off.
 - **5.6** In a locked chapter, pictures load from the reader's private address, so only buyers get them.
+- **5.7 SVG files.** An SVG picture can contain a program. In a reader app that's harmless (5.5), but not when someone opens the picture's own address in a browser: there it would run as part of the author's site. So writing tools SHOULD refuse SVG files with scripts, event handlers (`onload="…"`) or links to other files, and hosts SHOULD send SVG files with `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox`.
+- **5.8 Photos.** Photos carry hidden details, such as the place they were taken. Removing them is a MUST for writing tools ([identity 2.5](7-identity-and-rights.md#2-pen-names-and-anonymity)). Two traps we met:
+  - Phones often save a photo lying on its side, with a hidden note that says "turn me". Remove the note and the photo lies down. Tools turn the picture first and remove the details after.
+  - AVIF keeps these details in a place that is hard to clean safely. A tool that can't do it SHOULD convert the picture to another format, or refuse it and say why.
 
 ---
 
@@ -136,6 +140,7 @@ Thanks for reading! Join the [Saltmere reader community](https://community.examp
 - **8.2** Pictures only from same-host relative links (§5.3), shown so they can't run code (§5.5).
 - **8.3** Respect the limits in §6.3.
 - **8.4** Writing tools SHOULD warn before publishing about front-matter, non-standard scene breaks, HTML, links, lists, unpaired markers, pictures without descriptions, and invisible characters. The reference `lint()` does this.
+- **8.5** Test cases for this whole document, for apps in any language: [`tests/vectors/serial-markdown.json`](../tests/vectors/serial-markdown.json).
 
 ---
 
