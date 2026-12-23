@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 
 function memoryStore({ file = null } = {}) {
-  let db = { clubs: {}, novels: {}, listings: {}, hits: {} };
+  let db = { clubs: {}, novels: {}, listings: {}, hits: {}, reports: [], seals: {} };
   if (file && fs.existsSync(file)) db = { ...db, ...JSON.parse(fs.readFileSync(file, 'utf8')) };
   const save = () => {
     if (!file) return;
@@ -19,15 +19,27 @@ function memoryStore({ file = null } = {}) {
     async createClub(club) { if (db.clubs[club.code]) return false; db.clubs[club.code] = copy(club); save(); return true; },
     async club(code) { return copy(db.clubs[code]); },
     async updateClub(code, patch) { Object.assign(db.clubs[code], patch); save(); return copy(db.clubs[code]); },
-    async deleteClub(code) { delete db.clubs[code]; delete db.listings[code]; save(); },
+    async deleteClub(code) { delete db.clubs[code]; delete db.listings[code]; db.reports = db.reports.filter((r) => r.box !== code); save(); },
     async novel(address) { return copy(db.novels[address]); },
     async saveNovel(row) { db.novels[row.address] = copy(row); save(); },
-    async failed(address) { if (db.novels[address]) db.novels[address].checked = new Date().toISOString(); save(); },
-    async dropNovel(address) { delete db.novels[address]; for (const l of Object.values(db.listings)) delete l[address]; save(); },
+    async failed(address, at = new Date().toISOString()) { if (db.novels[address]) db.novels[address].checked = at; save(); },
+    async dropNovel(address) { delete db.novels[address]; delete db.seals[address]; for (const l of Object.values(db.listings)) delete l[address]; save(); },
     async clubsWith(address) { return Object.keys(db.listings).filter((c) => db.listings[c][address]); },
     async listing(code, address) { return copy(of(code)[address]); },
     async setListing(code, address, state, added, why = null) { const l = of(code)[address]; of(code)[address] = { state, added: l ? l.added : added, why, reports: 0 }; save(); },
     async report(code, address) { if (of(code)[address]) of(code)[address].reports++; save(); },
+    // What people wrote. box: a club's code, or '' for whoever runs the service.
+    async addReport(box, r, keep) {
+      const mine = db.reports.filter((x) => x.box === box && x.address === r.address);
+      const old = new Set(mine.sort((a, b) => (a.at < b.at ? 1 : -1)).slice(keep - 1));
+      db.reports = [...db.reports.filter((x) => !old.has(x)), { box, address: r.address, reason: r.reason, note: r.note, original: r.original, contact: r.contact, at: r.at }];
+      save();
+    },
+    async reports(box, limit = 1000) { return copy(db.reports.filter((r) => r.box === box).sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, limit).map(({ box: _, ...r }) => r)); },
+    async clearReports(box, address) { db.reports = db.reports.filter((r) => r.box !== box || r.address !== address); save(); },
+    // The seal now at an address, when it isn't the one we know: { key, item }.
+    async newSeal(address) { return copy(db.seals[address]); },
+    async setNewSeal(address, seal) { if (seal) db.seals[address] = copy(seal); else delete db.seals[address]; save(); },
     async removeListing(code, address) { delete of(code)[address]; save(); },
     async listed(code, limit = 5000) {
       const time = (n) => n.item.updated || '';
@@ -43,7 +55,7 @@ function memoryStore({ file = null } = {}) {
       db.hits[key] = h && h.until > at ? { n: h.n + 1, until: h.until } : { n: 1, until: at + seconds * 1000 };
       return db.hits[key].n;
     },
-    async tidy() { for (const [k, h] of Object.entries(db.hits)) if (h.until < Date.now()) delete db.hits[k]; save(); },
+    async tidy(reportsBefore = '') { for (const [k, h] of Object.entries(db.hits)) if (h.until < Date.now()) delete db.hits[k]; db.reports = db.reports.filter((r) => r.at >= reportsBefore); save(); },
   };
 }
 

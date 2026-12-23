@@ -2,6 +2,7 @@
 // The club service: every address it answers. (req, res) in, so it runs as a server or as a function.
 //
 //   POST /clubs                 start a club                 -> { club, owner_key }
+//   POST /report                tell every club here that lists a novel, and whoever runs this, that something is wrong
 //   GET  /482913                the invite page (what the link and the QR code open)
 //   GET  /c/482913/             the club, as directory info (schema/directory.schema.json)
 //        …/catalog.json …/search …/lists/<name> …/qr.svg …/add …/report
@@ -43,7 +44,9 @@ function createApp({ config, store, reader, main, log = () => {}, background = (
     const out = {
       spec: '1.0', kind: 'directory', name: club.name, catalog: `${at(club)}catalog.json`, known: `${at(club)}catalog.json`, search: `${at(club)}search`, lists: `${at(club)}lists/`, submit: `${at(club)}add`,
       adding: club.adding, join: { code: club.code, link: joinLink(club), image: `${at(club)}qr.svg` }, total, updated: club.changed, policy: `${base}policy`, ranking: `${base}policy#order`, sponsored: false,
+      report: `${at(club)}report`,
     };
+    if (config.contact) out.contact = config.contact;
     if (club.about) out.description = club.about;
     return out;
   }
@@ -61,6 +64,18 @@ function createApp({ config, store, reader, main, log = () => {}, background = (
     }
   }
 
+  // A report, about one club's list or (code: null) about a novel wherever it is listed here.
+  async function told(req, code) {
+    const input = (await readJson(req, 8 * 1024)) || {};
+    const novel = typeof input.novel === 'string' && input.novel.length <= 2000 && /^https?:\/\/[^\s]+$/i.test(input.novel) ? input.novel : null;
+    if (!novel) throw new ClubError(400, 'bad-request', 'Which novel?');
+    await limit(req, 'report', 20);
+    // One report per person, novel and list a day.
+    const print = crypto.createHash('sha256').update(novel).digest('hex').slice(0, 16);
+    const first = async (box) => (await clubs.hit(`r:${box}:${who(req)}:${print}`, 86400)) === 1;
+    return { ok: true, ...(await clubs.report(novel, input, { code, first })), ...(config.contact ? { contact: config.contact } : {}) };
+  }
+
   async function route(req, res) {
     const url = new URL(req.url, base);
     let parts;
@@ -68,7 +83,7 @@ function createApp({ config, store, reader, main, log = () => {}, background = (
     const is = (m) => req.method === m || (m === 'GET' && req.method === 'HEAD');
     if (req.method === 'OPTIONS') return send(res, 204, null, { ...API_CORS, 'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '86400' });
 
-    if (!parts.length && is('GET')) return send(res, 302, null, { Location: `${config.reader}#/clubs` });
+    if (!parts.length && is('GET')) return send(res, 302, null, { Location: `${config.reader}#/clubs`, ...API_CORS });
     if (parts[0] === 'policy' && is('GET')) return html(res, 200, policyPage(config));
     if (parts[0] === 'healthz' && is('GET')) return sendJson(res, 200, { ok: true });
     if (url.pathname === '/.well-known/openserial-directory.json' && is('GET') && main) return sendJson(res, 200, await info(await clubs.get(main.code)), SHORT);
@@ -87,6 +102,12 @@ function createApp({ config, store, reader, main, log = () => {}, background = (
       await limit(req, 'start', 10);
       const { club, key } = await clubs.create(input);
       return sendJson(res, 201, { club: await info(club), address: at(club), owner_key: key });
+    }
+
+    if (parts[0] === 'report' && parts.length === 1) {
+      if (is('GET')) return send(res, 302, null, { Location: `${base}policy#reports`, ...API_CORS });
+      if (!is('POST')) throw new ClubError(405, 'method', 'Use POST.');
+      return sendJson(res, 200, await told(req, null));
     }
 
     // The invite page. Apps find the club through its discovery tag, like any page (core 12.1).
@@ -114,14 +135,12 @@ function createApp({ config, store, reader, main, log = () => {}, background = (
       if (parts[2] === 'lists' && is('GET')) return sendJson(res, 200, { spec: '1.0', kind: 'search-results', ...(await clubs.list(club, parts.slice(3).join('/'), searchParams(url.searchParams))) }, SHORT);
       if (what === 'qr.svg' && is('GET')) return send(res, 200, qrSvg(joinLink(club)), { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=86400', ...API_CORS });
       if (what === 'manage' && is('GET')) return sendJson(res, 200, await clubs.overview(club.code, bearer(req)));
-      if (is('POST') && ['add', 'decide', 'report'].includes(what)) {
+      if (is('POST') && what === 'report') return sendJson(res, 200, await told(req, club.code));
+      if (is('POST') && ['add', 'decide'].includes(what)) {
         const input = (await readJson(req, 8 * 1024)) || {};
         if (typeof input.novel !== 'string') throw new ClubError(400, 'bad-request', 'Which novel?');
         if (what === 'add') { await limit(req, 'add', 60); return sendJson(res, 200, await clubs.add(club.code, input.novel, bearer(req))); }
-        if (what === 'decide') { await clubs.decide(club.code, bearer(req), input.novel, input.keep === true); return sendJson(res, 200, { ok: true }); }
-        await limit(req, 'report', 20);
-        // One report per person and novel a day.
-        if ((await clubs.hit(`r:${club.code}:${who(req)}:${crypto.createHash('sha256').update(input.novel).digest('hex').slice(0, 16)}`, 86400)) === 1) await clubs.report(club.code, input.novel);
+        await clubs.decide(club.code, bearer(req), input.novel, input.keep === true, { everywhere: input.everywhere === true });
         return sendJson(res, 200, { ok: true });
       }
     }

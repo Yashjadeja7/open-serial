@@ -120,6 +120,22 @@ for (const kind of Object.keys(STORES)) {
     assert.equal(await there('kept'), false);
   });
 
+  test(`${kind}: a dropped file stays a full day, whenever it was last needed (publishing 2.5)`, async (t) => {
+    const now = clock();
+    const p = await start(t, { kind, now, overrides: { tokens: { access_seconds: 864000 } } });
+    const a = await author(p);
+    const hours = (n) => now.advance(n * 3600000);
+    const there = async () => { await p.ctx.files.tidy(await a.user()); return (await a.call('GET', `/api/desk/files/${hashInAddress('dropped')}`)).status === 200; };
+    for (const text of ['kept', 'dropped']) await a.send(text);
+    const { etag } = await a.save({ 'a.md': 'kept', 'b.md': 'dropped' }, '"empty"');
+    hours(5);
+    assert.equal((await a.save({ 'a.md': 'kept' }, etag)).status, 204);
+    hours(24);
+    assert.equal(await there(), true);
+    hours(8);
+    assert.equal(await there(), false);
+  });
+
   test(`${kind}: a list that can't be read stops the tidying instead of losing files`, async (t) => {
     const now = clock();
     const p = await start(t, { kind, now });

@@ -21,10 +21,54 @@ return 0`,
   incr: `local n = redis.call('INCR', KEYS[1])
 if n == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end
 return n`,
+  // KEYS: a hash of counters. ARGV: name, how much to add, name, how much… Returns 1 if one of them is new.
+  count: `local fresh = 0
+for i = 1, #ARGV, 2 do
+  if redis.call('HINCRBY', KEYS[1], ARGV[i], ARGV[i + 1]) == tonumber(ARGV[i + 1]) then fresh = 1 end
+end
+return fresh`,
   // KEYS: key. Read it and delete it at once (works on Redis versions without GETDEL).
   take: `local v = redis.call('GET', KEYS[1])
 if v then redis.call('DEL', KEYS[1]) end
 return v`,
+  // Files. KEYS: what's there (a hash of name -> "size when"), bytes in use, the file itself.
+  // ARGV: name, size, now, most bytes allowed, the bytes (base64).
+  putBlob: `local there = redis.call('HGET', KEYS[1], ARGV[1])
+if there then
+  redis.call('HSET', KEYS[1], ARGV[1], string.match(there, '^%d+')..' '..ARGV[3])
+  return 'kept'
+end
+if tonumber(redis.call('GET', KEYS[2]) or '0') + tonumber(ARGV[2]) > tonumber(ARGV[4]) then return 'full' end
+redis.call('SET', KEYS[3], ARGV[5])
+redis.call('HSET', KEYS[1], ARGV[1], ARGV[2]..' '..ARGV[3])
+redis.call('INCRBY', KEYS[2], ARGV[2])
+return 'new'`,
+  // KEYS: what's there. ARGV: now, held before this counts as stale, names… Returns name, size, name, size…
+  holdBlobs: `local out = {}
+for i = 3, #ARGV do
+  local there = redis.call('HGET', KEYS[1], ARGV[i])
+  if there then
+    local size, at = string.match(there, '^(%d+) (%d+)$')
+    if tonumber(at) < tonumber(ARGV[2]) then redis.call('HSET', KEYS[1], ARGV[i], size..' '..ARGV[1]) end
+    out[#out + 1] = ARGV[i]
+    out[#out + 1] = size
+  end
+end
+return out`,
+  // KEYS: what's there, bytes in use. ARGV: held before, start of the files' keys, names to keep…
+  delBlobs: `local keep = {}
+for i = 3, #ARGV do keep[ARGV[i]] = true end
+local all = redis.call('HGETALL', KEYS[1])
+for i = 1, #all, 2 do
+  local size, at = string.match(all[i + 1], '^(%d+) (%d+)$')
+  if not keep[all[i]] and (ARGV[1] == '' or tonumber(at) < tonumber(ARGV[1])) then
+    redis.call('HDEL', KEYS[1], all[i])
+    redis.call('DEL', ARGV[2]..all[i])
+    redis.call('DECRBY', KEYS[2], size)
+  end
+end
+if redis.call('EXISTS', KEYS[1]) == 0 then redis.call('DEL', KEYS[2]) end
+return 1`,
 };
 
 class RedisRestStore {
@@ -75,6 +119,11 @@ class RedisRestStore {
   async del(key) { await this.cmd('DEL', this.k(key)); }
   async take(key) { return this.parse(await this.cmd('EVAL', SCRIPTS.take, 1, this.k(key))); }
   async incr(key, ttl) { return Number(await this.cmd('EVAL', SCRIPTS.incr, 1, this.k(key), Math.ceil(ttl))); }
+  async count(key, adds) { return Number(await this.cmd('EVAL', SCRIPTS.count, 1, this.k(key), ...Object.entries(adds).flat())) === 1; }
+  async counts(key) {
+    const flat = (await this.cmd('HGETALL', this.k(key))) || [];
+    return Object.fromEntries(Array.from({ length: flat.length / 2 }, (_, i) => [flat[2 * i], Number(flat[2 * i + 1])]));
+  }
   async getVersioned(key) {
     const [value, version] = await this.cmd('MGET', this.k(key), this.k(`${key}#version`));
     return { value: this.parse(value), version: version ?? null };
@@ -110,6 +159,30 @@ class RedisRestStore {
       if (failed) throw new Error(`Redis REST pipeline failed: ${failed}`);
     }
   }
+
+  // ---------- files (see store.js) ----------
+
+  blobKeys(owner) { return [this.k(`files:${owner}`), this.k(`space:${owner}`), this.k(`file:${owner}:`)]; }
+  async putBlob(owner, name, bytes, { size, at, max }) {
+    const [there, used, file] = this.blobKeys(owner);
+    return this.cmd('EVAL', SCRIPTS.putBlob, 3, there, used, file + name, name, size, at, max, Buffer.from(bytes).toString('base64'));
+  }
+  async getBlob(owner, name) {
+    const text = await this.cmd('GET', this.blobKeys(owner)[2] + name);
+    return text === null || text === undefined ? null : Buffer.from(text, 'base64');
+  }
+  async holdBlobs(owner, names, { at, stale }) {
+    const flat = names.length ? await this.cmd('EVAL', SCRIPTS.holdBlobs, 1, this.blobKeys(owner)[0], at, stale, ...names) : [];
+    const out = new Map();
+    for (let i = 0; i < flat.length; i += 2) out.set(flat[i], Number(flat[i + 1]));
+    return out;
+  }
+  async delBlobs(owner, { before = '', keep = [] } = {}) {
+    const [there, used, file] = this.blobKeys(owner);
+    await this.cmd('EVAL', SCRIPTS.delBlobs, 2, there, used, before, file, ...keep);
+  }
+  async blobSpace(owner) { return Number((await this.cmd('GET', this.blobKeys(owner)[1])) || 0); }
+
   async close() {}
 }
 

@@ -347,11 +347,12 @@ test('the whole loop: write and publish with a paid chapter, buy it on the host,
     await startSync(reader);
     await reader.getByRole('heading', { name: 'Sign in to continue to Serial Reader' }).waitFor();
     await reader.getByRole('link', { name: 'Create an account' }).click();
-    await reader.getByRole('heading', { name: 'Create an account' }).waitFor();
-    await reader.getByLabel('Display name').fill(PROVIDER_ACCOUNT.name);
+    await reader.getByRole('heading', { name: 'Create your account to continue to Serial Reader' }).waitFor();
+    await reader.getByLabel('Name').fill(PROVIDER_ACCOUNT.name);
     await reader.getByLabel('Email').fill(PROVIDER_ACCOUNT.email);
     await reader.getByLabel('Password').fill(PROVIDER_ACCOUNT.password);
     await button(reader, 'Create account').click();
+    await button(reader, "I've kept it").click();
     await allowAndSync(reader);
   });
 

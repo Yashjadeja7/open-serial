@@ -7,9 +7,12 @@ const os = require('os');
 const path = require('path');
 const http = require('http');
 const crypto = require('crypto');
+const assert = require('assert/strict');
 const { loadConfig, newSecrets } = require('./lib/config');
 const { createProvider } = require('./lib/app');
 const { SCRIPTS } = require('./lib/store-redis');
+const { crc32 } = require('./lib/zip');
+const { SqlStore } = require('./lib/store-sql');
 
 const ISSUER = 'https://accounts.test';
 const APP = { spec: '1.0', kind: 'client', client_id: 'https://reader.test/openserial-client.json', name: 'Test Reader', website: 'https://reader.test/', return_to: ['https://reader.test/signed-in', 'testreader://signed-in'] };
@@ -30,7 +33,7 @@ function testConfig(overrides = {}) {
       passwords: { scrypt_n: 1024 },
       reviews: { min_account_age_hours: 0, verified_after_hours: 0 },
       stats: { min_account_age_days: 0, cache_seconds: 0 },
-      limits: { signin_per_ip: lots, signin_per_email: lots, signup_per_ip: lots, token_per_ip: lots, library_writes_per_user: lots, api_per_ip: lots, reports_per_ip: lots },
+      limits: { signin_per_ip: lots, signin_per_email: lots, signup_per_ip: lots, token_per_ip: lots, library_writes_per_user: lots, api_per_ip: lots, reports_per_ip: lots, desk_writes_per_user: lots, file_writes_per_user: lots, site_writes_per_user: lots, name_writes_per_user: lots, reset_per_ip: lots, reset_per_email: lots },
     }, overrides),
   });
 }
@@ -46,17 +49,19 @@ function clock(start = Date.parse('2026-12-01T10:00:00Z')) {
 
 // clients: { client_id: client info } served by the fake "fetch the app's file" function.
 // realFetch: use this instead of the pretend files (for example the real guarded fetch).
-async function startProvider({ overrides, clients = [APP], now, store, fetchFile: realFetch } = {}) {
+async function startProvider({ overrides, clients = [APP], now, store, mail, fetchFile: realFetch } = {}) {
   const cfg = testConfig(overrides);
   const files = new Map(clients.map((c) => [c.client_id, c]));
   const fetchFile = realFetch || (async (url) => (files.has(url) ? { status: 200, body: JSON.stringify(files.get(url)) } : { status: 404, body: 'not found' }));
   const errors = [];
-  const provider = createProvider(cfg, { fetchFile, now, store, log: (level, err) => errors.push(err) });
+  const work = []; // what goes on after an answer
+  const provider = createProvider(cfg, { fetchFile, now, store, ...(mail ? { mail } : {}), log: (level, err) => errors.push(err), background: (promise) => work.push(promise) });
   const server = http.createServer(provider.handle);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
   return {
     cfg, provider, ctx: provider.ctx, base, files, errors, server,
+    idle: () => Promise.all(work.splice(0)),
     async close() { await new Promise((r) => server.close(r)); await provider.close(); },
   };
 }
@@ -143,6 +148,7 @@ function startFakeRedis({ token = 'test-token' } = {}) {
   const data = new Map(); // key -> { v: string | Set, exp }
   const live = (k) => { const e = data.get(k); if (e && e.exp && e.exp <= Date.now()) { data.delete(k); return null; } return e || null; };
   const str = (k) => { const e = live(k); return e && typeof e.v === 'string' ? e.v : null; };
+  const hash = (k) => { const e = live(k); return e && e.v instanceof Map ? e.v : new Map(); };
   const commands = {
     PING: () => 'PONG',
     GET: ([k]) => str(k),
@@ -160,6 +166,7 @@ function startFakeRedis({ token = 'test-token' } = {}) {
     SADD: ([k, ...m]) => { const e = live(k) || { v: new Set(), exp: null }; const before = e.v.size; m.forEach((x) => e.v.add(x)); data.set(k, e); return e.v.size - before; },
     SREM: ([k, ...m]) => { const e = live(k); if (!e) return 0; let n = 0; m.forEach((x) => { if (e.v.delete(x)) n++; }); if (!e.v.size) data.delete(k); return n; },
     SMEMBERS: ([k]) => { const e = live(k); return e ? [...e.v] : []; },
+    HGETALL: ([k]) => [...hash(k)].flat(),
     // Lua isn't available here: the provider's own scripts are recognised and run as JavaScript.
     EVAL: ([script, numKeys, ...rest]) => {
       const keys = rest.slice(0, Number(numKeys));
@@ -170,6 +177,47 @@ function startFakeRedis({ token = 'test-token' } = {}) {
         return 0;
       }
       if (script === SCRIPTS.incr) { const n = commands.INCR([keys[0]]); if (n === 1) commands.EXPIRE([keys[0], argv[0]]); return n; }
+      if (script === SCRIPTS.count) {
+        const there = hash(keys[0]);
+        let fresh = 0;
+        for (let i = 0; i < argv.length; i += 2) {
+          const n = Number(there.get(argv[i]) || 0) + Number(argv[i + 1]);
+          there.set(argv[i], String(n));
+          if (n === Number(argv[i + 1])) fresh = 1;
+        }
+        data.set(keys[0], { v: there, exp: null });
+        return fresh;
+      }
+      if (script === SCRIPTS.putBlob) {
+        const there = hash(keys[0]);
+        if (there.has(argv[0])) { there.set(argv[0], `${there.get(argv[0]).split(' ')[0]} ${argv[2]}`); return 'kept'; }
+        if (Number(str(keys[1]) || 0) + Number(argv[1]) > Number(argv[3])) return 'full';
+        commands.SET([keys[2], argv[4]]);
+        there.set(argv[0], `${argv[1]} ${argv[2]}`);
+        data.set(keys[0], { v: there, exp: null });
+        commands.SET([keys[1], String(Number(str(keys[1]) || 0) + Number(argv[1]))]);
+        return 'new';
+      }
+      if (script === SCRIPTS.holdBlobs) {
+        const there = hash(keys[0]);
+        return argv.slice(2).filter((n) => there.has(n)).flatMap((n) => {
+          const [size, at] = there.get(n).split(' ');
+          if (Number(at) < Number(argv[1])) there.set(n, `${size} ${argv[0]}`);
+          return [n, size];
+        });
+      }
+      if (script === SCRIPTS.delBlobs) {
+        const there = hash(keys[0]);
+        for (const [n, v] of [...there]) {
+          const [size, at] = v.split(' ');
+          if (argv.slice(2).includes(n) || (argv[0] !== '' && Number(at) >= Number(argv[0]))) continue;
+          there.delete(n);
+          data.delete(argv[1] + n);
+          commands.SET([keys[1], String(Number(str(keys[1])) - Number(size))]);
+        }
+        if (!there.size) commands.DEL([keys[0], keys[1]]);
+        return 1;
+      }
       if (script === SCRIPTS.take) { const v = str(keys[0]); if (v !== null) data.delete(keys[0]); return v; }
       throw new Error('unknown script');
     },
@@ -202,4 +250,75 @@ function startFakeRedis({ token = 'test-token' } = {}) {
   })));
 }
 
-module.exports = { ISSUER, APP, testConfig, clock, startProvider, Browser, field, signUp, pkce, authorizePath, signInApp, api, startFakeRedis };
+// ---------- a Postgres inside the tests, for testing the SQL store ----------
+
+async function openTestPostgres() {
+  const { PGlite } = require('@electric-sql/pglite');
+  const db = new PGlite();
+  const store = new SqlStore(async (sql, params) => (await db.query(sql, params)).rows);
+  return { db, store, close: () => db.close() };
+}
+
+// ---------- an author's tool: files, lists, saving ----------
+
+const digest = (bytes) => crypto.createHash('sha256').update(bytes).digest();
+const hashInList = (bytes) => `sha256-${digest(bytes).toString('base64')}`;
+const hashInAddress = (bytes) => `sha256-${digest(bytes).toString('base64url')}`;
+// { path: text or bytes } -> a file list
+const fileList = (files) => Object.fromEntries(Object.entries(files).map(([p, b]) => [p, { hash: hashInList(b), size: Buffer.byteLength(b) }]));
+const sendFile = (base, token, bytes, at = '/api/desk') => api(base, 'PUT', `${at}/files/${hashInAddress(bytes)}`, { token, body: bytes, headers: { 'content-type': 'application/octet-stream' } });
+
+// An author with an app that publishes. address: the name to choose first.
+async function author(p, { name = 'Rhea Castell', email = 'rhea@example.com', address, scope = 'openid profile openserial:desk openserial:publish' } = {}) {
+  const browser = new Browser(p.base);
+  await signUp(browser, { name, email });
+  const { access_token: token } = await signInApp(p.base, browser, { scope });
+  const call = (method, at, json, headers = {}) => api(p.base, method, at, { token, json, headers });
+  const me = {
+    browser, token, call,
+    state: async () => (await call('GET', '/api/publish')).json,
+    versions: (...list) => ({ spec: '1.0', kind: 'site', versions: list.map((v) => ({ ...(v.from ? { from: v.from } : {}), files: fileList(v.files) })) }),
+    // What an author's tool does: put the list, send what's missing, put it again.
+    async publish(etag, ...list) {
+      const body = me.versions(...list);
+      const first = await call('PUT', '/api/publish/site', body, { 'if-match': etag });
+      if (first.status !== 409) return first;
+      const bytes = new Map(list.flatMap((v) => Object.values(v.files)).map((b) => [fileList({ x: b }).x.hash, b]));
+      for (const hash of first.json.missing) assert.ok([201, 204].includes((await sendFile(p.base, token, bytes.get(hash), '/api/publish')).status));
+      return call('PUT', '/api/publish/site', body, { 'if-match': etag });
+    },
+  };
+  if (address) assert.equal((await call('PUT', '/api/publish/name', { name: address })).status, 200);
+  return me;
+}
+
+// A plain request, so the path and the headers go out exactly as written.
+const raw = (p, at, { method = 'GET', headers = {} } = {}) => new Promise((resolve, reject) => {
+  const req = http.request({ host: '127.0.0.1', port: new URL(p.base).port, method, path: at, headers }, (res) => {
+    const chunks = [];
+    res.on('data', (c) => chunks.push(c)).on('end', () => resolve({ status: res.statusCode, headers: res.headers, bytes: Buffer.concat(chunks), text: Buffer.concat(chunks).toString() }));
+  });
+  req.on('error', reject).end();
+});
+
+// Reads back a ZIP of stored files, checking its directory against what it holds.
+function unzip(zip) {
+  const end = zip.length - 22;
+  assert.equal(zip.readUInt32LE(end), 0x06054b50);
+  const out = new Map();
+  let at = zip.readUInt32LE(end + 16);
+  for (let i = 0; i < zip.readUInt16LE(end + 10); i++) {
+    assert.equal(zip.readUInt32LE(at), 0x02014b50);
+    const [crc, size, nameLength, local] = [zip.readUInt32LE(at + 16), zip.readUInt32LE(at + 24), zip.readUInt16LE(at + 28), zip.readUInt32LE(at + 42)];
+    const name = zip.toString('utf8', at + 46, at + 46 + nameLength);
+    assert.equal(zip.readUInt32LE(local), 0x04034b50);
+    const bytes = zip.subarray(local + 30 + nameLength, local + 30 + nameLength + size);
+    assert.equal(crc32(bytes), crc);
+    out.set(name, bytes);
+    at += 46 + nameLength;
+  }
+  assert.equal(at, end);
+  return out;
+}
+
+module.exports = { openTestPostgres, author, raw, unzip, hashInList, hashInAddress, fileList, sendFile, ISSUER, APP, testConfig, clock, startProvider, Browser, field, signUp, pkce, authorizePath, signInApp, api, startFakeRedis };

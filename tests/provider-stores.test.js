@@ -52,6 +52,18 @@ async function sameBehaviour(store) {
   assert.deepEqual(await store.setMembers('s'), ['b']);
   assert.deepEqual(await store.setMembers('none'), []);
 
+  assert.deepEqual(await store.counts('an:1'), {});
+  assert.equal(await store.count('an:1', { 'open:c1': 1, visit: 2 }), true, 'something new');
+  assert.equal(await store.count('an:1', { visit: 1 }), false, 'nothing new');
+  assert.equal(await store.count('an:1', { visit: 1, 'open:c2': 1 }), true, 'one of them new');
+  const fresh = await Promise.all(Array.from({ length: 40 }, (_, i) => store.count('an:2', { visit: 1, [`open:c${i % 3}`]: 1 })));
+  assert.deepEqual(await store.counts('an:2'), { visit: 40, 'open:c0': 14, 'open:c1': 13, 'open:c2': 13 }, 'none lost, however many at once');
+  assert.ok(fresh.filter(Boolean).length <= 3, 'each counter is new only once');
+  await store.batch([['del', 'an:2']]);
+  assert.deepEqual([await store.counts('an:1'), await store.counts('an:2')], [{ 'open:c1': 1, visit: 4, 'open:c2': 1 }, {}]);
+  await store.del('an:1');
+  assert.deepEqual(await store.counts('an:1'), {});
+
   await store.put('short', 1, { ttl: 1 });
   assert.equal(await store.get('short'), 1);
 
@@ -116,7 +128,9 @@ test('file store: the shared behaviour, saved atomically and read back after a r
   await store.put('user:1', { name: 'Mira' });
   await store.putIfVersion('lib:u9', null, { big: 'x'.repeat(1000) }, 'v1');
   await store.putBlob('u-c', 'cover', Buffer.from('a picture'), { size: 9, at: 1, max: 100 });
-  await store.close();
+  await store.count('an:9', { visit: 3 });
+  await store.count('an:9', { visit: 1 });
+  await store.close(); // counters are saved a few seconds late, so closing saves them
   const shards = fs.readdirSync(path.join(dir, 'shards'));
   assert.ok(shards.length > 1 && shards.every((f) => /^[0-9a-f]{2}\.json$/.test(f)), 'small records spread over shard files');
   assert.equal([...fs.readdirSync(dir), ...shards].filter((f) => f.endsWith('.tmp')).length, 0, 'no temporary files left');
@@ -127,6 +141,7 @@ test('file store: the shared behaviour, saved atomically and read back after a r
   assert.equal(await again.get('rl:x'), null, 'rate-limit counters are memory only');
   assert.deepEqual(await again.getBlob('u-c', 'cover'), Buffer.from('a picture'));
   assert.equal(await again.blobSpace('u-c'), 9);
+  assert.deepEqual(await again.counts('an:9'), { visit: 4 });
   await again.close();
 });
 

@@ -1,6 +1,6 @@
 'use strict';
 // Small security helpers: random ids, password hashing, constant-time comparison,
-// and encryption at rest for private addresses (readers 7.3).
+// and encryption at rest for private addresses (readers 7.3) and an author's files.
 const crypto = require('crypto');
 
 const b64url = (buf) => Buffer.from(buf).toString('base64url');
@@ -17,6 +17,15 @@ function randomId(prefix = '', length = 16) {
   for (const b of bytes) out += ALPHABET[b % ALPHABET.length]; // 256 is a multiple of 32: no bias
   return prefix + out;
 }
+
+// A recovery code: 20 letters and digits (100 bits), without I, O, 0 and 1, which look alike on paper.
+const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function recoveryCode() {
+  const letters = [...crypto.randomBytes(20)].map((b) => CODE_ALPHABET[b % 32]).join(''); // 256 is a multiple of 32: no bias
+  return letters.match(/.{4}/g).join('-');
+}
+// However it was typed (small letters, spaces, no dashes), the same code gives the same fingerprint.
+const recoveryHash = (userId, code) => sha256url(`recovery:${userId}:${String(code).toUpperCase().replace(/[^A-Z0-9]/g, '')}`);
 
 // Compares two secrets in constant time, whatever their lengths.
 function safeEqual(a, b) {
@@ -62,11 +71,29 @@ function makeBox(keys) {
     byId.set(String(k.id), raw);
   }
   const currentId = String(keys[0].id);
+  const aad = (context) => Buffer.from(`openserial-private:${context}`);
   return {
+    // Files: the same encryption, as bytes. [length of the key id] [key id] [iv 12] [tag 16] [the rest]
+    sealBytes(bytes, context) {
+      const iv = crypto.randomBytes(12);
+      const cipher = crypto.createCipheriv('aes-256-gcm', byId.get(currentId), iv);
+      cipher.setAAD(aad(context));
+      const ct = [cipher.update(bytes), cipher.final()];
+      return Buffer.concat([Buffer.from([currentId.length]), Buffer.from(currentId), iv, cipher.getAuthTag(), ...ct]);
+    },
+    openBytes(sealed, context) {
+      const at = 1 + sealed[0];
+      const key = byId.get(sealed.toString('latin1', 1, at));
+      if (!key || sealed.length < at + 28) throw new Error('Unknown sealed value');
+      const decipher = crypto.createDecipheriv('aes-256-gcm', key, sealed.subarray(at, at + 12));
+      decipher.setAAD(aad(context));
+      decipher.setAuthTag(sealed.subarray(at + 12, at + 28));
+      return Buffer.concat([decipher.update(sealed.subarray(at + 28)), decipher.final()]);
+    },
     seal(plaintext, context) {
       const iv = crypto.randomBytes(12);
       const cipher = crypto.createCipheriv('aes-256-gcm', byId.get(currentId), iv);
-      cipher.setAAD(Buffer.from(`openserial-private:${context}`));
+      cipher.setAAD(aad(context));
       const ct = Buffer.concat([cipher.update(String(plaintext), 'utf8'), cipher.final()]);
       return `v1.${currentId}.${b64url(iv)}.${b64url(ct)}.${b64url(cipher.getAuthTag())}`;
     },
@@ -74,7 +101,7 @@ function makeBox(keys) {
       const parts = String(sealed).split('.');
       if (parts.length !== 5 || parts[0] !== 'v1' || !byId.has(parts[1])) throw new Error('Unknown sealed value');
       const decipher = crypto.createDecipheriv('aes-256-gcm', byId.get(parts[1]), Buffer.from(parts[2], 'base64url'));
-      decipher.setAAD(Buffer.from(`openserial-private:${context}`));
+      decipher.setAAD(aad(context));
       decipher.setAuthTag(Buffer.from(parts[4], 'base64url'));
       return Buffer.concat([decipher.update(Buffer.from(parts[3], 'base64url')), decipher.final()]).toString('utf8');
     },
@@ -90,4 +117,4 @@ function canonicalJson(value) {
   return JSON.stringify(value);
 }
 
-module.exports = { b64url, randomToken, randomId, sha256, sha256url, hmac, safeEqual, hashPassword, verifyPassword, makeBox, canonicalJson };
+module.exports = { b64url, randomToken, randomId, sha256, sha256url, hmac, safeEqual, hashPassword, verifyPassword, recoveryCode, recoveryHash, makeBox, canonicalJson };

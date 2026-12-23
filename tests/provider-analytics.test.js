@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
-const { startProvider, Browser, api, clock, field, openTestPostgres, startFakeRedis, author, raw, unzip, testConfig, APP } = require('../provider/test-support');
+const { startProvider, Browser, api, clock, field, openTestPostgres, startFakeRedis, author, raw, unzip, hashInAddress, testConfig, APP } = require('../provider/test-support');
 const { RedisRestStore } = require('../provider/lib/store-redis');
 const { secretsAsEnv } = require('../provider/lib/config');
 const { nodeHandler, webHandler } = require('../provider/lib/serverless');
@@ -17,7 +17,7 @@ const { checkAnalytics } = require('../tools/lib/rules');
 const ROOT = path.join(__dirname, '..');
 const HOME = 'https://accounts.test/@rhea/';
 const DAY = 86400000;
-const LONG = { tokens: { access_seconds: 500 * 86400 } }; // so tests can move the clock without signing in again
+const LONG = { tokens: { access_seconds: 500 * 86400 }, sessions: { days: 500 } }; // so tests can move the clock without signing in again
 
 // Each store, and a way to see everything in it.
 const STORES = {
@@ -253,6 +253,11 @@ test('only the author gets the numbers, and only for their own novels', async (t
   assert.equal((await a.call('GET', '/api/publish/analytics/salt?period=2027-01')).json.error, 'not_yet');
   for (const folder of ['pepper', 'salt/old', 'broken', '%E0%A4', '__proto__', '']) assert.equal((await a.call('GET', `/api/publish/analytics/${folder}?period=2026-12`)).json.error, 'unknown_novel', folder);
   assert.equal((await a.call('POST', NUMBERS, {})).status, 405);
+  // Every answer to an app is private to its sign-in, errors too (publishing 1.4).
+  for (const at of [NUMBERS, '/api/publish', '/api/publish/analytics/pepper?period=2026-12', `/api/publish/files/${hashInAddress('# One')}`, `/api/publish/files/${hashInAddress('nobody sent this')}`, '/api/publish/nothing']) {
+    const { headers } = await a.call('GET', at);
+    assert.deepEqual([headers.get('cache-control'), headers.get('vary'), headers.get('access-control-allow-origin')], ['no-store', 'Authorization', '*'], at);
+  }
 
   // A folder with odd characters: the address in the status works as it is.
   const { url } = (await a.state()).novels.find((n) => n.folder === 'my%20 tale/part 2').analytics;

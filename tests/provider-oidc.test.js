@@ -403,6 +403,27 @@ test('signed-out readers sign in first, then see the consent page; prompt=none n
   assert.ok(new URL(none3.location).searchParams.get('code'), 'already allowed: a code straight away');
 });
 
+test('prompt=create: somebody new makes an account first, then goes on to the app (readers 6.1.3)', async (t) => {
+  const p = await startProvider();
+  t.after(() => p.close());
+  const info = (await api(p.base, 'GET', '/.well-known/openid-configuration')).json;
+  assert.ok(info.prompt_values_supported.includes('create'));
+  const b = new Browser(p.base);
+  const ask = () => b.get(authorizePath({ challenge: pkce().challenge, extra: { prompt: 'create' } }));
+  const start = await ask();
+  assert.equal(start.status, 303);
+  assert.match(start.location, /^\/signup\?request=[^&]+$/);
+  const page = await b.get(start.location);
+  assert.match(page.text, /Create your account to continue to Test Reader/);
+  const made = await b.post('/signup', { csrf: field(page.text, 'csrf'), request: field(page.text, 'request'), name: 'Noor', email: 'noor@example.com', password: 'correct horse battery' });
+  assert.equal(made.status, 303);
+  // The recovery code comes in between; "I've kept it" leads on to the app's question.
+  const code = await b.get(made.location);
+  const kept = await b.post('/account/recovery/kept', { csrf: field(code.text, 'csrf') });
+  assert.match((await b.get(kept.location)).text, /Test Reader wants to use your/);
+  assert.match((await ask()).text, /Test Reader wants to use your/, 'already signed in: no second account');
+});
+
 test('forms need our CSRF token and our own origin; wrong passwords are slowed down', async (t) => {
   const p = await startProvider({ overrides: { limits: { signin_per_email: [3, 900] } } });
   t.after(() => p.close());

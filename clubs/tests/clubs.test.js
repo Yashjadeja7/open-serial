@@ -2,12 +2,16 @@
 // Clubs (spec 8-discovery.md §10) over real HTTP, on both ways of keeping them: a file and Postgres.
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
 const http = require('http');
 const { PGlite } = require('@electric-sql/pglite');
 const { memoryStore } = require('../lib/store-memory');
 const { sqlStore } = require('../lib/store-sql');
 const { novelReader } = require('../lib/read-novel');
 const { createApp } = require('../lib/app');
+const { fromEnv } = require('../lib/config');
 const { newKey, exampleKey, sign, hash } = require('../../tools/lib/integrity');
 const { validate } = require('../../tools/lib/schemas');
 
@@ -38,7 +42,7 @@ async function websites() {
   };
   author('ana');
   author('bo');
-  return { base, files, put, author, close: () => { server.close(); server.closeAllConnections(); } };
+  return { base, files, keys, put, author, close: () => { server.close(); server.closeAllConnections(); } };
 }
 
 async function service(t, store) {
@@ -51,8 +55,8 @@ async function service(t, store) {
   const server = http.createServer(app.handle);
   t.after(() => { server.close(); server.closeAllConnections(); });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
-  const call = async (method, path, { body, key } = {}) => {
-    const res = await fetch(`http://localhost:${server.address().port}${path}`, { method, headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(key ? { Authorization: `Bearer ${key}` } : {}) }, body: body && JSON.stringify(body) });
+  const call = async (method, path, { body, key, redirect } = {}) => {
+    const res = await fetch(`http://localhost:${server.address().port}${path}`, { method, redirect, headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(key ? { Authorization: `Bearer ${key}` } : {}) }, body: body && JSON.stringify(body) });
     const text = await res.text();
     let data = null;
     try { data = JSON.parse(text); } catch { /* a page */ }
@@ -157,8 +161,138 @@ for (const [kind, open] of Object.entries(STORES)) {
     s.put('/fox/', { title: 'Buy my things' }, { by: 'bo' });
     s.later(2);
     await s.app.clubs.refreshStale({});
-    assert.equal((await s.items(code))[0].title, 'The Fox');
-    assert.equal((await s.add(code, real)).data.error, 'author-changed');
+    assert.deepEqual(await s.items(code), []);
+    assert.deepEqual([(await s.add(code, real)).data.state, (await s.items(code)).length], ['waiting', 0]);
+  });
+
+  test(`${kind}: a changed seal waits for the owner, and never vanishes without a word`, async (t) => {
+    const s = await service(t, await open());
+    const club = await s.start();
+    const other = await s.start({ name: 'Day Readers' });
+    const at = s.put('/fox/');
+    const refresh = async () => { s.later(2); await s.app.clubs.refreshStale({}); };
+    const manage = async (c) => (await s.call('GET', `/c/${c.code}/manage`, { key: c.key })).data;
+    const state = async (c) => [(await s.items(c.code)).length, (await manage(c)).waiting.map((w) => w.why).join()];
+    for (const c of [club, other]) await s.add(c.code, at);
+    // The seal can't be read for a day: nothing happens yet.
+    s.put('/fox/', {}, { signed: false });
+    await refresh();
+    assert.deepEqual(await state(club), [1, '']);
+    // The author lost the seal and made a new one.
+    s.put('/fox/', { title: 'The Fox, sealed again' }, { by: 'bo' });
+    await refresh();
+    assert.deepEqual(await state(club), [0, 'new-seal']);
+    const [w] = (await manage(club)).waiting;
+    assert.deepEqual([w.title, w.today.title, w.today.sealed], ['The Fox', 'The Fox, sealed again', true]);
+    // The old seal comes back (someone had only borrowed the address): listed again by itself.
+    s.put('/fox/');
+    await refresh();
+    assert.deepEqual([await state(club), await state(other)], [[1, ''], [1, '']]);
+    // A new seal again. One owner knows the author and says so; the other club decides for itself.
+    s.put('/fox/', {}, { by: 'bo' });
+    await refresh();
+    assert.equal((await s.call('POST', `/c/${club.code}/decide`, { key: club.key, body: { novel: at, keep: true } })).status, 200);
+    assert.deepEqual([await state(club), await state(other)], [[1, ''], [0, 'new-seal']]);
+    await refresh();
+    assert.deepEqual([await state(club), await state(other)], [[1, ''], [0, 'new-seal']]);
+    // The owner of one club can't wave a new seal through for another club, not even before anyone looked.
+    await s.call('POST', `/c/${other.code}/decide`, { key: other.key, body: { novel: at, keep: true } });
+    s.author('thief');
+    s.put('/fox/', { title: 'Buy my things' }, { by: 'thief' });
+    const mine = await s.start({ name: 'Mine' });
+    assert.equal((await s.add(mine.code, at)).data.state, 'waiting');
+    assert.equal((await s.add(mine.code, at, mine.key)).data.state, 'listed');
+    assert.deepEqual([await state(club), await state(other)], [[0, 'new-seal'], [0, 'new-seal']]);
+    assert.deepEqual(s.errors, []);
+  });
+
+  test(`${kind}: a planned change of seal, vouched for by the old one, needs nobody`, async (t) => {
+    const s = await service(t, await open());
+    const { code } = await s.start();
+    await s.add(code, s.put('/fox/'));
+    const old = s.keys.ana;
+    s.author('ana', newKey());
+    const profile = s.files.get('/ana/author.json');
+    s.files.set('/ana/author.json.sig', JSON.stringify({ spec: '1.0', kind: 'signature', key: `${s.base}/ana/author.json#old`, algorithm: 'ed25519', signature: sign(Buffer.from(profile), old.privateKey), signed: '2026-02-02T00:00:00Z' }));
+    s.put('/fox/', { title: 'The Fox II' });
+    s.later(2);
+    await s.app.clubs.refreshStale({});
+    assert.deepEqual((await s.items(code)).map((i) => i.title), ['The Fox II']);
+    assert.deepEqual(s.errors, []);
+  });
+
+  test(`${kind}: a report says why, and reaches the club's owner and whoever runs the service`, async (t) => {
+    const s = await service(t, await open());
+    const club = await s.start();
+    const fox = s.put('/fox/');
+    const owl = s.put('/owl/', { id: id(2), title: 'The Owl' });
+    await s.add(club.code, fox);
+    await s.add(club.code, owl);
+    await s.add(MAIN, owl);
+    const tell = (body, path = '/report') => s.call('POST', path, { body });
+    const manage = async (code, key) => (await s.call('GET', `/c/${code}/manage`, { key })).data;
+    // Nothing on this service lists it: whoever runs the service still hears about it.
+    const far = await tell({ novel: 'https://thief.example/n/novel.json', reason: 'copied', note: 'It is\u0000 my story.', original: 'https://mia.example/story/', contact: 'mia@example.org' });
+    assert.deepEqual(far.data, { ok: true, clubs: 0, discover: false, operator: true, again: false, contact: 'https://clubs.example/help' });
+    assert.deepEqual((await tell({ novel: fox, reason: 'copied', note: 'See mine', contact: 'mia@example.org' })).data.clubs, 1);
+    assert.equal((await tell({ novel: fox, reason: 'copied' })).data.again, true); // one person, one report a day
+    assert.deepEqual([(await tell({ novel: owl, reason: 'nonsense' }, `/c/${MAIN}/report`)).data.discover, (await manage(club.code, club.key)).reported.length], [true, 1]);
+    // The club's owner sees the reason and the note, but never how to reach the person.
+    const [mine] = (await manage(club.code, club.key)).reported;
+    assert.deepEqual([mine.novel, mine.reports, mine.said.map(({ at, ...r }) => r)], [fox, 1, [{ reason: 'copied', note: 'See mine' }]]);
+    const all = await manage(MAIN, OWNER);
+    assert.deepEqual(all.reported.map((r) => [r.novel, r.said[0].reason]), [[owl, 'other']]);
+    assert.deepEqual(all.elsewhere.map((r) => [r.novel, r.title, r.clubs, r.said[0].contact]).sort(), [[fox, 'The Fox', 1, 'mia@example.org'], ['https://thief.example/n/novel.json', undefined, 0, 'mia@example.org']].sort());
+    assert.equal(all.elsewhere.find((r) => !r.title).said[0].note, 'It is my story.');
+    // A club's owner answers for the club; whoever runs the service can take a novel off every club.
+    await s.call('POST', `/c/${club.code}/decide`, { key: club.key, body: { novel: fox, keep: true } });
+    assert.deepEqual((await manage(club.code, club.key)).reported, []);
+    assert.equal((await s.call('POST', `/c/${club.code}/decide`, { key: club.key, body: { novel: 'https://thief.example/n/novel.json', keep: true } })).status, 404);
+    await s.call('POST', `/c/${MAIN}/decide`, { key: OWNER, body: { novel: 'https://thief.example/n/novel.json', keep: true } });
+    await s.call('POST', `/c/${MAIN}/decide`, { key: OWNER, body: { novel: fox, keep: false, everywhere: true } });
+    assert.deepEqual((await manage(MAIN, OWNER)).elsewhere, []);
+    assert.deepEqual((await s.items(club.code)).map((i) => i.novel), [owl]);
+    assert.equal((await s.add(club.code, fox, club.key)).data.error, 'blocked');
+    assert.equal((await s.call('POST', `/c/${club.code}/decide`, { key: club.key, body: { novel: fox, keep: true } })).data.error, 'blocked');
+    s.put('/fox/', { unlisted: true }); // saying "not in clubs" for a moment doesn't clear it
+    s.later(2);
+    await s.app.clubs.refreshStale({});
+    s.put('/fox/');
+    assert.equal((await s.add((await s.start()).code, fox)).data.error, 'blocked');
+    assert.equal((await tell({ novel: 'nonsense' })).status, 400);
+    assert.deepEqual(s.errors, []);
+  });
+
+  test(`${kind}: a list says since when each novel is in it`, async (t) => {
+    const s = await service(t, await open());
+    const { code } = await s.start();
+    await s.add(code, s.put('/fox/'));
+    s.later(48);
+    s.put('/fox/', {}, { chapters: 3 });
+    await s.app.clubs.refreshStale({});
+    const catalog = (await s.call('GET', `/c/${code}/catalog.json`)).data;
+    assert.deepEqual([validate(catalog), catalog.items[0].first_seen, catalog.items[0].chapters], [[], '2026-12-22T12:00:00.000Z', 3]);
+  });
+
+  test(`${kind}: web pages on any address may call it, also when the answer is no`, async (t) => {
+    const s = await service(t, await open());
+    const { code, key } = await s.start();
+    const tries = [['GET', '/'], ['GET', `/${code}`], ['GET', '/000000'], ['GET', '/policy'], ['GET', '/report'], ['GET', '/healthz'], ['GET', '/.well-known/openserial-directory.json'], ['GET', '/cron'], ['GET', '/nothing/here'], ['GET', '/%E0%A4%A'], ['GET', '/clubs'], ['OPTIONS', '/clubs'],
+      ['GET', `/c/${code}/`], ['GET', `/c/${code}/catalog.json`], ['GET', `/c/${code}/search?q=x`], ['GET', `/c/${code}/lists/new`], ['GET', `/c/${code}/lists/none`], ['GET', `/c/${code}/qr.svg`], ['GET', `/c/${code}/manage`], ['GET', '/c/999999/'],
+      ['POST', '/clubs', {}], ['POST', '/report', {}], ['POST', `/c/${code}/add`, {}], ['POST', `/c/${code}/add`, { novel: 'nonsense' }], ['POST', `/c/${code}/report`, {}], ['POST', `/c/${code}/decide`, { novel: 'x' }], ['PATCH', `/c/${code}/`, {}], ['DELETE', `/c/${code}/`]];
+    for (const [method, path, body] of tries) {
+      const r = await s.call(method, path, { body, redirect: 'manual' });
+      assert.equal(r.headers.get('access-control-allow-origin'), '*', `${method} ${path} (${r.status})`);
+    }
+    const pre = await s.call('OPTIONS', `/c/${code}/`);
+    for (const m of ['GET', 'POST', 'PATCH', 'DELETE']) assert.match(pre.headers.get('access-control-allow-methods'), new RegExp(m));
+    assert.match(pre.headers.get('access-control-allow-headers'), /Authorization/i);
+    const huge = await s.call('POST', '/report', { body: { novel: 'https://x.example/', note: 'x'.repeat(20000) } });
+    assert.deepEqual([huge.status, huge.headers.get('access-control-allow-origin')], [413, '*']);
+    let last;
+    for (let i = 0; i < 21; i++) last = await s.call('POST', '/report', { body: { novel: `https://x.example/${i}` } });
+    assert.deepEqual([last.status, last.headers.get('access-control-allow-origin')], [429, '*']);
+    assert.equal((await s.call('GET', `/c/${code}/manage`, { key })).status, 200);
   });
 
   test(`${kind}: the list keeps itself up to date`, async (t) => {
@@ -253,3 +387,27 @@ for (const [kind, open] of Object.entries(STORES)) {
     assert.deepEqual(s.errors, []);
   });
 }
+
+test('settings: a private contact, written any way people write one', () => {
+  const contact = (v) => fromEnv({ CLUBS_URL: 'https://c.example', ...(v ? { CLUBS_CONTACT: v } : {}) }).config.contact;
+  assert.deepEqual(['help@c.example', 'mailto:help@c.example', 'https://c.example/help', 'javascript:alert(1)', ''].map(contact), ['mailto:help@c.example', 'mailto:help@c.example', 'https://c.example/help', null, null]);
+});
+
+test('a database from before reports and seals keeps its clubs', async (t) => {
+  const db = new PGlite();
+  t.after(() => db.close());
+  await db.query("CREATE TABLE clubs (code text PRIMARY KEY, name text NOT NULL, about text NOT NULL DEFAULT '', adding text NOT NULL, owner text NOT NULL, created text NOT NULL, changed text NOT NULL)");
+  await db.query("INSERT INTO clubs VALUES ('482913', 'Old club', '', 'anyone', 'x', '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')");
+  const store = sqlStore(async (sql, params) => (await db.query(sql, params)).rows);
+  assert.equal((await store.club('482913')).name, 'Old club');
+  assert.deepEqual([await store.reports('482913'), await store.newSeal('https://x.example/')], [[], null]);
+});
+
+test('a file of clubs from before reports and seals opens', async (t) => {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'clubs-')), 'clubs.json');
+  t.after(() => fs.rmSync(path.dirname(file), { recursive: true }));
+  fs.writeFileSync(file, JSON.stringify({ clubs: { 482913: { code: '482913', name: 'Old club' } }, novels: {}, listings: {}, hits: {} }));
+  const store = memoryStore({ file });
+  await store.addReport('482913', { address: 'https://x.example/', reason: 'other', at: '2026-01-01T00:00:00Z' }, 50);
+  assert.deepEqual([(await store.club('482913')).name, (await memoryStore({ file }).reports('482913')).length], ['Old club', 1]);
+});

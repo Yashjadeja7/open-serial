@@ -7,7 +7,7 @@
 // Private addresses (personal links to bought chapters) are bearer secrets (7.3): stored encrypted,
 // returned only to apps granted openserial:library-private, and kept when an app without that
 // scope saves (that app never saw them, so it can't be allowed to remove them).
-const { HttpError, readJson, sendJson, send, API_CORS } = require('./http');
+const { HttpError, readJson, parseTags, sendJson, send, API_CORS } = require('./http');
 const { check } = require('./schema-check');
 const { checkLibrary } = require('../../tools/lib/rules');
 const { hmac, canonicalJson } = require('./secure');
@@ -79,13 +79,6 @@ function combine(incoming, stored, { appSeesPrivate, syncPrivate }) {
 
 // ---------- HTTP ----------
 
-function parseIfMatch(value) {
-  if (value === undefined) return null;
-  const v = String(value).trim();
-  if (v === '*') return ['*'];
-  return v.split(',').map((s) => s.trim()).filter(Boolean).map((s) => (/^"[^"]*"$/.test(s) ? s.slice(1, -1) : `weak-or-bad:${s}`));
-}
-
 function makeLibrary(ctx) {
   async function load(userId) {
     const { value, version } = await ctx.store.getVersioned(key(userId));
@@ -102,7 +95,7 @@ function makeLibrary(ctx) {
     const { stored, version } = await load(auth.user.id);
     const etag = `"${version || EMPTY}"`;
     const headers = { ETag: etag, 'Cache-Control': 'no-store', Vary: 'Authorization' };
-    const inm = parseIfMatch(req.headers['if-none-match']);
+    const inm = parseTags(req.headers['if-none-match']);
     if (inm && (inm.includes('*') || inm.includes(version || EMPTY))) return send(res, 304, undefined, { ...API_CORS, ...headers });
     const doc = stored ? open(ctx, auth.user.id, stored) : emptyLibrary(ctx);
     const withPrivate = auth.scopes.includes('openserial:library-private') && auth.user.settings.sync_private;
@@ -114,7 +107,7 @@ function makeLibrary(ctx) {
     const auth = await ctx.authenticate(req, 'openserial:library');
     const user = auth.user;
     await accounts.limit(ctx, 'library-write', user.id, ctx.cfg.limits.library_writes_per_user);
-    const ifMatch = parseIfMatch(req.headers['if-match']);
+    const ifMatch = parseTags(req.headers['if-match']);
     const createOnly = String(req.headers['if-none-match'] || '').trim() === '*';
     if (!ifMatch && !createOnly) throw new HttpError(428, 'precondition_required', 'Send If-Match with the ETag from your last GET, so changes from other devices are never lost');
     const incoming = await readJson(req, ctx.cfg.library.max_bytes);
@@ -173,4 +166,4 @@ function makeLibrary(ctx) {
   };
 }
 
-module.exports = { makeLibrary, combine, view, parseIfMatch, EMPTY };
+module.exports = { makeLibrary, combine, view, EMPTY };
