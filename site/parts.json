@@ -43,7 +43,8 @@
       "title": "The project",
       "guides": {
         "faq.md": "Short answers to the questions people ask first.",
-        "status.md": "What works today, what is being built, and what is still undecided.",
+        "status.md": "What works today, and what does not yet.",
+        "next-steps.md": "What to do next, in order, and what each step waits for.",
         "learnings.md": "What building two real apps taught the standard, and what changed because of it.",
         "when-it-works.md": "Six pictures of success, what would break first, and what we did about it.",
         "ideas.md": "Good ideas that are waiting for their turn."

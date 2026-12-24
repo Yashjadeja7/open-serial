@@ -1,6 +1,6 @@
 # What works today
 
-What you can use now, what is being built, and what nobody has started. If this page and an app disagree, the app is right and this page is late: [tell us](https://github.com/Yashjadeja7/open-serial/issues/new).
+What you can use now, and what isn't there yet. What comes next is in [next steps](next-steps.md). If this page and an app disagree, the app is right and this page is late: [tell us](https://github.com/Yashjadeja7/open-serial/issues/new).
 
 *Last updated: 24 December 2026.*
 
@@ -49,13 +49,6 @@ Anyone can run these. Each one is a working example of a part of the standard.
 | [Author host](../host/README.md) | An author's own website that sells chapters and takes comments | Works, with a pretend payment service. A real one has to be connected and tested |
 | [Account service](../provider/README.md) | One sign-in for reading apps, a synced Library, reviews | Works. Not running in public yet |
 
-## Next
-
-<!-- accounts:off -->- **Switching on accounts for authors.** Sign in, and the desk is saved. Press Publish, and the novel is online, with chapters that come out on their day by themselves. The programs are ready; somebody has to run the service and answer for it. The rules are in [publishing](../spec/9-publishing.md).
-<!-- accounts:on --><!-- newDesk:off -->- **A clearer seal.** What it is, how to keep it, and what to do when it is lost or stolen, in the desk itself. Until then: [your seal](copyright.md#your-seal).
-- **Help when somebody copies a story**, from the desk's own Help. Until then: [the steps](copyright.md#someone-copied-my-story).
-<!-- newDesk:on -->- **Reading apps that tell authors how far readers got,** for readers who say yes. See [what you can learn](analytics.md).
-
 ## Not there yet
 
 - **Real payments.** This needs an account with a payment service and a finished, tested connection to it.
@@ -85,4 +78,4 @@ open-serial-author/       the writing desk
 | open-serial-reader | `npm test`. Run it with `npm start` |
 | open-serial-author | `npm test`. Run it with `npm start` |
 
-What building the apps taught us is in [what we learned](learnings.md), what could come after in [ideas](ideas.md), and what success would break in [what if it succeeds](when-it-works.md).
+What to do next is in [next steps](next-steps.md), what building the apps taught us in [what we learned](learnings.md), what could come after in [ideas](ideas.md), and what success would break in [what if it succeeds](when-it-works.md).

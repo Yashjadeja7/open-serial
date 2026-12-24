@@ -54,7 +54,7 @@ It all comes from a place of love, and nothing else.
 | [Publishing a novel](docs/authors.md) | [Build a reader in one page of code](docs/build-a-reader.md) | [What works today](docs/status.md) |
 | [Publish from your own website](docs/publish-from-your-site.md) | [Building a reader app, the whole path](docs/app-makers.md) | [Questions](docs/faq.md) |
 | [Copyright and your seal](docs/copyright.md) | [How the two apps work together](docs/connected-apps.md) | [What we learned](docs/learnings.md) |
-| [How money works](docs/earning.md) | | [Ideas for later](docs/ideas.md) |
+| [How money works](docs/earning.md) | | [**Next steps**](docs/next-steps.md) · [Ideas for later](docs/ideas.md) |
 | [What you can learn about your readers](docs/analytics.md) | | [What if it succeeds?](docs/when-it-works.md) |
 
 ## What's in this repository

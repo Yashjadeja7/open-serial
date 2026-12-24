@@ -7,7 +7,8 @@ const LIMIT = 700; // characters of text kept per entry
 
 export function searchIndex({ book, schemaPages, specParts, specAround, guides }) {
   const out = [];
-  const text = (b) => (b.type === 'para' || b.type === 'why' ? plainText(b.text) : b.type === 'code' ? '' : b.type === 'table' ? b.rows.map((r) => r.map((c) => plainText(c)).join(' ')).join('. ') : b.type === 'list' ? b.items.map((it) => it.blocks.map(text).join(' ')).join(' ') : b.type === 'quote' ? b.blocks.map(text).join(' ') : '');
+  const text = (b) => (b.type === 'para' || b.type === 'why' ? plainText(b.text) : b.type === 'code' ? '' : b.type === 'table' ? b.rows.map((r) => r.map((c) => plainText(c)).join(' ')).join('. ') : b.type === 'list' ? b.items.map(item).join(' ') : b.type === 'quote' ? b.blocks.map(text).join(' ') : '');
+  const item = (it) => it.blocks.map(text).join(' ').replace(/^\[[ x]\] /, '');
   const add = (url, title, page, words) => out.push([url, title, page, words.replace(/\s+/g, ' ').trim().slice(0, LIMIT)]);
 
   for (const p of [...specParts, ...specAround, ...guides]) {
@@ -30,7 +31,7 @@ export function searchIndex({ book, schemaPages, specParts, specAround, guides }
       if (b.type === 'list') {
         const loose = [];
         for (const it of b.items) if (it.ruleId) rule(it, section); else loose.push(it);
-        here.words.push(...loose.map((it) => it.blocks.map(text).join(' ')));
+        here.words.push(...loose.map(item));
       } else if (b.ruleId) rule(b, section);
       else here.words.push(text(b));
     }

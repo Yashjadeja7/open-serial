@@ -215,6 +215,8 @@ export class Book {
     const items = b.items.map((it) => {
       if (it.rule) return `<li>${this.rule(it, this.blocks(it.blocks, ctx, { item: true }))}</li>`;
       const inner = this.blocks(it.blocks, ctx, { tight: !b.loose, item: true });
+      const todo = /^(<p[^>]*>)?\[([ x])\] /.exec(inner); // a box to tick, as GitHub writes it
+      if (todo) return `<li class="todo${todo[2] === 'x' ? ' done' : ''}"${attr(inner)}>${todo[1] || ''}${todo[2] === 'x' ? '<span class="unseen">Done: </span>' : ''}${inner.slice(todo[0].length)}</li>`;
       return `<li${attr(inner)}>${inner}</li>`;
     }).join('\n');
     const tag = b.ordered ? 'ol' : 'ul';

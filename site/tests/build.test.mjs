@@ -72,6 +72,15 @@ test('a list that follows "MUST:" is part of the hard rule', async (t) => {
   assert.match(html, /<ul>\s*<li>(<p>)?gently/);
 });
 
+test('a list of things to do has boxes, ticked when done', async (t) => {
+  const c = copy(t);
+  c.edit('docs/faq.md', (s) => `${s}\n- [ ] Buy *milk*\n- [x] Bake bread\n- [Questions](faq.md) are no box\n`);
+  const r = await c.build();
+  const html = read(r, 'guides/faq/index.html');
+  assert.ok(!read(r, 'search.json').includes('[x]'), 'search finds the words, not the box');
+  assert.match(html, /<li class="todo">Buy <em>milk<\/em><\/li>\s*<li class="todo done"><span class="unseen">Done: <\/span>Bake bread<\/li>\s*<li><a/);
+});
+
 test('a broken link stops the build and says where it is', async (t) => {
   const c = copy(t);
   c.edit('docs/faq.md', (s) => `${s}\n[gone](../spec/1-core.md#99-nowhere) and [no file](nothing.md)\n`);
