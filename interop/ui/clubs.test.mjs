@@ -142,10 +142,11 @@ test('Ana publishes and says once where her novel should be found; it goes in wh
   await ana.getByLabel(/called|title/i).first().fill('The Paper Fox');
   await button(ana, 'Start writing').click();
   await ana.getByLabel('Chapter text').fill('The fox was made of paper, and it was starting to rain.');
-  await button(ana, /^(Release|Out)/).click();
-  await ana.getByRole('radio', { name: /^Now/ }).click();
   await ana.getByText('All changes saved ✓').first().waitFor();
   const slug = await ana.evaluate(() => location.hash.split('/')[2]);
+  await button(ana, 'Publish').click();
+  await button(ana, 'Publish now').click();
+  await ana.getByRole('heading', { name: 'Publish', level: 1 }).waitFor();
   await ana.goto(`${DESK}#/profile`);
   await button(ana, /Make my( own)? seal/).click();
   await ana.getByText(/Keep a copy of your seal/).waitFor();
@@ -160,6 +161,8 @@ test('Ana publishes and says once where her novel should be found; it goes in wh
   }, [slug, FOX]);
   await ana.goto(`${DESK}#/publish`);
   await ana.reload();
+  await ana.locator('#app').getByRole('button', { name: 'Publish', exact: true }).click();
+  await ana.getByRole('heading', { name: 'Your files are ready' }).waitFor({ timeout: 30000 });
   await ana.getByRole('switch', { name: /Show it in Discover/ }).check();
   await ana.getByText('Goes in by itself once your files are online.').first().waitFor();
   await ana.getByLabel(/Club code or link/).fill(code);
@@ -167,8 +170,6 @@ test('Ana publishes and says once where her novel should be found; it goes in wh
   await ana.getByText('Night Readers').waitFor();
   await shot(ana, 'desk-found');
   await fits(ana);
-  await button(ana, 'Publish').click();
-  await ana.getByRole('heading', { name: 'Your files are ready' }).waitFor({ timeout: 30000 });
   // Uploaded. Next time the desk is open, both places are asked again without a tap.
   for (const h of fs.readdirSync(path.join(root, 'ws', 'export'))) if (fs.statSync(path.join(root, 'ws', 'export', h)).isDirectory()) fs.cpSync(path.join(root, 'ws', 'export', h), path.join(SITES, h), { recursive: true });
   await ana.clock.install({ time: Date.now() + 15 * 60e3 });

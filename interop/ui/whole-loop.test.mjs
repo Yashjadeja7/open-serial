@@ -116,7 +116,7 @@ async function startHostProviderAndReader() {
   });
   startServer('reader app', ['server/dev-server.js'], {
     cwd: READER_APP,
-    env: { PORT: String(ports.reader), SPEC_REPO: SPEC, DEV_HOSTS: [NOVEL_HOST, AUTHOR_HOST].map((h) => `${h}=${HOST}`).join(','), DEV_PROVIDERS: PROVIDER },
+    env: { PORT: String(ports.reader), SPEC_REPO: SPEC, DEV_HOSTS: [NOVEL_HOST, AUTHOR_HOST].map((h) => `${h}=${HOST}`).join(','), DEV_PROVIDERS: PROVIDER, ACCOUNTS_URL: PROVIDER },
   });
   await waitUntilUp('author host', `${HOST}/healthz`);
   await waitUntilUp('account provider', `${PROVIDER}/.well-known/openid-configuration`);
@@ -171,39 +171,53 @@ const onProvider = (p) => p.waitForURL((u) => u.origin === PROVIDER, { timeout: 
 const follows = async (p) => (await p.evaluate(() => JSON.parse(localStorage.getItem('osr.library') || '{"follows":[]}'))).follows.filter((f) => !f.unfollowed);
 const walk = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)])) : []);
 
-// first: the chapter a new novel opens with.
+// "Publish now" in the panel the top button opens; without an account the desk then shows the Publish page.
+async function publishNow() {
+  await button(author, 'Publish now').click();
+  await author.getByRole('heading', { name: 'Publish', level: 1 }).waitFor();
+}
+
+// first: the chapter a new novel opens with. Leaves the publish panel open.
 async function writeChapter(title, text, { first } = {}) {
   if (!first) {
-    await author.goto(AUTHOR + '#/novel/lanterns-of-vell/chapters');
-    await button(author, '+ New chapter').click();
+    await author.goto(AUTHOR + '#/novel/lanterns-of-vell');
+    await button(author, 'New chapter').click();
   }
   await author.getByLabel('Chapter title').fill(title);
   await author.getByLabel('Chapter text').fill(text);
-  await button(author, 'Release').click();
-  await author.getByRole('radio', { name: /^Now/ }).click();
-  // The app renames the choice to "Published (date)" once chosen.
-  await author.getByRole('radio', { name: /^Published/, checked: true }).waitFor();
+  await saved(author);
+  await button(author, 'Publish').click(); // when, and for whom
 }
 
-// The reader app's Settings → Sync your Library, through to the provider's sign-in page.
-async function startSync(p) {
+// The reader app's account page, through to the provider: "Make a free account" or "I have one".
+async function toAccount(p, choice) {
   await p.goto(READER + '#/settings?s=account');
-  await p.getByRole('heading', { name: 'Sync your Library' }).waitFor();
-  await p.getByRole('textbox', { name: 'Your account service' }).fill(PROVIDER);
-  // Personal links too, so the bought chapter opens on the second device.
-  await p.getByRole('checkbox', { name: 'Also sync links to chapters you unlocked' }).check();
-  await button(p, 'Sign in').click();
+  await p.getByText('Saved on this').first().waitFor();
+  await button(p, choice).click();
   await onProvider(p);
 }
 
-// The provider's consent page, then back in the app, synced.
-async function allowAndSync(p) {
+// The provider's consent page, then back in the app, saved.
+async function allow(p) {
+  await p.getByRole('heading', { name: 'Serial Reader wants to use your Open Readers account' }).waitFor();
+  assert.equal(await p.getByRole('checkbox', { name: /Also sync personal links/ }).count(), 0, 'bought chapters are asked about separately');
+  await button(p, 'Allow').click();
+  await isSaved(p);
+}
+async function isSaved(p) {
+  await onReaderApp(p);
+  await p.getByText(/^Saved to your account/).first().waitFor({ timeout: 20000 });
+}
+
+// Bought chapters are kept on the device until the reader asks the account to keep them too.
+async function keepBoughtChapters(p) {
+  await p.getByText('Chapters you bought').click();
+  await button(p, 'Keep them in my account').click();
+  await onProvider(p);
   await p.getByRole('heading', { name: 'Serial Reader wants to use your Open Readers account' }).waitFor();
   assert.equal(await p.getByRole('checkbox', { name: /Also sync personal links/ }).isChecked(), true, 'the provider asks about personal links, as the app asked');
   await button(p, 'Allow').click();
-  await onReaderApp(p);
-  await p.getByText(/Your Library is synced|Synced just now/).first().waitFor({ timeout: 20000 });
-  await p.getByText(/Signed in as/).first().waitFor();
+  await isSaved(p);
 }
 
 test('the whole loop: write and publish with a paid chapter, buy it on the host, comment, sync the Library, read on a second device', { timeout: 300000 }, async () => {
@@ -222,17 +236,20 @@ test('the whole loop: write and publish with a paid chapter, buy it on the host,
   });
   await step(author, '1. free chapter', async () => {
     await writeChapter('The Lamplighter', 'The first lamp was lit at dusk.\n\nThen the second.', { first: true });
-    await saved(author);
+    await publishNow();
   });
   await step(author, '1. about the story', async () => {
     await author.goto(AUTHOR + '#/novel/lanterns-of-vell/details');
     await author.getByLabel('Age rating').selectOption({ label: 'Everyone' });
-    await author.getByLabel('What may others do?').selectOption({ label: 'All rights reserved: others need to ask you first' });
+    await author.getByRole('radio', { name: /^Yes, ask me first/ }).check();
     await author.getByLabel('Blurb').fill('A lamplighter, a bridge, and a city that forgets its lights.');
     await saved(author);
   });
   await step(author, '1. paid early-access chapter', async () => {
     await writeChapter('The Locked Door', `${PAID}\n\nThe lamplighter knocked twice.`);
+    // Nothing is for sale in this novel yet, so the choice is folded away.
+    await author.getByText('More options').click();
+    await author.getByText('Sell it early').click();
     await author.getByRole('radio', { name: /Only paying readers/ }).click();
     await button(author, '+ Add a price').click();
     await author.getByLabel('Currency').selectOption('USD');
@@ -240,6 +257,7 @@ test('the whole loop: write and publish with a paid chapter, buy it on the host,
     await author.getByText(/Readers can:/).first().waitFor();
     await author.getByText(/buy it for \$2\.00/).first().waitFor();
     await saved(author);
+    await publishNow();
   });
   await step(author, '1. the novel’s host', async () => {
     await author.goto(AUTHOR + '#/novel/lanterns-of-vell/readers');
@@ -249,7 +267,7 @@ test('the whole loop: write and publish with a paid chapter, buy it on the host,
   });
   await step(author, '1. publish', async () => {
     await author.goto(AUTHOR + '#/publish');
-    await button(author, 'Publish').click();
+    await author.locator('#app').getByRole('button', { name: 'Publish', exact: true }).click();
     await author.getByRole('heading', { name: 'Your files are ready' }).waitFor({ timeout: 30000 });
     // The locked chapter is set aside for the host, not with the public files.
     await author.getByRole('heading', { name: /For your host only/ }).waitFor();
@@ -273,7 +291,7 @@ test('the whole loop: write and publish with a paid chapter, buy it on the host,
     await button(reader, 'Open').click();
     await reader.getByRole('heading', { name: 'Lanterns of Vell', level: 1 }).waitFor({ timeout: 20000 });
     await reader.getByRole('tab', { name: 'About' }).click();
-    await reader.getByText(/Genuine/).first().waitFor(); // the seal checks out, through the host
+    await reader.getByText('Sealed by its publisher').first().waitFor(); // the seal checks out, through the host
     await reader.getByRole('tab', { name: 'Chapters' }).click();
     await button(reader, 'Follow').click();
     await reader.getByRole('button', { name: /Following|Unfollow/ }).first().waitFor();
@@ -285,7 +303,7 @@ test('the whole loop: write and publish with a paid chapter, buy it on the host,
     assert.equal(await reader.getByText(PAID).count(), 0);
   });
   await step(reader, '2. buy on the author’s site', async () => {
-    await button(reader, 'Buy').click();
+    await button(reader, 'Buy this one').click();
     await onAuthorSite(reader);
     await reader.getByRole('heading', { name: /Unlock .*The Locked Door/ }).waitFor();
     await reader.getByText(/Test mode: no real money/).first().waitFor();
@@ -344,17 +362,16 @@ test('the whole loop: write and publish with a paid chapter, buy it on the host,
 
   // ---------- 4. the reader signs up at the account provider and syncs ----------
   await step(reader, '4. sign up and sync', async () => {
-    await startSync(reader);
-    await reader.getByRole('heading', { name: 'Sign in to continue to Serial Reader' }).waitFor();
-    await reader.getByRole('link', { name: 'Create an account' }).click();
+    await toAccount(reader, 'Make a free account');
     await reader.getByRole('heading', { name: 'Create your account to continue to Serial Reader' }).waitFor();
     await reader.getByLabel('Name').fill(PROVIDER_ACCOUNT.name);
     await reader.getByLabel('Email').fill(PROVIDER_ACCOUNT.email);
     await reader.getByLabel('Password').fill(PROVIDER_ACCOUNT.password);
     await button(reader, 'Create account').click();
     await button(reader, "I've kept it").click();
-    await allowAndSync(reader);
+    await allow(reader);
   });
+  await step(reader, '4. keep the bought chapter in the account', () => keepBoughtChapters(reader));
 
   // ---------- 5. a second device signs in and sees the same Library ----------
   await step(secondDevice, '5. empty to start with', async () => {
@@ -363,11 +380,12 @@ test('the whole loop: write and publish with a paid chapter, buy it on the host,
     assert.deepEqual(await follows(secondDevice), []);
   });
   await step(secondDevice, '5. sign in and sync', async () => {
-    await startSync(secondDevice);
+    await toAccount(secondDevice, 'I have one');
     await secondDevice.getByLabel('Email').fill(PROVIDER_ACCOUNT.email);
     await secondDevice.getByLabel('Password').fill(PROVIDER_ACCOUNT.password);
     await button(secondDevice, 'Sign in').click();
-    await allowAndSync(secondDevice);
+    await allow(secondDevice);
+    await keepBoughtChapters(secondDevice);
   });
   await step(secondDevice, '5. the same Library', async () => {
     await secondDevice.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Library', exact: true }).click();
