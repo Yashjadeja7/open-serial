@@ -277,7 +277,12 @@ async function author(p, { name = 'Rhea Castell', email = 'rhea@example.com', ad
   const me = {
     browser, token, call,
     state: async () => (await call('GET', '/api/publish')).json,
-    versions: (...list) => ({ spec: '1.0', kind: 'site', versions: list.map((v) => ({ ...(v.from ? { from: v.from } : {}), files: fileList(v.files) })) }),
+    // From all files of each version to what a tool sends: everything first, then only what's different (publishing 5.1).
+    versions: (...list) => ({ spec: '1.0', kind: 'site', versions: list.map((v, i) => {
+      const [now, old] = [fileList(v.files), i ? fileList(list[i - 1].files) : {}];
+      if (!i) return { files: now };
+      return { from: v.from, files: Object.fromEntries(Object.entries(now).filter(([p, f]) => !old[p] || old[p].hash !== f.hash)), remove: Object.keys(old).filter((p) => !now[p]) };
+    }) }),
     // What an author's tool does: put the list, send what's missing, put it again.
     async publish(etag, ...list) {
       const body = me.versions(...list);

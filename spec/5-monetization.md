@@ -57,7 +57,10 @@ Apps MUST NOT put ads inside or between the paragraphs of a chapter.
 
 ### 2.3 Every locked entry must be obtainable
 
-A locked entry MUST have its own `price` or be covered by at least one offer (validator: `E_LOCKED_UNREACHABLE`).
+A locked entry MUST have its own `price`, be covered by at least one offer, or have a [`page`](1-core.md#31-fields) where it can be read (validator: `E_LOCKED_UNREACHABLE`).
+
+With only a `page`, the text stays on the author's own website. Apps say "Read it on example.com" and open that page in the browser.
+*Why:* a site that lives from its visitors can take part with nothing but its lists of chapters. Its readers follow the novel in their app and hear about new chapters.
 
 ### 2.4 Author-wide offers
 
@@ -196,6 +199,7 @@ Rules:
 - **7.9 Sign-in tokens.** Apps send them as `Authorization: Bearer <token>`, only to the host that gave them. There are no refresh tokens in 1.0: on `401` the app runs `signin` again. So hosts SHOULD let them last for days or weeks (the reference host: 30 days).
 - **7.10 Errors.** `cancelled`: the reader chose not to go on. `failed`: the host can't do it (the chapter, offer or gift is gone, payments are down). A declined card stays on the host's page, where the reader can try again. If `client_id` can't be loaded or doesn't list `return_to`, the host MUST NOT redirect at all, and shows an error page.
 - **7.11 Unlocking one entry.** `entry` alone asks for that entry: the host shows every way to get it. `offer` alone asks for that offer. Both go straight to one way for that entry, which is how an app uses a free-after-waiting offer.
+- **7.12 Phone stores** have rules about buttons that lead to a payment outside the app. They differ by country and change often. Where they forbid it, an app MAY leave out prices and the button. It still says that the chapter is locked, and still opens personal links.
 
 ---
 

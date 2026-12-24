@@ -87,11 +87,12 @@ Keys and signatures are written in base64url without `=` at the end (hashes use 
   | Fits, but it's a new key | Asks the reader (4.2, step 4) |
   | Doesn't fit, or a fingerprint is wrong | "This was changed after it was sealed." The app keeps showing the last good copy, if it has one. |
   | Couldn't be checked | "We couldn't check the seal just now." **Never** a word about tampering. |
+  | Gone, and there was one before | 4.10 |
 
   Apps MUST NOT say "genuine" or "verified author".
 - **4.8** Test cases for apps in any language: [`tests/vectors/signatures.json`](../tests/vectors/signatures.json).
 - **4.9 Before saying "changed".** An author may be uploading at that very moment. So when a seal or a fingerprint doesn't fit, apps SHOULD fetch both files once more past any cache, then wait for their next check, and only then say so. (Writing tools make this rare by uploading texts first and the novel file and its seal last, one right after the other. Giving an edited text a new file name avoids it completely.)
-- **4.10 A seal that disappears.** Once an app remembers a key for a novel, a missing seal, an unsealed `"gone": true` and a bare `410` all count as "doesn't fit": keep the last good copy, keep checking, and tell the reader ("This novel had a seal before. Now it has none."). *Why:* otherwise a thief simply leaves the seal out.
+- **4.10 Only a fitting seal replaces a sealed copy.** Once an app remembers a key for a novel, the copy it has stays until a file with a fitting seal comes. That goes for a new key nobody vouched for, a seal that can't be checked just now, a missing seal, an unsealed `"gone": true` and a bare `410`. The app keeps checking and tells the reader ("This novel had a seal before. Now it has none."), who MAY choose to go on without it. *Why:* otherwise a thief simply leaves the seal out, or lets it fail to load.
 
 ---
 

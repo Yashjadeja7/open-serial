@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { validate } = require('../tools/lib/schemas');
 const { checkSite } = require('../tools/lib/rules');
-const { hash, keyFromSeed, exampleKey } = require('../tools/lib/integrity');
+const { hash, keyFromSeed, newKey, exampleKey } = require('../tools/lib/integrity');
 const { EX, readJson, clone, codes } = require('./helpers');
 
 const desk = () => clone(readJson('author-account/desk.json'));
@@ -43,7 +43,8 @@ const CASES = [
   ['a site with no versions', site, (s) => (s.versions = []), false],
   ['a site whose first version is for later', site, (s) => (s.versions[0].from = '2026-12-01T00:00:00Z'), false],
   ['a later version without a date', site, (s) => delete s.versions[1].from, false],
-  ['a version with no files', site, (s) => (s.versions[1].files = {}), false],
+  ['a first version with no files', site, (s) => (s.versions[0].files = {}), false],
+  ['a later version that only takes a file away', site, (s) => Object.assign(s.versions[1], { files: {}, remove: ['salt/old.md'] }), true],
   ['61 versions', site, (s) => { for (let i = 0; i < 59; i++) s.versions.push({ from: `2027-01-01T00:00:${String(i).padStart(2, '0')}Z`, files: { 'a.md': file } }); }, false],
   ['a locked seal of a later kind', lock, (k) => { k.kdf = { name: 'ARGON2ID', memory: 65536 }; k.cipher = 'XCHACHA20-POLY1305'; k.iv = 'x'; }, true],
   ['a locked seal with a weak lock', lock, (k) => (k.kdf.iterations = 1000), false],
@@ -85,5 +86,5 @@ test('the locked seal opens with the phrase, however it is typed, and gives back
 });
 test('the locked seal stays shut for another phrase, and can\'t be passed off as another author\'s', () => {
   assert.throws(() => open(lock(), 'seven salted lanterns on the beach'));
-  assert.throws(() => open({ ...lock(), public_key: exampleKey('recovery').publicKeyB64 }, 'seven salted lanterns on the marsh'));
+  assert.throws(() => open({ ...lock(), public_key: newKey().publicKeyB64 }, 'seven salted lanterns on the marsh'));
 });

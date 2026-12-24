@@ -61,7 +61,8 @@ Unusual situations, what should happen, which rule says so, and which test check
 | Chapter over 1 MB | Fast; writer warned | core 13.1.3 | scale, rules `W_TEXT_TOO_BIG` |
 | Library with 5,000 + 5,000 follows | Merged in seconds, under 2 MB | readers 7.2 | scale |
 | Reader 1,350 chapters into a novel | Follow under 1 KB (`read_through`) | readers §5 | library-merge |
-| Reader deliberately reopens a novel after the author published | Fresh copy shown (the 15-minute rule is only for automatic checks) | core 12.3.1 | interop browser test (found a real bug) |
+| A finished novel, followed by a million readers | Asked once a day by each app | core 12.3.1 | reader app `permanence` |
+| Reader deliberately reopens a novel after the author published | Fresh copy shown (the 15-minute rule is only for automatic checks) | core 12.3.1b | interop browser test (found a real bug) |
 
 ## Chapter text
 
@@ -81,6 +82,9 @@ Unusual situations, what should happen, which rule says so, and which test check
 | Six styles inside each other; 1,001 markers in one paragraph | The outermost pair is plain text; the last ones are | text 6.3 | vectors |
 | Windows/old Mac line endings, byte-order mark | Same as normal | text 2.1 | vectors (3 cases) |
 | Front-matter, invisible characters | Writer error / warning | text 2.2, 8.4 | lint |
+| `{漢字\|かんじ}`; the same with nothing Chinese or Japanese in it, empty, or with a style inside | A reading above; plain text; plain text; the marks show | text 6.5 | vectors (8 cases) |
+| Japanese lines next to each other; an English word beside a Japanese one | No space; still no space | text 1.1 | vectors |
+| Word count of a chapter without spaces | Each character counts | text 1.1 | vectors `words` (5 cases) |
 | Links in story / in author notes | Text / work if `https` | text §7 | vectors |
 
 ## Authors, translations, related novels
@@ -181,6 +185,7 @@ Unusual situations, what should happen, which rule says so, and which test check
 |---|---|---|---|
 | Chapter 4 obtainable seven ways | All listed | monetization §3 | monetization |
 | Locked chapter nobody can buy | Error | monetization 2.3 | monetization, rules `E_LOCKED_UNREACHABLE` |
+| Chapter whose text is only on the author's website | Valid with a `page`; the app says "Read it on example.com" | monetization 2.3 | monetization; reader app |
 | Tier 1 vs tier 2 chapters | Tier 1 covers only tier 1 | monetization 2.1.4 | monetization (2 tests) |
 | Bundles by volume or by list; whole book covers future chapters | Correct coverage | monetization 2.1.3 | monetization (2 tests) |
 | Chapter added to a volume after its bundle was bought | Covered by the volume bundle; not by an entry-list bundle | monetization 2.1.3a | monetization, host `access`, `owned` (also: chapters moved to another volume stay owned) |
@@ -297,7 +302,7 @@ Unusual situations, what should happen, which rule says so, and which test check
 
 ## Publishing checks
 
-Cross-app checks (the author app publishes, the reader app reads) are in [`interop/`](../interop/README.md), with every bug they found in [`interop/FINDINGS.md`](../interop/FINDINGS.md). "host `…`" means the reference author host's tests in [`host/tests/`](../host/tests/) (`connect`, `access`, `static`, `comments`, `basics`).
+Cross-app checks (the author app publishes, the reader app reads) are in [`interop/`](../interop/README.md). "host `…`" means the reference author host's tests in [`host/tests/`](../host/tests/) (`connect`, `access`, `static`, `comments`, `basics`).
 
 | Case | What should happen | Tested by |
 |---|---|---|

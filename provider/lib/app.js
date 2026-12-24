@@ -94,7 +94,7 @@ function createProvider(cfg, { store, fetchFile = guardedGet, now = Date.now, lo
       if (/^\/api\/(?:desk|publish)(?:\/|$)/.test(path)) res.setHeader('Vary', 'Authorization'); // every answer, errors too (publishing 1.4)
       if (method === 'OPTIONS' && API_PATH.test(path)) { // CORS preflight: any web app may call the API with a token
         return send(res, 204, undefined, {
-          ...API_CORS, 'Access-Control-Allow-Methods': 'GET, PUT, POST, DELETE', 'Access-Control-Allow-Headers': 'Authorization, Content-Type, If-Match, If-None-Match', 'Access-Control-Max-Age': '600',
+          ...API_CORS, 'Access-Control-Allow-Methods': 'GET, PUT, PATCH, POST, DELETE', 'Access-Control-Allow-Headers': 'Authorization, Content-Type, If-Match, If-None-Match', 'Access-Control-Max-Age': '600',
         });
       }
       const route = routes[`${method} ${path}`];

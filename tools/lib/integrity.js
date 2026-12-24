@@ -23,9 +23,9 @@ function newKey() {
 }
 
 // The example author's key. Built from a phrase anyone can read: NEVER use it for real files.
-// exampleKey('recovery') is her recovery key, exampleSeed() the secret half (for the locked-key example).
-const exampleSeed = (use) => crypto.createHash('sha256').update(`open-serial example ${use === 'recovery' ? 'recovery ' : ''}key - public, never use for real`).digest();
-const exampleKey = (use) => keyFromSeed(exampleSeed(use));
+// exampleSeed() is its secret half (for the locked-key example).
+const exampleSeed = () => crypto.createHash('sha256').update('open-serial example key - public, never use for real').digest();
+const exampleKey = () => keyFromSeed(exampleSeed());
 
 function sign(bytes, privateKey) {
   return b64url(crypto.sign(null, Buffer.from(bytes), privateKey));
@@ -62,30 +62,23 @@ function verifySignatureFile(bytes, sig, author, { pinned } = {}) {
   if (!verify(bytes, sig.signature, key.public_key)) return { ok: false, reason: 'Signature does not match the file' };
   // A retired key is never trusted for the first time, whatever the date: a thief could fake the date.
   if (key.revoked) return { ok: false, reason: `Key "${keyId}" has been revoked` };
-  // A key made for something else (a recovery seal, spec/drafts.md D2) never signs novels.
+  // A key made for something else never signs novels.
   if (key.use && key.use !== 'sign') return { ok: false, reason: `Key "${keyId}" is not a key for signing novels` };
   if (pinned && pinned.length) return { ok: false, keyChanged: true, publicKey: key.public_key, reason: 'Signed with a key this app has not seen for this novel before' };
   return { ok: true, publicKey: key.public_key };
 }
 
-// The author changed keys. May an app take the new ones without asking the reader (permanence 4.3)?
-// Only if the profile's own signature (author.json.sig) was made with a key the app already trusts for this
-// author: one it remembers, or a recovery key it remembered from before. Whether that key is still in the new
-// profile doesn't matter: leaving, or being revoked, is often the point of the change.
+// The author changed keys. May an app take the new ones without asking the reader (permanence 4.3.1)?
+// Only if the profile's own signature (author.json.sig) was made with a key the app already remembers for
+// this author. Whether that key is still in the new profile doesn't matter: leaving is often the point.
 // newest: the latest "updated" of a sealed profile this app has seen; an older one is refused (4.4).
-// Returns { ok, by, keys, recovery }: the keys to remember from now on, and the recovery keys.
-function newKeysAccepted(bytes, sig, author, { pinned = [], recovery = [], newest } = {}) {
+// Returns { ok, reason, keys }: the keys to remember from now on.
+function newKeysAccepted(bytes, sig, author, { pinned = [], newest } = {}) {
   if (sig.algorithm !== 'ed25519') return { ok: false, unknown: true, reason: `Signature algorithm "${sig.algorithm}" can't be checked by this app` };
   if (!author || author.self !== sig.key.split('#')[0]) return { ok: false, reason: 'Signed with a key from a different author profile' };
   if (newest && !(Date.parse(author.updated) >= Date.parse(newest))) return { ok: false, reason: 'An older profile than one this app has already seen' };
-  const signedBy = (keys) => keys.some((k) => verify(bytes, sig.signature, k));
-  const by = signedBy(recovery) ? 'recovery' : signedBy(pinned) ? 'pinned' : null;
-  if (!by) return { ok: false, reason: 'Not signed with a key this app already trusts for this author' };
-  const live = (author.keys || []).filter((k) => k.type === 'ed25519' && !k.revoked);
-  const keys = live.filter((k) => !k.use || k.use === 'sign').map((k) => k.public_key);
-  const spare = live.filter((k) => k.use === 'recovery').map((k) => k.public_key);
-  // A thief with the main key must not be able to throw out the recovery key: only it can do that.
-  return { ok: true, by, keys, recovery: by === 'recovery' ? spare : [...new Set([...recovery, ...spare])] };
+  if (!pinned.some((k) => verify(bytes, sig.signature, k))) return { ok: false, reason: 'Not signed with a key this app already trusts for this author' };
+  return { ok: true, keys: (author.keys || []).filter((k) => k.type === 'ed25519' && !k.revoked && (!k.use || k.use === 'sign')).map((k) => k.public_key) };
 }
 
 // Read a seed file written by any editor or shell (UTF-8, UTF-8 with BOM, or UTF-16 from Windows PowerShell).

@@ -27,7 +27,7 @@ A **catalog** is a file with a short summary of each novel ([schema](../schema/c
 - **2.1** Readers add a catalog by its link. The link MAY carry the maintainer's public key (`…/catalog.json#key=<public key>`), so the app remembers it at once.
 - **2.2 Signed.** A catalog SHOULD be sealed like a novel ([permanence §4](6-permanence.md#4-signatures-and-key-pinning)), with a key in its maintainer's profile. Apps MUST NOT accept one whose seal doesn't fit, or that is older than the one they have.
 - **2.3** Apps download catalogs and search them locally (ready-made: [`Index.fromCatalog`](../tools/lib/directory.js)).
-- **2.4** Big catalogs are split into `parts`, each with `count`, `updated` and `hash`, so apps load only what changed.
+- **2.4** Big catalogs are split into `parts`, each with `count`, `updated` and `hash`, so apps load only what changed. A list of more than about 10,000 novels belongs in a directory (§3), which searches on its server.
 - **2.6** A summary is only a pointer. Apps open the novel file before showing details or following, and the novel file always wins.
 - **2.7** A catalog SHOULD be built from the novel files by a program, at least once a day, not typed by hand. Apps SHOULD fetch it again at most daily, and keep the copy they have when that fails.
 
@@ -101,6 +101,8 @@ Ordinary web search finds an ordinary web page. Writing tools SHOULD give it a c
 
 - **7.1** If the author has no cover, tools SHOULD make one from the title. *Why:* a story without a picture is the one people scroll past.
 - **7.2** `og:image` MUST NOT be only an SVG: the programs that show link previews ignore those.
+- **7.3 A page for every free chapter.** Tools SHOULD put an ordinary web page beside each free text (`chapters/one.html` beside `chapters/one.md`), linked from the novel's page and from its neighbours. Not for `adult` novels, which open in an app that asks first.
+  *Why:* people without an app can read at once, and search engines find pages, not `.md` files.
 
 ---
 

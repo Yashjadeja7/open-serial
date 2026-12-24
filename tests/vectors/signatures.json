@@ -1,5 +1,5 @@
 {
-  "about": "Fingerprints and seals (spec/6-permanence.md §3-4). \"file\", \"profile\" and \"text\" are exact: their UTF-8 bytes are what is hashed and signed. \"pinned\" and \"recovery\" are the public keys an app already remembers for this novel; no \"pinned\" means it is new to the app. \"profile\": null means that the author's page couldn't be loaded. \"expect\": ok; refuse (this isn't what was sealed); new-key (a fitting seal, but not the one the app remembers: ask the reader, or see \"new_keys\"); cannot-check (say nothing about tampering). All keys here are public test keys.",
+  "about": "Fingerprints and seals (spec/6-permanence.md §3-4). \"file\", \"profile\" and \"text\" are exact: their UTF-8 bytes are what is hashed and signed. \"pinned\" are the public keys an app already remembers for this novel; none means it is new to the app. \"profile\": null means that the author's page couldn't be loaded. \"expect\": ok; refuse (this isn't what was sealed); new-key (a fitting seal, but not the one the app remembers: ask the reader, or see \"new_keys\"); cannot-check (say nothing about tampering). All keys here are public test keys.",
   "hashes": [
     {
       "text": "hello",
@@ -261,7 +261,7 @@
       "expect": "cannot-check"
     },
     {
-      "name": "a recovery key never signs novels",
+      "name": "a key with another \"use\" never signs novels",
       "file": "{ \"spec\": \"1.0\", \"kind\": \"novel\", \"title\": \"A File To Sign\" }\n",
       "signature": {
         "spec": "1.0",
@@ -339,61 +339,11 @@
       "pinned": [
         "icNHRSKhmU7MgP3YxnVxJjsWdh3zPnJIc0_YKMdDDO8"
       ],
-      "recovery": [],
       "expect": {
         "ok": true,
         "keys": [
           "RR4QkQuQuIgpNJG2ydUJIeUJWrklDhzxfLp2eYkfSpY"
-        ],
-        "recovery": [
-          "u5uov5YmLHC9iJKm9ffZKkwef_M4DJeC0ZrmtTrvOS8"
         ]
-      }
-    },
-    {
-      "name": "the old key is lost, but the recovery key the app remembers signed the new profile",
-      "profile": "{\"spec\":\"1.0\",\"kind\":\"author\",\"self\":\"https://tamsinvale.example/author.json\",\"name\":\"Tamsin Vale\",\"novels\":[],\"keys\":[{\"id\":\"main\",\"type\":\"ed25519\",\"public_key\":\"icNHRSKhmU7MgP3YxnVxJjsWdh3zPnJIc0_YKMdDDO8\",\"created\":\"2026-11-01T00:00:00Z\",\"revoked\":\"2026-12-01T00:00:00Z\"},{\"id\":\"second\",\"type\":\"ed25519\",\"public_key\":\"RR4QkQuQuIgpNJG2ydUJIeUJWrklDhzxfLp2eYkfSpY\",\"created\":\"2026-11-01T00:00:00Z\"},{\"id\":\"spare\",\"type\":\"ed25519\",\"public_key\":\"u5uov5YmLHC9iJKm9ffZKkwef_M4DJeC0ZrmtTrvOS8\",\"created\":\"2026-11-01T00:00:00Z\",\"use\":\"recovery\"}]}",
-      "signature": {
-        "spec": "1.0",
-        "kind": "signature",
-        "key": "https://tamsinvale.example/author.json#spare",
-        "algorithm": "ed25519",
-        "signature": "e9rarHTJO4qCwOUNjW_T_6ewdEcJxoAqfUKdk5ClnIrh-3q0wmOyEHPTPFTw80OJ3Va4_AaA6m3T3G1ElhNfAw",
-        "signed": "2026-11-28T21:16:58Z"
-      },
-      "pinned": [
-        "icNHRSKhmU7MgP3YxnVxJjsWdh3zPnJIc0_YKMdDDO8"
-      ],
-      "recovery": [
-        "u5uov5YmLHC9iJKm9ffZKkwef_M4DJeC0ZrmtTrvOS8"
-      ],
-      "expect": {
-        "ok": true,
-        "keys": [
-          "RR4QkQuQuIgpNJG2ydUJIeUJWrklDhzxfLp2eYkfSpY"
-        ],
-        "recovery": [
-          "u5uov5YmLHC9iJKm9ffZKkwef_M4DJeC0ZrmtTrvOS8"
-        ]
-      }
-    },
-    {
-      "name": "a recovery key the app has never seen before proves nothing",
-      "profile": "{\"spec\":\"1.0\",\"kind\":\"author\",\"self\":\"https://tamsinvale.example/author.json\",\"name\":\"Tamsin Vale\",\"novels\":[],\"keys\":[{\"id\":\"main\",\"type\":\"ed25519\",\"public_key\":\"icNHRSKhmU7MgP3YxnVxJjsWdh3zPnJIc0_YKMdDDO8\",\"created\":\"2026-11-01T00:00:00Z\",\"revoked\":\"2026-12-01T00:00:00Z\"},{\"id\":\"second\",\"type\":\"ed25519\",\"public_key\":\"RR4QkQuQuIgpNJG2ydUJIeUJWrklDhzxfLp2eYkfSpY\",\"created\":\"2026-11-01T00:00:00Z\"},{\"id\":\"spare\",\"type\":\"ed25519\",\"public_key\":\"u5uov5YmLHC9iJKm9ffZKkwef_M4DJeC0ZrmtTrvOS8\",\"created\":\"2026-11-01T00:00:00Z\",\"use\":\"recovery\"}]}",
-      "signature": {
-        "spec": "1.0",
-        "kind": "signature",
-        "key": "https://tamsinvale.example/author.json#spare",
-        "algorithm": "ed25519",
-        "signature": "e9rarHTJO4qCwOUNjW_T_6ewdEcJxoAqfUKdk5ClnIrh-3q0wmOyEHPTPFTw80OJ3Va4_AaA6m3T3G1ElhNfAw",
-        "signed": "2026-11-28T21:16:58Z"
-      },
-      "pinned": [
-        "icNHRSKhmU7MgP3YxnVxJjsWdh3zPnJIc0_YKMdDDO8"
-      ],
-      "recovery": [],
-      "expect": {
-        "ok": false
       }
     },
     {
@@ -410,38 +360,8 @@
       "pinned": [
         "icNHRSKhmU7MgP3YxnVxJjsWdh3zPnJIc0_YKMdDDO8"
       ],
-      "recovery": [
-        "u5uov5YmLHC9iJKm9ffZKkwef_M4DJeC0ZrmtTrvOS8"
-      ],
       "expect": {
         "ok": false
-      }
-    },
-    {
-      "name": "the main key can't throw out the recovery key: the app keeps remembering it",
-      "profile": "{\"spec\":\"1.0\",\"kind\":\"author\",\"self\":\"https://tamsinvale.example/author.json\",\"name\":\"Tamsin Vale\",\"novels\":[],\"keys\":[{\"id\":\"main\",\"type\":\"ed25519\",\"public_key\":\"ZnkGsPGG1fPZIlhZTz9kIudZWDp7F9It_zxmMAdzT2g\",\"created\":\"2026-11-01T00:00:00Z\"}]}",
-      "signature": {
-        "spec": "1.0",
-        "kind": "signature",
-        "key": "https://tamsinvale.example/author.json#main",
-        "algorithm": "ed25519",
-        "signature": "HZXTGcni9ajfMTc2v3xfpnLZfDbXhlmrRt-iSnS_hp_y2VMuDrhFXAxZsC3evOhClE7TA0txPuOvRlnegwHwAA",
-        "signed": "2026-11-28T21:16:58Z"
-      },
-      "pinned": [
-        "icNHRSKhmU7MgP3YxnVxJjsWdh3zPnJIc0_YKMdDDO8"
-      ],
-      "recovery": [
-        "u5uov5YmLHC9iJKm9ffZKkwef_M4DJeC0ZrmtTrvOS8"
-      ],
-      "expect": {
-        "ok": true,
-        "keys": [
-          "ZnkGsPGG1fPZIlhZTz9kIudZWDp7F9It_zxmMAdzT2g"
-        ],
-        "recovery": [
-          "u5uov5YmLHC9iJKm9ffZKkwef_M4DJeC0ZrmtTrvOS8"
-        ]
       }
     },
     {
@@ -458,15 +378,11 @@
       "pinned": [
         "icNHRSKhmU7MgP3YxnVxJjsWdh3zPnJIc0_YKMdDDO8"
       ],
-      "recovery": [],
       "newest": "2026-12-01T00:00:00Z",
       "expect": {
         "ok": true,
         "keys": [
           "RR4QkQuQuIgpNJG2ydUJIeUJWrklDhzxfLp2eYkfSpY"
-        ],
-        "recovery": [
-          "u5uov5YmLHC9iJKm9ffZKkwef_M4DJeC0ZrmtTrvOS8"
         ]
       }
     },
@@ -484,7 +400,6 @@
       "pinned": [
         "icNHRSKhmU7MgP3YxnVxJjsWdh3zPnJIc0_YKMdDDO8"
       ],
-      "recovery": [],
       "newest": "2026-12-01T00:00:00Z",
       "expect": {
         "ok": false

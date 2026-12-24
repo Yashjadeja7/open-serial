@@ -53,8 +53,8 @@ for (const c of SIG.files) {
 }
 for (const c of SIG.new_keys) {
   test(`new keys: ${c.name}`, () => {
-    const r = newKeysAccepted(Buffer.from(c.profile, 'utf8'), c.signature, JSON.parse(c.profile), { pinned: c.pinned, recovery: c.recovery, newest: c.newest });
-    assert.deepEqual(r.ok ? { ok: true, keys: r.keys, recovery: r.recovery } : { ok: false }, c.expect);
+    const r = newKeysAccepted(Buffer.from(c.profile, 'utf8'), c.signature, JSON.parse(c.profile), { pinned: c.pinned, newest: c.newest });
+    assert.deepEqual(r.ok ? { ok: true, keys: r.keys } : { ok: false }, c.expect);
   });
 }
 

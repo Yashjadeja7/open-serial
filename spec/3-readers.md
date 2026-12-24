@@ -39,11 +39,11 @@ Everything else is a separate extra: accounts and sync (§6–8), comments and r
    - Links count from the address of the file they're in ([core 1.4](1-core.md#1-shared-rules-for-every-file)). That is the address you loaded it from. If the file's `self` says something else, don't believe it ([core 2.2](1-core.md#22-the-self-rule)).
 4. **Show a chapter.** Load `content` and turn it into safe text by the rules of [Chapter text](2-text.md). Never put chapter text into a page as HTML.
    - You SHOULD also show `warnings` before the chapter, and ask before opening an `adult` novel ([core 6.2](1-core.md#6-ratings-and-content-warnings)).
-5. **Leave locked chapters locked.** Only `"access": "free"` is free, also when `free_on` has passed. For everything else show the title, a lock, and a link to the novel's `page`, if it has one.
+5. **Leave locked chapters locked.** Only `"access": "free"` is free, also when `free_on` has passed. For everything else show the title, a lock, and a link to the entry's `page` or the novel's, if there is one.
 6. **Go to the right spot** when the link has `#entry=…&paragraph=…` (§10.1). Ignore parts you don't know.
 7. **Say what's wrong in plain words** when a file is missing or broken, or when the author took the novel down (`"gone": true`, or the answer `410`).
    - In a web app, a host that doesn't let web apps in ([core 13.1.1](1-core.md#131-hosting)) looks the same as no connection. `node tools/check-address.js` tells which one it is.
-8. **Ask politely**, if the app checks for news by itself: about every 15 minutes at most, and it waits when a host answers `429` or `503` ([core 12.3](1-core.md#123-checking-for-updates)).
+8. **Ask politely**, if the app checks for news by itself: every 15 minutes at most, less often for a novel that rarely changes, and it waits when a host answers `429` or `503` ([core 12.3](1-core.md#123-checking-for-updates)).
 9. **Trust nothing in the file.** Anyone can write one, so treat it like any page from the internet:
    - Load only `https` addresses. A program that runs on a server also refuses addresses inside its own network.
    - Show titles, names and summaries as plain text, never as HTML.

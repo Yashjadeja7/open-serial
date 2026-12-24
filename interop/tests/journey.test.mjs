@@ -206,7 +206,7 @@ test('11. share links open the right chapter, and never carry a private address'
   assert.equal(opened.entry, ids.c4);
 });
 
-test('12. host trouble: 503 is temporary (reader keeps working from its saved copy); 410 means gone', async () => {
+test('12. host trouble: 503 is temporary (reader keeps working from its saved copy); an unsealed 410 can\'t take a sealed novel away', async () => {
   w.server.setStatus('vell.example', 503);
   let loaded = await w.load(NOVEL);
   assert.equal(loaded.error, undefined, 'still readable while the host is down');
@@ -216,7 +216,9 @@ test('12. host trouble: 503 is temporary (reader keeps working from its saved co
   assert.equal(res.retryAfter, 120, 'Retry-After is read');
   w.server.setStatus('vell.example', 410);
   loaded = await w.load(NOVEL);
-  assert.equal(loaded.error, 'gone');
+  // Anyone who takes over the address could answer 410, so the sealed copy stays (permanence 4.10).
+  assert.deepEqual([loaded.error, loaded.kept, loaded.signature.reason], [undefined, true, 'waiting']);
+  assert.ok(loaded.groups.chapters.length > 0, 'still readable');
   w.server.setStatus('vell.example', null);
 });
 
@@ -233,7 +235,7 @@ test('13. tampering with a published chapter is caught by the reader', async () 
   assert.equal((await reader.service.loadChapterText(entry(ids.c2))).error, undefined);
   spoil(ids.c2);
   const kept = await reader.service.loadChapterText(entry(ids.c2));
-  assert.equal(kept.fromCache, true);
+  assert.equal(kept.saved, true);
   assert.doesNotMatch(kept.text, /scam/);
   // New to this device: not shown at all.
   spoil(ids.side);

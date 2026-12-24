@@ -66,6 +66,18 @@ for (const kind of Object.keys(STORES)) {
     assert.equal((await a.call('GET', DESK, undefined, { 'if-none-match': saved.etag })).status, 304);
     assert.equal((await a.save(files, saved.etag)).etag, saved.etag, 'the same again changes nothing');
 
+    // Only what changed (3.6): the rest stays, and the list is the same as if it had been sent whole.
+    const change = (body, etag) => a.call('PATCH', DESK, { spec: '1.0', kind: 'desk', ...body }, etag ? { 'if-match': etag } : {});
+    const changed = await change({ files: fileList({ 'novels/salt/texts/two.md': 'It was dark.' }), remove: ['novels/salt/texts/copy.md', 'never/there.md'] }, saved.etag);
+    assert.equal(changed.status, 204);
+    const { 'novels/salt/texts/copy.md': gone, ...rest } = files;
+    assert.deepEqual((await a.call('GET', DESK)).json.files, fileList({ ...rest, 'novels/salt/texts/two.md': 'It was dark.' }));
+    assert.equal((await change({ remove: ['novels/salt/project.json'] }, saved.etag)).status, 412, 'from an older version');
+    assert.equal((await change({ remove: [] })).status, 428);
+    assert.equal((await change({ remove: 'x' }, changed.etag)).status, 422);
+    assert.equal((await change({ files: fileList({ 'x.md': 'never sent' }) }, changed.etag)).json.missing.length, 1);
+    assert.equal((await a.save(files, changed.etag)).etag, saved.etag, 'back as it was');
+
     // Two devices save from the same version: one wins, the other is told to get it and merge.
     await a.send('laptop');
     await a.send('phone');

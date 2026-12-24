@@ -86,7 +86,7 @@ Edit the file, then in its entry set `updated`, increase `revision.number`, and 
 
 ## 8. Long novels
 
-Past about 500 chapters, move the oldest into `archive-001.json` and so on, listed in `archives` ([core §5](../spec/1-core.md#5-long-novels)). New chapters always go in `novel.json`. Old archives then never change. The checker tells you if anything doesn't add up.
+Past about 200 chapters, move the oldest into `archive-001.json` and so on, listed in `archives` ([core §5](../spec/1-core.md#5-long-novels)). New chapters always go in `novel.json`. Old archives then never change. The checker tells you if anything doesn't add up.
 
 ## 9. Drafts, beta readers, editors
 

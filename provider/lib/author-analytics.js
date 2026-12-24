@@ -102,8 +102,9 @@ function makeAnalytics(ctx) {
             locked: e.access === 'locked', released: typeof e.published === 'string' && Date.parse(e.published) ? e.published : null,
           });
         }
-        const path = pathOf(e.content, base);
-        if (path && !texts.has(path)) texts.set(path, chapters.get(e.id));
+        const text = pathOf(e.content, base);
+        // The same chapter as a web page: beside its text under the same name (discovery 7.3), or where `page` says.
+        for (const path of [text, text && text.replace(/\.md$/i, '.html'), pathOf(e.page, base)]) if (path && !texts.has(path)) texts.set(path, chapters.get(e.id));
       }
     }
     const page = pathOf(data.page, self);

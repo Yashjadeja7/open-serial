@@ -37,6 +37,16 @@ The code is plain JavaScript without packages (only the schemas need one), free 
 
 **Load archives late.** The novel file has the newest chapters. Fetch the others when somebody opens the full list.
 
+**Make it fast.** Nothing twice, and nothing in a row that can go side by side. This is what helped most in Serial Reader, measured like a phone on a slow line:
+
+| Do | Before → after |
+|---|---|
+| Show the saved copy at once, ask the author's site at the same time, and change the screen only if something changed | The same novel again: 745 → 53 ms |
+| Open a novel from its one file, and leave the archives alone until somebody wants the full list | A new novel with 5,000 chapters: 6.3 → 0.5 s, 28 files → 3 |
+| For a link to one chapter, load only the archive it's in (`from` and `to` say which) | Chapter 100 of 5,000: 3.0 → 0.7 s |
+| Fetch the next chapter while this one is being read. A text that fits its `content_hash` never has to come again | The next chapter: 1.4 → 0.3 s |
+| Draw the part of a long list that can be seen first | 5,000 rows at once stop a phone for a second |
+
 **A home screen people come back to** needs little: a place to continue, new chapters, then rows from catalogs. Covers supply the colour, and the reading screen shows only the words until it is tapped.
 
 **Private copies.** For each private entry, find the public one with the same `id` and add `content` and `owned` to it. That's the whole overlay.
@@ -78,4 +88,4 @@ The code is plain JavaScript without packages (only the schemas need one), free 
 
 - **Safe:** no chapter text as HTML · pictures only from the chapter's own host · personal links never logged or shared · provider tokens never sent to hosts · `state` and PKCE in the connect flow · private copies checked for the same host · seals remembered per novel.
 - **For everybody:** descriptions for covers and pictures · device text size, contrast and reduced motion · right to left · read-aloud.
-- **A good guest:** at most one check in 15 minutes per novel · `Retry-After` and back-off · no ads inside chapters · nothing about reading sent to others without permission · Library export always there.
+- **A good guest:** at most one check in 15 minutes per novel, fewer for quiet ones · `Retry-After` and back-off · no ads inside chapters · nothing about reading sent to others without permission · Library export always there.

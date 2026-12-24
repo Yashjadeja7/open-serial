@@ -85,4 +85,4 @@ open-serial-author/       the writing desk
 | open-serial-reader | `npm test`. Run it with `npm start` |
 | open-serial-author | `npm test`. Run it with `npm start` |
 
-`docs/building-notes.md` in each app says what building it taught us. What that changed in the standard is in [what we learned](learnings.md), and what could come after is in [ideas](ideas.md).
+What building the apps taught us is in [what we learned](learnings.md), what could come after in [ideas](ideas.md), and what success would break in [what if it succeeds](when-it-works.md).

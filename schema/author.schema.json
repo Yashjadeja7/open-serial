@@ -140,7 +140,7 @@
           },
           "use": {
             "$ref": "novel.schema.json#/$defs/word",
-            "description": "Known: sign (default). recovery is a draft (spec/drafts.md D2). Unknown: don't trust the key for novels."
+            "description": "Known: sign (default). Unknown: don't trust the key for novels."
           },
           "revoked": {
             "type": "string",

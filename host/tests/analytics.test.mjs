@@ -178,6 +178,7 @@ function novelWithMore() {
 }
 const MORE = {
   'chapters/news.md': 'Back in a week.\n',
+  'chapters/c1.html': '<h1>One</h1>',
   'about.md': 'Not a chapter.\n',
   'old/archive-001.json': { spec: '1.0', kind: 'archive', novel: NOVEL, entries: [{ id: 'c0', number: 0.5, type: 'extra', title: 'Before', published: '2026-10-01T10:00:00Z', access: 'free', content: 'texts/c0.md' }] },
   'old/texts/c0.md': 'Before the lamp.\n',
@@ -219,6 +220,7 @@ for (const kind of Object.keys(KINDS)) {
         const first = await w.get('/chapters/c1.md');
         assert.equal((await w.get('/chapters/c1.md', { 'If-None-Match': first.headers.etag })).status, 304);
         assert.equal((await w.get('/chapters/%631.md')).status, 200, 'the same file by another spelling');
+        assert.equal((await w.get('/chapters/c1.html')).status, 200, 'the same chapter as a web page');
         await w.open('c0', 2);
         // None of these count.
         assert.equal((await w.get('/chapters/c1.md', {}, 'HEAD')).status, 200);
@@ -230,7 +232,7 @@ for (const kind of Object.keys(KINDS)) {
 
         const f = await w.file('2026-W49');
         assert.deepEqual(f.period, { unit: 'week', name: '2026-W49', from: '2026-11-30', to: '2026-12-06', final: false }, 'the week so far');
-        assert.deepEqual(f.chapters, [{ entry: 'c0', opens: 2 }, { entry: 'c1', opens: 3 }, { entry: 'c2' }, { entry: 'c3' }, { entry: 'c4' }, { entry: 'c5' }], 'in reading order, no notices; locked ones wait for the week to end');
+        assert.deepEqual(f.chapters, [{ entry: 'c0', opens: 2 }, { entry: 'c1', opens: 4 }, { entry: 'c2' }, { entry: 'c3' }, { entry: 'c4' }, { entry: 'c5' }], 'in reading order, no notices; locked ones wait for the week to end');
         assert.equal(f.page_visits, 0);
         assert.deepEqual([f.spec, f.kind, f.novel, f.novel_id, f.counted_by, f.generated, f.threshold, f.rounded_to], ['1.0', 'analytics', NOVEL, 'urn:uuid:6b1e7a4e-2c1b-4d6e-9f3a-8b0c1d2e3f41', `${ORIGIN}/`, '2026-12-02T12:00:00Z', 10, 5]);
         assert.deepEqual(Object.keys(f).filter((k) => ['readers', 'sharing', 'releases'].includes(k)), [], 'what this host doesn\'t count isn\'t there');
@@ -371,6 +373,18 @@ for (const kind of Object.keys(KINDS)) {
     });
   });
 }
+
+test('a key for a statistics tool reads the numbers, and nothing else (7.1.1a)', async () => {
+  const key = 'numbers-only-token-0123456789abcdefghij';
+  const w = await world('file', { config: (site) => H.makeConfig(site, { numbers_token_sha256: crypto.createHash('sha256').update(key).digest('base64url') }) });
+  try {
+    const headers = { Authorization: `Bearer ${key}` };
+    assert.equal((await w.ask('2026-12', { headers })).status, 200);
+    for (const p of ['overview', 'sales?status=paid', 'supporters', 'links', 'comments?filter=all']) assert.equal((await w.get(`/admin/api/${p}`, headers)).status, 401, p);
+  } finally {
+    await w.stop();
+  }
+});
 
 test('only the author: no key, a wrong key, a reader\'s key, another site\'s key', async () => {
   const other = 'another-site-token-0123456789abcdefghij';

@@ -6,12 +6,13 @@
 //   GET    {desk}/{name}   the list of files, with an ETag (304 if If-None-Match still matches)
 //   PUT    {desk}/{name}   + If-Match: replaces the list only if nobody changed it since. 409 names the
 //                          files to send first, 412 means another device saved: get it, merge, save again
+//   PATCH  {desk}/{name}   + If-Match: the same, but only what changed: { files, remove }
 //   DELETE {desk}/{name}
 //
 // The files themselves come and go through files.js. Lists and files are both encrypted at rest.
 const { HttpError, readJson, parseTags, sendJson, send, API_CORS } = require('./http');
 const { hmac } = require('./secure');
-const { readList, writeList, sizeOf } = require('./files');
+const { readList, readChange, writeList, sizeOf } = require('./files');
 const accounts = require('./accounts');
 
 const EMPTY = 'empty'; // the ETag of a desk that was never saved
@@ -47,21 +48,26 @@ function makeDesk(ctx) {
     sendJson(res, 200, { spec: '1.0', kind: 'desk', name, ...(stored ? { updated: stored.updated } : {}), files: writeList(open(user, name, stored)) }, { ...headers, ETag: `"${etag}"` });
   }
 
-  async function put(req, res, name) {
+  // PUT brings the whole list, PATCH only what's different from the one with that ETag.
+  async function save(req, res, name) {
     const { user } = await ctx.authenticate(req, SCOPE);
     await accounts.limit(ctx, 'desk-write', user.id, ctx.cfg.limits.desk_writes_per_user);
     const ifMatch = parseTags(req.headers['if-match']);
     if (!ifMatch) throw new HttpError(428, 'precondition_required', 'Send If-Match with the ETag from your last GET, so work from other devices is never lost');
     const body = await readJson(req, ctx.cfg.space.list_bytes);
     const problems = body && body.kind === 'desk' && /^1\./.test(body.spec) ? [] : ['this must be a desk: { "spec": "1.0", "kind": "desk", "files": { … } }'];
-    const entries = readList(body && body.files, problems);
     const invalid = (list_) => new HttpError(422, 'invalid_desk', 'The desk is not valid', { body: { problems: list_.slice(0, 50) } });
+    if (problems.length) throw invalid(problems);
+    const whole = req.method === 'PUT' && readList(body.files, problems);
     if (problems.length) throw invalid(problems);
 
     const { value: stored, version } = await ctx.store.getVersioned(key(user, name));
     const current = version || EMPTY;
     if (!ifMatch.includes('*') && !ifMatch.includes(current)) throw conflict(current);
-    const wrong = await ctx.files.hold(user, entries, open(user, name, stored));
+    const before = open(user, name, stored);
+    const entries = whole || readChange(before, body, problems).entries;
+    if (problems.length) throw invalid(problems);
+    const wrong = await ctx.files.hold(user, entries, before);
     if (wrong.length) throw invalid(wrong);
 
     const etag = etagOf(user, name, entries);
@@ -98,7 +104,8 @@ function makeDesk(ctx) {
     routes: { 'GET /api/desk': (c, req, res) => list(req, res) },
     patterns: [
       ['GET', one, (req, res, m) => get(req, res, m[1])],
-      ['PUT', one, (req, res, m) => put(req, res, m[1])],
+      ['PUT', one, (req, res, m) => save(req, res, m[1])],
+      ['PATCH', one, (req, res, m) => save(req, res, m[1])],
       ['DELETE', one, (req, res, m) => remove(req, res, m[1])],
       ...ctx.files.patterns('/api/desk', SCOPE),
     ],

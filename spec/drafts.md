@@ -61,14 +61,9 @@ The analytics file has room for these numbers ([community §7](4-community.md#7-
 
 ## D2. A recovery seal
 
-Today an author who loses their key makes a new one, and every reader is asked whether to trust it ([permanence 4.3](6-permanence.md#4-signatures-and-key-pinning)). With a recovery seal nobody has to be asked. The author makes a second key, marks it `"use": "recovery"` in the profile, and puts its secret part away on paper. Its only job is to say which key comes next:
+Today an author who loses their key makes a new one, and every reader is asked whether to trust it ([permanence 4.2](6-permanence.md#4-signatures-and-key-pinning)). A second key, marked `"use": "recovery"` in the profile and kept on paper, could avoid that. It never signs novels. Its only job is to sign a profile that names the next key, and apps that remembered it take that key over without asking. A profile signed by the main key alone can't remove a recovery key: otherwise a thief with the main key throws it out first.
 
-1. Apps remember recovery keys together with the main key: those in the profile when they first pin the author, and later ones only if a pinned main key signed the profile that adds them.
-2. If the main key is lost or stolen, the author signs a profile (`author.json.sig`) with the recovery key, naming the new main key. Apps that remember that recovery key pin the new key without a warning.
-3. A recovery key never signs novels, and apps refuse a novel signed by one.
-4. A profile signed only by a main key can't take away a recovery key an app remembers. *Why:* otherwise a thief with the main key throws out the recovery key first.
-
-Apps that don't know `use` warn about the new key, as today. (`newKeysAccepted` in [`tools/lib/integrity.js`](../tools/lib/integrity.js), and Serial Reader, follow this draft. No writing tool makes a recovery seal yet.)
+Nobody has built it. Apps that meet such a key today don't trust it for novels, which is right.
 
 ---
 

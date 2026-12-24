@@ -404,6 +404,8 @@ export class Connect {
       }
       body += P.accountBox({ ...base, reader, purpose: 'Signing in keeps all your purchases together, lets you restore them on a new device, and lets you comment.' });
       body += P.currencyNav({ currencies, currency, local: ctx.local, flowId: flow.id });
+      // Said before anyone pays (9.2).
+      if (novel.settings.tracing && options.some((o) => o.button)) notes.push('Each copy carries small marks that lead back to its purchase, in case it’s shared. The story is the same for everybody.');
       body += `<div class="box"><h2>${flow.action === 'gift' ? 'Choose the gift' : 'Ways to get it'}</h2>${options.length ? options.map((o) => P.optionBlock(o, { ...base, currency })).join('') : '<p>Nothing can be bought here right now.</p>'}${notes.map((n) => `<p class="small">${h(n)}</p>`).join('')}</div>`;
       // Nothing to choose: the reader can't fix that here, so going back is error=failed (7.10).
       body += options.length ? cancel : P.cancelForm({ ...base, app: flow.client, failed: true });

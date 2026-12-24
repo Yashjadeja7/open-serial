@@ -51,6 +51,14 @@ test('locked chapter with no price and no offer is caught', () => {
   assert.ok(codes(rules.checkNovel(n).problems).includes('E_LOCKED_UNREACHABLE'));
 });
 
+test('a locked chapter can live on the author\'s own website: a page is enough (2.3)', () => {
+  const n = novelWith([], [locked({ page: 'https://saltlantern.example/read/12' })]);
+  delete n.connect;
+  assert.deepEqual(validate(n), []);
+  assert.deepEqual(codes(rules.checkNovel(n).problems).filter((c) => c.startsWith('E_')), []);
+  assert.notDeepEqual(validate(novelWith([], [locked({ page: 'javascript:alert(1)' })])), []);
+});
+
 test('tiers: a tier-1 subscription does not unlock a tier-2 chapter; tier 2 unlocks both', () => {
   const offers = [
     { id: 'basic', type: 'subscription', tier: 1, title: 'Basic', period: 'month', price: INR(9900) },

@@ -1147,6 +1147,10 @@
         "content_hash": {
           "$ref": "#/$defs/hash"
         },
+        "page": {
+          "$ref": "#/$defs/url",
+          "description": "This entry as an ordinary web page. A locked entry with a page and no price or offer is read there, on the author's own website (monetization 2.3)."
+        },
         "proof": {
           "$ref": "#/$defs/proof"
         },
@@ -1403,7 +1407,7 @@
     },
     "proof": {
       "type": "array",
-      "description": "Dated receipts from someone other than the author (spec/7-identity-and-rights.md 4.8). They show the file existed by then, not who wrote it.",
+      "description": "Dated receipts from someone other than the author (spec/drafts.md D3). They show the file existed by then, not who wrote it.",
       "maxItems": 20,
       "items": {
         "type": "object",

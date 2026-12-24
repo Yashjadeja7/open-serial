@@ -87,8 +87,12 @@ export function normalizeConfig(raw, baseDir = process.cwd(), { env = process.en
   // The administrator's token: from an environment variable, or its sha256 in the file (never the token itself).
   let adminTokenHash = r.admin_token_sha256 || null;
   if (env.OPEN_SERIAL_ADMIN_TOKEN) adminTokenHash = sha256(env.OPEN_SERIAL_ADMIN_TOKEN);
+  // A second token that can only read the author's numbers, for statistics tools.
+  let numbersTokenHash = r.numbers_token_sha256 || null;
+  if (env.OPEN_SERIAL_NUMBERS_TOKEN) numbersTokenHash = sha256(env.OPEN_SERIAL_NUMBERS_TOKEN);
   const hashOk = (h) => h === null || h === undefined || /^[A-Za-z0-9_-]{43}$/.test(h);
   if (!hashOk(r.admin_token_sha256)) fail('"admin_token_sha256" must be the sha256 of your admin token: make one with  node host/server.mjs --new-admin-token');
+  if (!hashOk(r.numbers_token_sha256)) fail('"numbers_token_sha256" must be the sha256 of a token (node host/server.mjs --new-admin-token makes one)');
   if (r.admin_token) fail('put the sha256 of the admin token in "admin_token_sha256" (node host/server.mjs --new-admin-token makes one), not the token itself');
 
   const sites = (r.sites || []).map((s, i) => {
@@ -114,6 +118,7 @@ export function normalizeConfig(raw, baseDir = process.cwd(), { env = process.en
     const levels = (s.levels || DEFAULT_LEVELS).map((l) => ({ level: Number(l.level), label: String(l.label || ''), when: String(l.when || 'paid') }));
     for (const l of levels) if (!Number.isInteger(l.level) || l.level < 0 || !/^(paid|subscriber|book|tier:\d+|sales:\d+)$/.test(l.when)) fail(`${where}.levels: each level needs a whole number "level" and a known "when" (paid, subscriber, book, tier:N, sales:N)`);
     if (!hashOk(s.admin_token_sha256)) fail(`${where}.admin_token_sha256 must be the sha256 of a token (node host/server.mjs --new-admin-token)`);
+    if (!hashOk(s.numbers_token_sha256)) fail(`${where}.numbers_token_sha256 must be the sha256 of a token (node host/server.mjs --new-admin-token)`);
     const site = {
       index: i,
       origin: u.origin,
@@ -125,6 +130,7 @@ export function normalizeConfig(raw, baseDir = process.cwd(), { env = process.en
       levels: levels.sort((a, b) => a.level - b.level),
       authorEmails: (s.author_emails || []).map((e) => String(e).trim().toLowerCase()),
       adminTokenHash: s.admin_token_sha256 || null,
+      numbersTokenHash: s.numbers_token_sha256 || null,
       comments: { open: !(s.comments && s.comments.open === false), perMinute: (s.comments && s.comments.per_minute) || 5, perDay: (s.comments && s.comments.per_day) || 200 },
       gone: (s.gone || []).map(String),
       moved: (s.moved || []).map((m) => ({ from: String(m.from), to: String(m.to) })),
@@ -158,6 +164,7 @@ export function normalizeConfig(raw, baseDir = process.cwd(), { env = process.en
     trustProxy: Boolean(r.trust_proxy),
     dev,
     adminTokenHash,
+    numbersTokenHash,
     payments: { adapter: 'test', ...(r.payments || {}) },
     fees: r.fees || {},
     tokenTtl: Number(r.token_ttl_seconds || 30 * 24 * 3600),

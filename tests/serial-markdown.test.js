@@ -10,6 +10,7 @@ const note = (s) => md.render(md.parseNote(s));
 // The cases live in tests/vectors/serial-markdown.json so apps in any language can reuse them.
 const VECTORS = require("./vectors/serial-markdown.json");
 for (const c of VECTORS.text) test(`text: ${c.name}`, () => assert.equal(html(c.input), c.html));
+for (const c of VECTORS.words) test(`words: ${c.name}`, () => assert.equal(md.stats(c.text).words, c.words));
 for (const c of VECTORS.notes) test(`notes: ${c.name}`, () => assert.equal(note(c.input), c.html));
 
 test('text: nesting deeper than 5 levels shows the extra markers as text', () => {

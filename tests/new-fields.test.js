@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { validate } = require('../tools/lib/schemas');
 const { unknownFields, fieldProblems } = require('../tools/lib/fields');
 const rules = require('../tools/lib/rules');
-const { verifySignatureFile, exampleKey } = require('../tools/lib/integrity');
+const { verifySignatureFile } = require('../tools/lib/integrity');
 const { readJson, clone, codes, saltLantern } = require('./helpers');
 
 const NOVEL = 'the-salt-lantern/novel.json';
@@ -23,7 +23,6 @@ test('the example novel really shows the new fields', () => {
   assert.ok(n.connect.manage && kept(n).proof);
   assert.ok(readJson(PRIVATE).reader.subscription.renews);
   assert.ok(readJson(COMMENTS).items.some((c) => c.quote));
-  assert.ok(readJson(AUTHOR).keys.some((k) => k.use === 'recovery'));
   assert.ok(readJson(LIBRARY).catalogs.length);
 });
 
@@ -62,7 +61,7 @@ const SCHEMA = [
   ['comment counts without a total', COUNTS, (c) => delete c.total, false],
   ['comment counts for paragraph 0', COUNTS, (c) => (c.paragraphs = { 0: 2 }), false],
   ['comment counts with a name in them', COUNTS, (c) => (c.paragraphs = { maya: 2 }), false],
-  ['a key with a use from a later version', AUTHOR, (a) => (a.keys[1].use = 'encrypt'), true],
+  ['a key with a use from a later version', AUTHOR, (a) => (a.keys[0].use = 'encrypt'), true],
   ['a library without catalogs', LIBRARY, (l) => delete l.catalogs, true],
   ['a catalog with its pinned key', LIBRARY, (l) => (l.catalogs[0].key = 'icNHRSKhmU7MgP3YxnVxJjsWdh3zPnJIc0_YKMdDDO8'), true],
   ['a library that doesn\'t say when it was made', LIBRARY, (l) => delete l.exported, false],
@@ -134,10 +133,9 @@ test('a shared host: the author\'s folder is the border (core 13.1.6)', () => {
   assert.ok(codes(rules.checkNovel({ ...pub, review_replies: 'https://host.example/@mallory/replies.json' }).problems).includes('E_REPLIES_ORIGIN'));
 });
 
-test('a recovery key never signs a novel, even with a fitting signature', () => {
-  const v = require('./vectors/signatures.json').files.find((f) => f.name.includes('recovery key never signs'));
+test('a key with another use never signs a novel, even with a fitting signature', () => {
+  const v = require('./vectors/signatures.json').files.find((f) => f.name.includes('another "use" never signs'));
   assert.match(verifySignatureFile(Buffer.from(v.file), v.signature, v.profile).reason, /not a key for signing novels/);
-  assert.equal(readJson(AUTHOR).keys[1].public_key, exampleKey('recovery').publicKeyB64);
 });
 
 test('the same catalog twice in a Library, and a provider\'s desk on another site, are caught', () => {

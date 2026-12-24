@@ -27,8 +27,9 @@ export class Admin {
     this.host = host;
   }
 
-  authorize(ctx) {
-    const hashes = [this.host.config.adminTokenHash, ctx.site.adminTokenHash].filter(Boolean);
+  // numbers: also accept the key that can only read the author's numbers (community 7.1.1a).
+  authorize(ctx, { numbers = false } = {}) {
+    const hashes = [this.host.config.adminTokenHash, ctx.site.adminTokenHash, ...(numbers ? [this.host.config.numbersTokenHash, ctx.site.numbersTokenHash] : [])].filter(Boolean);
     if (!hashes.length) throw new HttpError(404, 'not_found', 'The admin API is off: set an admin token in the configuration.');
     const token = bearer(ctx.req);
     if (!token || !hashes.some((h) => safeEqual(sha256(token), h))) throw new HttpError(401, 'invalid_token', 'Send the admin token as "Authorization: Bearer <token>".');

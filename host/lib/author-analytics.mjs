@@ -219,7 +219,7 @@ export class Analytics {
     try {
       if (ctx.method !== 'GET' && ctx.method !== 'HEAD') throw new HttpError(405, 'method_not_allowed', 'Use GET.');
       await this.host.limiter.check('admin', ctx.ip, 300, 60 * 1000);
-      this.host.admin.authorize(ctx);
+      this.host.admin.authorize(ctx, { numbers: true });
       return sendJson(ctx.res, 200, await this.file(ctx.site, await this.novelFor(ctx, name), ctx.query.get('period') || ''), CORS_API);
     } catch (err) {
       if (!(err instanceof HttpError)) throw err;

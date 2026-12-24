@@ -55,24 +55,26 @@ It all comes from a place of love, and nothing else.
 | [Publish from your own website](docs/publish-from-your-site.md) | [Building a reader app, the whole path](docs/app-makers.md) | [Questions](docs/faq.md) |
 | [Copyright and your seal](docs/copyright.md) | [How the two apps work together](docs/connected-apps.md) | [What we learned](docs/learnings.md) |
 | [How money works](docs/earning.md) | | [Ideas for later](docs/ideas.md) |
-| [What you can learn about your readers](docs/analytics.md) | | |
+| [What you can learn about your readers](docs/analytics.md) | | [What if it succeeds?](docs/when-it-works.md) |
 
 ## What's in this repository
 
-| Folder | Inside |
-|---|---|
-| [`spec/`](spec/README.md) | The standard |
-| [`schema/`](schema/) | The same rules in a form programs can check, one file for each kind |
-| [`examples/`](examples/) | The [smallest novel](examples/smallest/), a complete one with everything in it, an author with three novels, a Library, and more |
-| [`tools/`](tools/) | Two checkers (a folder, and a live address), the sealing tool, and reference code to use or to read |
-| [`tests/`](tests/) | The tests, and [test cases for apps in any language](tests/vectors/) |
-| [`host/`](host/README.md) | An author's own website that sells chapters and takes comments |
-| [`provider/`](provider/README.md) | An account service: one sign-in for apps, a synced Library, reviews |
-| [`clubs/`](clubs/README.md) | Lists of stories that anyone starts and shares with a code. The main one is behind Discover |
-| [`interop/`](interop/README.md) | Both apps and all the servers tested together |
-| [`docs/`](docs/), [`site/`](site/) | The guides, and the website made from them and from the spec |
+| | Folder | Inside |
+|---|---|---|
+| **The standard** | [`spec/`](spec/README.md) | The rules |
+| | [`schema/`](schema/) | The same rules in a form programs can check, one file for each kind |
+| | [`examples/`](examples/) | The [smallest novel](examples/smallest/), a complete one with everything in it, an author with three novels, a Library, and more |
+| | [`tools/`](tools/) | Two checkers (a folder, and a live address), the sealing tool, and [code to use or to read](tools/lib/) |
+| | [`tests/`](tests/) | [Test cases for apps in any language](tests/vectors/), and the tests |
+| **Servers you can run** | [`host/`](host/README.md) | An author's own website that sells chapters and takes comments |
+| | [`provider/`](provider/README.md) | An account service: one sign-in for apps, a synced Library, a saved desk, publishing, reviews |
+| | [`clubs/`](clubs/README.md) | Lists of stories that anyone starts and shares with a code. The main one is behind Discover |
+| **The website** | [`docs/`](docs/), [`site/`](site/) | The guides, and what turns them and the spec into pages |
+| **Everything together** | [`interop/`](interop/README.md) | Both apps and all the servers, clicked through by a script |
 
-The apps have their own repositories: [Serial Reader](https://github.com/Yashjadeja7/open-serial-reader) and the [writing desk](https://github.com/Yashjadeja7/open-serial-author).
+**Building your own app? You only need the first group,** and mostly just `spec/`.
+
+**How it fits together.** Everything depends on the standard, and the standard depends on nothing: no server, no app, no company. Novels are plain files, so an app needs none of these servers to read one. Each server does one optional job and can be swapped for another that follows the same rules. The apps have their own repositories, [Serial Reader](https://github.com/Yashjadeja7/open-serial-reader) and the [writing desk](https://github.com/Yashjadeja7/open-serial-author), and carry copies of `tools/lib/`; their tests fail when a copy is out of date. More in [how the apps work together](docs/connected-apps.md).
 
 ## Run it
 

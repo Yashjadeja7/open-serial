@@ -65,6 +65,7 @@ test('connect pages: strict security headers, no outside scripts, test mode, pri
   assert.match(page.text, /\$0\.50/);
   assert.match(page.text, /goes to Ada Quill; the fee is/);
   assert.match(page.text, /<span class="was"[^>]*>\$5\.00<\/span>/, 'sale price shown with the usual price');
+  assert.match(page.text, /marks that lead back to its purchase/, 'told before paying (9.2)');
   assert.match(page.text, /Sign in to use this/, 'wait-for-free needs an account');
   assert.ok(!page.text.includes('offer:tip'), 'a tip is not a way to unlock');
   assert.ok(!page.text.includes('offer:sub2') || /tier 2/.test(page.text));

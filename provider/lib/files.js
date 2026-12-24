@@ -49,6 +49,28 @@ function readList(files, problems, { where = 'files', check = () => null } = {})
   return out.sort(([a], [b]) => (a < b ? -1 : 1));
 }
 
+// What a sender says is different from `base`: new or changed files, and paths that go. Returns { entries, change }:
+// the whole list as it is then, and the difference itself without anything that changes nothing.
+function readChange(base, { files = {}, remove = [] }, problems, { where = '', check } = {}) {
+  const at = (field) => (where ? `${where}.${field}` : field);
+  const all = new Map(base.map((e) => [e[0], e]));
+  const changed = readList(files, problems, { where: at('files'), check }).filter(([path, name, size]) => { const old = all.get(path); return !old || old[1] !== name || old[2] !== size; });
+  if (!Array.isArray(remove) || !remove.every((p) => typeof p === 'string')) { problems.push(`${at('remove')} must list paths`); remove = []; }
+  const gone = [...new Set(remove)].filter((p) => all.has(p)).sort();
+  for (const p of gone) if (Object.hasOwn(files || {}, p)) problems.push(`${at('remove')}: "${p.slice(0, 300)}" is also in files`);
+  const change = { files: changed, remove: gone };
+  const entries = applyChange(base, change);
+  if (entries.length > MAX_FILES) problems.push(`${at('files')}: that would be more than ${MAX_FILES} files`);
+  return { entries, change };
+}
+function applyChange(base, { files, remove }) {
+  if (!files.length && !remove.length) return base;
+  const all = new Map(base.map((e) => [e[0], e]));
+  for (const p of remove) all.delete(p);
+  for (const e of files) all.set(e[0], e);
+  return [...all.values()].sort(([a], [b]) => (a < b ? -1 : 1));
+}
+
 // The same list as an app sends and gets it.
 const writeList = (entries) => Object.fromEntries(entries.map(([path, name, size]) => [path, { hash: hashOf(name), size }]));
 const sizeOf = (entries) => entries.reduce((n, [, , size]) => n + size, 0);
@@ -124,4 +146,4 @@ function makeFiles(ctx) {
   return { patterns, limits, hold, tidy, tidySometimes, read, forgetUser: (user) => ctx.store.delBlobs(user.id) };
 }
 
-module.exports = { makeFiles, readList, writeList, sizeOf, nameOf, hashOf, MAX_FILES };
+module.exports = { makeFiles, readList, readChange, applyChange, writeList, sizeOf, nameOf, hashOf, MAX_FILES };

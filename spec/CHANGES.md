@@ -25,7 +25,17 @@ Two people read the whole standard for the first time: one tried to build an app
 
 **Gone from the format,** because nothing used them: `moved_from`, `schedule.rule`/`start`/`time_zone`, `ai.search` (use [`unlisted`](8-discovery.md#104-authors-who-dont-want-to-be-listed)). Old files that have them stay valid.
 
-**New, all optional:** `owned` and `refunded` in private copies; `keys` in a Library's follows; `updated` in author profiles.
+**Ready for success.** We asked what would break if a million people used this ([six pictures](../docs/when-it-works.md)):
+
+| What | Where |
+|---|---|
+| Apps ask for news in the novel's own rhythm, and a novel file holds about 200 chapters | [Core 12.3](1-core.md#123-checking-for-updates), [§5](1-core.md#5-long-novels) |
+| Readings above Japanese and Chinese characters: `{漢字\|かんじ}`. Lines and word counts work without spaces | [Text 1.1](2-text.md#1-the-whole-language), [6.5](2-text.md#65-readings-above-characters) |
+| `page` on an entry: a chapter that is read on the author's own site | [Monetization 2.3](5-monetization.md#23-every-locked-entry-must-be-obtainable) |
+| An ordinary web page beside every free chapter | [Discovery 7.3](8-discovery.md#7-the-novels-web-page) |
+| Publishing and saving a desk send only what changed (`PATCH`) | [Publishing §3](9-publishing.md) |
+
+**New, all optional:** `page` on entries; `owned` and `refunded` in private copies; `keys` in a Library's follows; `updated` in author profiles.
 
 ## Earlier
 

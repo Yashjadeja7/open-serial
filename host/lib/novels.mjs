@@ -94,7 +94,8 @@ export class Catalog {
     };
   }
 
-  // The entry whose public text is at this path (from plainPath), or null. A link in an archive file
+  // The entry whose public text is at this path (from plainPath), or null. Its web page counts too: beside the
+  // text under the same name (discovery 7.3), or where `page` says. A link in an archive file
   // starts from that file's address (core 1.4).
   entryAt(novel, urlPath) {
     for (const { entries, address } of novel.files) {
@@ -102,9 +103,14 @@ export class Catalog {
       if (!paths) {
         paths = new Map();
         for (const e of entries) {
-          if (!e || !isId(e.id) || typeof e.content !== 'string' || !URL.canParse(e.content, address)) continue;
-          const u = new URL(e.content, address);
-          if (u.origin === this.site.origin) paths.set(plainPath(u.pathname), e.id);
+          if (!e || !isId(e.id)) continue;
+          const at = (link) => {
+            if (typeof link !== 'string' || !URL.canParse(link, address)) return null;
+            const u = new URL(link, address);
+            return u.origin === this.site.origin ? plainPath(u.pathname) : null;
+          };
+          const text = at(e.content);
+          for (const path of [text, text && text.replace(/\.md$/i, '.html'), at(e.page)]) if (path && !paths.has(path)) paths.set(path, e.id);
         }
         this.textPaths.set(entries, paths);
       }

@@ -54,13 +54,6 @@
       "type": "ed25519",
       "public_key": "icNHRSKhmU7MgP3YxnVxJjsWdh3zPnJIc0_YKMdDDO8",
       "created": "2026-11-01T00:00:00Z"
-    },
-    {
-      "id": "spare",
-      "type": "ed25519",
-      "public_key": "u5uov5YmLHC9iJKm9ffZKkwef_M4DJeC0ZrmtTrvOS8",
-      "created": "2026-11-01T00:00:00Z",
-      "use": "recovery"
     }
   ]
 }

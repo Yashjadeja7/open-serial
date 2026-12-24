@@ -19,9 +19,12 @@ It is small on purpose, because every app must show every chapter the same way. 
 | `* * *` alone on a line | Scene break |
 | `> text` | A set-apart block: letters, signs, messages, "status windows" |
 | `![description](picture.png)` alone on a line | A picture from the same host |
+| `{漢字\|かんじ}` | A small reading above Chinese or Japanese characters (§6.5) |
 | `\*` | A real `*` |
 
 Everything else (HTML, links, lists, tables, code) shows as **plain text, exactly as typed**.
+
+- **1.1 Chinese and Japanese** are written without spaces. So next to one of their characters, lines join **without** a space. And where words are counted (`word_count`, reading time), each of their characters counts as one word. "One of their characters" means U+2E80–U+9FFF, U+F900–U+FAFF, U+FF00–U+FFEF and U+20000–U+3FFFF.
 
 ---
 
@@ -111,8 +114,16 @@ Everything else (HTML, links, lists, tables, code) shows as **plain text, exactl
 
 ### 6.4 Escapes and line breaks
 
-- A backslash before any of ``\ * + # > ! [ ] ( ) - _ ` `` shows that character as-is. Before anything else it's just a backslash (`C:\Users` stays as typed).
+- A backslash before any of ``\ * + # > ! [ ] ( ) { | } - _ ` `` shows that character as-is. Before anything else it's just a backslash (`C:\Users` stays as typed).
 - A line ending in an **odd** number of backslashes, followed by another line of the same paragraph, gets a line break (the last backslash is removed). On a paragraph's last line, the backslash is shown as-is.
+
+### 6.5 Readings above characters
+
+`{漢字|かんじ}` shows the second part small above the first (in HTML: `<ruby>漢字<rt>かんじ</rt></ruby>`). Japanese novels do this for rare characters and invented names: `{火球|ファイアボール}`.
+
+- **6.5.1** Both parts have at least one character, and neither has `{`, `|`, `}`, a backslash or a line break in it. At least one part has a Chinese or Japanese character (1.1). Anything else is plain text, so `{HP|MP}` in a status window stays as typed. Nothing inside is a style.
+- **6.5.2** The first part is the text. Search, highlights, quotes and word counts use only that. Read-aloud SHOULD say the second.
+- **6.5.3** Chinese and Japanese have no slanted letters. Apps SHOULD show italics in them as dots beside the characters (CSS `text-emphasis`).
 
 ---
 

@@ -161,7 +161,8 @@ test('a site is checked before anything changes', async (t) => {
     'nothing': [], 'no files': [{ files: {} }], 'a from on the first': [{ from: at(5), files }], 'no from on the second': [{ files }, { files }],
     'a past from': [{ files }, { from: at(-6), files }], 'out of order': [{ files }, { from: at(20), files }, { from: at(10), files }], 'twice the same': [{ files }, { from: at(20), files }, { from: at(20), files }],
     'not a time': [{ files }, { from: 'tomorrow', files }], 'a day only': [{ files }, { from: '2027-01-08', files }], 'too many': [{ files }, ...Array.from({ length: 60 }, (_, i) => ({ from: at(i + 1), files }))],
-    'not a list': 'x', 'an empty version': [null],
+    'not a list': 'x', 'an empty version': [null], 'nothing said': [{ files }, { from: at(5) }], 'everything removed': [{ files }, { from: at(5), remove: ['a.md'] }],
+    'removed and sent': [{ files }, { from: at(5), files, remove: ['a.md'] }], 'remove is no list': [{ files }, { from: at(5), remove: 'a.md' }],
   };
   for (const [what, versions] of Object.entries(bad)) {
     const res = await put(versions);

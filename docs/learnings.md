@@ -2,8 +2,6 @@
 
 A standard looks finished until somebody builds with it. Two apps, a shop, an account service and a club service were built on this one, and each of them ran into something the rules had wrong or had left out. These are the lessons, written down so the next builder doesn't have to find them again. The first fourteen come from the apps, [eight more](#eight-more-from-accounts-and-numbers) from adding accounts and numbers for authors, and [the last ones](#what-fresh-eyes-found) from asking people to read the whole thing for the first time.
 
-The full list of problems found while testing, with every fix, is in the [findings](../interop/FINDINGS.md).
-
 ## For authors
 
 ### 1. A plain website can't release a chapter on Sunday

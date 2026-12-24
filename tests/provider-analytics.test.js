@@ -58,7 +58,7 @@ const MOSS = { ...SALT, entries: [chapter('a', 1)], archives: [] };
 const site = (novel = SALT) => ({
   'author.json': '{"spec":"1.0","kind":"author"}', 'index.html': '<title>Rhea</title>', 'salt/novel.json': JSON.stringify(novel), 'salt/index.html': '<title>Salt</title>',
   'salt/old/archive.json': JSON.stringify({ spec: '1.0', kind: 'archive', entries: [chapter('one', 1, { content: '../one.md' })] }),
-  'salt/one.md': '# One', 'salt/texts/two b.md': '# Two', 'salt/three.md': '# Three', 'salt/news.md': 'Hello', 'salt/sold.md': 'Soon', 'salt/style.css': 'p{}',
+  'salt/one.md': '# One', 'salt/one.html': '<h1>One</h1>', 'salt/news.html': '<h1>Hello</h1>', 'salt/texts/two b.md': '# Two', 'salt/three.md': '# Three', 'salt/news.md': 'Hello', 'salt/sold.md': 'Soon', 'salt/style.css': 'p{}',
 });
 
 test('the counting rules are the host\'s, word for word', () => {
@@ -88,6 +88,7 @@ for (const kind of Object.keys(STORES)) {
     // Chapters: a whole answer or "nothing changed".
     const one = await get('salt/one.md');
     assert.equal((await get('salt/one.md', { 'if-none-match': one.headers.etag })).status, 304);
+    await get('salt/one.html'); // the same chapter as a web page
     await get('salt/texts/two%20b.md');
     await get('salt/three.md');
     await get('salt/sold.md');
@@ -96,7 +97,7 @@ for (const kind of Object.keys(STORES)) {
     assert.equal((await get('salt/one.md', { range: 'bytes=0-2' })).status, 206);
     assert.equal((await get('salt/one.md', { range: 'bytes=0-2', 'if-none-match': one.headers.etag })).status, 304);
     for (const ua of ['Mozilla/5.0 (compatible; Googlebot/2.1)', 'WhatsApp/2.23.20.0 A', 'facebookexternalhit/1.1']) { await get('salt/', { 'user-agent': ua }); await get('salt/one.md', { 'user-agent': ua }); }
-    for (const at of ['', 'index.html', 'author.json', 'salt/novel.json', 'salt/news.md', 'salt/style.css', 'salt/nothing.md']) await get(at);
+    for (const at of ['', 'index.html', 'author.json', 'salt/novel.json', 'salt/news.md', 'salt/news.html', 'salt/style.css', 'salt/nothing.md']) await get(at);
 
     const res = await a.call('GET', '/api/publish/analytics/salt?period=2026-12');
     assert.equal(res.headers.get('cache-control'), 'no-store');
@@ -105,7 +106,7 @@ for (const kind of Object.keys(STORES)) {
       spec: '1.0', kind: 'analytics', novel: `${HOME}salt/novel.json`, novel_id: SALT.id, counted_by: 'https://accounts.test/',
       period: { unit: 'month', name: '2026-12', from: '2026-12-01', to: '2026-12-31', final: false }, generated: '2026-12-01T10:00:00Z', threshold: 10, rounded_to: 5,
       page_visits: 3,
-      chapters: [{ entry: 'one', opens: 2 }, { entry: 'two', opens: 1 }, { entry: 'three', opens: 1 }, { entry: 'sold' }], // a locked one: nothing while the month runs
+      chapters: [{ entry: 'one', opens: 3 }, { entry: 'two', opens: 1 }, { entry: 'three', opens: 1 }, { entry: 'sold' }], // a locked one: nothing while the month runs
       campaigns: [{ campaign: 'newsletter', visits: 1 }, { campaign: 'ad-dec', visits: 0 }],
     });
     assert.deepEqual((await numbers(a, 'salt', '2026-W49')).chapters, res.json.chapters);

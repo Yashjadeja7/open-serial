@@ -1,27 +1,10 @@
-# Open Serial author host (reference)
+# Author host (reference)
 
-A small server that runs **"Patreon + Webnovel comments" on an author's own domain**. It serves the
-novel the author app exports, sells locked chapters, subscriptions and the rest through the connect
-flow, gives each paying reader a private copy, and runs the comments. Reader apps talk to it with
-the open formats in the spec; nothing in it is specific to one app.
+A small server for **an author's own website that sells chapters and takes comments**. It serves the novel the writing desk made, takes payments, gives each paying reader a private copy, and runs the comments. Any reading app can talk to it.
 
-It is a **reference implementation**: complete enough to run and to wire apps to, tested end to
-end, written with Node.js 20+ and nothing else. Payments run in **test mode** (pretend money) unless
-you finish and test a real payment adapter (see [Real money](#real-money)).
+It is written to be read, run and copied, with Node 20 or newer and nothing else. **Payments are pretend** until somebody finishes and tests a real [payment adapter](#payments).
 
-| What | Spec | Where |
-|---|---|---|
-| The author's public files: content types, CORS, ETag/304, HEAD, ranges, gone/moved, no dotfiles, nothing outside the folder | [core §13](../spec/1-core.md) | `lib/static.mjs` |
-| The connect flow: unlock, gift, restore, sign in; client info, exact `return_to`, PKCE S256, single-use 10-minute codes, the token address | [monetization §7](../spec/5-monetization.md) | `lib/connect.mjs` |
-| Every way to pay: single entries, bundles, whole book, subscription tiers, passes, free after waiting, tips, gifts, sale prices, author-wide memberships | [monetization §2–§4](../spec/5-monetization.md) | `lib/access.mjs`, `lib/sales.mjs` |
-| Fees shown before paying; gross, fee and net recorded per sale; revenue splits | [monetization §11](../spec/5-monetization.md) | `lib/money.mjs` |
-| Personal links and private copies; owned vs borrowed; refunds; `free_on`; owned chapters kept when the author deletes or moves them | [monetization §6, §8, 2.1.3a, 6.9](../spec/5-monetization.md) | `lib/links.mjs` |
-| Stopping a leaked link, Restore, recovery codes, tracing marks, leak warnings | [monetization §9](../spec/5-monetization.md), [identity §5](../spec/7-identity-and-rights.md) | `lib/links.mjs`, `lib/admin.mjs` |
-| Comments: paging, paragraph comments, two-level threads, spoilers, likes, reports, supporter levels, moderation | [community §2](../spec/4-community.md) | `lib/comments.mjs` |
-| Author-reported numbers | [community §4.3](../spec/4-community.md) | `lib/admin.mjs` |
-| Analytics for the author, without identifying readers ([below](#analytics-for-authors)) | [community §7](../spec/4-community.md), [schema](../schema/analytics.schema.json) | `lib/analytics.mjs` (the counting rules), `lib/author-analytics.mjs` |
-| Payment adapters: test (default), Stripe (untested skeleton) | | `lib/payments/` |
-| Storage: JSON files, or Redis REST (Vercel KV, Upstash) | | `lib/store.mjs` |
+[Try it](#try-it-in-five-minutes) · [Your files](#where-your-files-go) · [Set up a novel](#set-up-your-novel) · [Host it](#host-it) · [Settings](#configuration-reference) · [For app makers](#for-app-makers-the-addresses-and-what-they-answer) · [Author's API](#the-authors-api) · [Payments](#payments) · [Numbers](#numbers-for-authors) · [Records](#records) · [Security](#security) · [Not done yet](#not-done-yet)
 
 ## Try it in five minutes
 
@@ -32,43 +15,18 @@ cp host/host.config.example.json host.config.json
 npm run host -- --config host.config.json
 ```
 
-To try it on your own computer before you have a domain, add `"dev": {}` to the configuration:
-every site is then also reachable at `http://127.0.0.1:7100/sites/<host>/…`, which is how the reader
-app's test mode addresses pretend hosts (`/dev-sites` lists them). Payments are in test mode: the
-card **4242 4242 4242 4242** pays, **4000 0000 0000 0002** is declined.
+No domain yet? Add `"dev": {}` to the configuration, and every site is also at `http://127.0.0.1:7100/sites/<host>/…`. The card **4242 4242 4242 4242** pays, **4000 0000 0000 0002** is declined.
 
 ## Where your files go
 
-The host serves **one folder per web address**, exactly what the author app writes to
-`workspace/export/<host>/`. Point `public` at it. The host never serves dotfiles (like the author
-app's `.open-serial-author-export` marker) or anything outside the folder.
-
-**Locked chapters are never in the export** (the author app leaves them out on purpose). The host
-reads them from a private folder you give it, and serves them only through a reader's personal link:
-
-The easiest way: in the author app, open a novel's **Readers & money** tab and give the host's
-address. From then on, publishing also writes the released locked chapters, with their pictures
-already cleaned of hidden details, to `workspace/private/<host>/`, laid out exactly as the host
-expects (in the web version, a second ZIP). Point the site's `private` at that folder. The author
-app refuses a private folder inside the export (or one that holds it).
-
-| What | Where the host looks | Written by the author app to |
+| | In the writing desk's folder | In the host's settings |
 |---|---|---|
-| Locked chapter text | `private/<novel folder>/texts/<entry id>.md` | `workspace/private/<host>/<novel folder>/texts/` |
-| Pictures in locked chapters (`![…](images/x.png)`) | `private/<novel folder>/images/x.png` | `workspace/private/<host>/<novel folder>/images/` |
-| Paid narration (`extras.narration` with `access: "locked"`) | `private/<novel folder>/audio/<entry id>.mp3` (or `.m4a`, `.ogg`, `.opus`) | not made by the author app yet |
+| Public files, one folder for each web address | `workspace/export/<host>/` | `public` |
+| **Locked chapters**, which are never in the export | `workspace/private/<host>/` (in the web version, a second ZIP) | `private` |
 
-For a novel at `/novel.json` the novel folder is empty: `private/texts/…`. You can also set the
-folders per novel in `novels` (see the example configuration), for example to read straight from
-`workspace/novels/<slug>/texts/` and `files/`; pictures there are not cleaned, so prefer the
-`private` folder above. A private folder inside the public one is refused. Pictures in locked
-chapters are served only to readers who may open a chapter that uses them.
+The desk writes the private folder once you give it the host's address under **Readers & money**. Inside are `<novel folder>/texts/<entry id>.md`, the pictures of locked chapters in `images/`, and paid narration in `audio/<entry id>.mp3` (which the desk can't make yet). They only come out through a reader's personal link. A private folder inside the public one is refused.
 
-`GET /admin/api/overview` lists locked chapters the host has no text for.
-
-The author app empties the private folder on each publish, so a chapter you delete loses its text
-there too. The host keeps its own copy of every locked chapter someone has bought (its entry and
-text, in the store), so its owners keep it (see [Notes for Release Candidate 2](#notes-for-release-candidate-2)).
+A chapter somebody bought stays theirs after you delete it: the host keeps its own copy of the text (not of its pictures).
 
 ## Set up your novel
 
@@ -104,101 +62,29 @@ they belong to the reader rather than to one novel's personal link.
 Prices are in the smallest unit (cents, paise). Coin prices are shown by apps but this host can't
 take coins (it runs no wallet), so a coin-only price is "not sold here".
 
-## Analytics for authors
+## Host it
 
-The host counts what helps you decide what to write next and where to advertise, and nothing about
-who your readers are. Your writing app can fetch it as one file per week, per month, or for the
-whole time:
+The host is one function, `handle(req, res)`, so the same code runs as a server or as a serverless function. What it remembers is in JSON files for one server, or in Redis for many copies at once.
 
-```
-GET https://my-novel.example/analytics/<novel folder or id>?period=2026-11      a month
-                                                           ?period=2026-W47     a week, Monday to Sunday
-                                                           ?period=all          everything up to last Sunday
-Authorization: Bearer <admin token>
-```
-
-For a novel at the top of the site, use `/analytics/` or `/analytics/<id>`. The admin overview gives
-each novel's address, and the day counting began (`analytics: { url, since }`). All days are UTC.
-
-| In the file | What it is | Exact? |
-|---|---|---|
-| `page_visits` | Times the novel's page was opened | yes |
-| `chapters[].opens` | Times a chapter's text was fetched, in any app or browser. One person can count more than once: it's opens, not readers | free chapters: yes. Locked chapters (also if they were locked for only part of the time): to the nearest 5, and not under 10 |
-| `opens_by_hour` | When free chapters are opened: seven weekdays from Monday, 24 hours each. Leaves out a chapter's first 7 days (those only show when you published), and needs 200 opens | yes |
-| `unlocks[]` | Per chapter: times its unlock page was opened (`opened_unlock`), and sales that began there (`bought`), whatever was bought in the end | unlock page: yes. `bought`: to the nearest 5, not under 10, and only once the week or month is over |
-| `money[]` | Per currency: sales, money taken, fees, what's left, refunds, and the same per chapter and offer. A refund counts on the day you paid it back | yes |
-| `campaigns[]` | Visits per link you put in an ad or a newsletter: add `?from=<tag>` to your novel page's address and list the tag in the novel's `campaigns` (everyone can see that list). A tag that isn't listed is not counted or kept | yes |
-| `paragraphs[]` | The paragraphs with the most comments | yes |
-
-How to read it:
-
-- **`few`** lists numbers that are too small to show: fewer than 10, possibly none. The host knows
-  who bought a locked chapter, so a small exact number could tell you what one reader did.
-- **A number that isn't there wasn't counted.** It doesn't mean zero. For the time before counting
-  began there are only sales and comments.
-- **`final: false`** means that the numbers can still change. A week or month becomes final 8 days
-  after it ends, and its file never changes after that, even if you later refund a sale or delete a
-  chapter. Opens of locked chapters are only given once the week or month is over.
-- The first week and month are partial if counting began in the middle of them.
-- This host doesn't know how many *readers* you have, how far they read, or who came back. That
-  needs reading apps to report it, with the reader's agreement (community §6), which this host
-  doesn't take yet.
-
-Not counted: programs that say they are robots or link previews, `HEAD` requests, parts of files, and
-notices. A program that pretends to be a browser is counted. Chapters that an app or a service in
-between keeps a copy of are opened without the host noticing.
-
-**If you run a host:** counters only ever say "one more": no network address, account, personal link
-or exact time goes with them.
-Until a sale is paid or fails, its record says which chapter's unlock page it began on; then that is
-removed. Finished files are made once a day by the long-running server, and on function hosts when
-the author first asks. Keep in mind:
-
-- The JSON-file store writes counters about 5 seconds late, all together, so a crash can lose the last
-  few seconds of counting (never sales). Redis gets each one at once: one command per counted page.
-- Only pages that reach the host are counted. A cache in front of it hides opens.
-- A web server in front has its own access log, with addresses. Turn it off or keep it short, or the
-  care taken here is for nothing.
-- Counting is tied to the novel's address. Before you move or remove a novel, fetch its files.
-
-## Host it anywhere
-
-The whole host is one function, `handle(req, res)`, with Node's request and response. It does not
-start a server itself, so the same code runs as a long-running server or as a serverless function.
-Everything it remembers (sales, links, accounts, sessions, codes, rate limits) is in a small
-key-value store: JSON files for one server, or Redis REST when many copies run at once.
-
-| Where | How | Store | Status |
+| Where | How | Records | Tried |
 |---|---|---|---|
-| Your computer, a VPS, any Node host | `node host/server.mjs --config host.config.json` behind HTTPS | JSON files | tested |
-| Docker | `docker build -f host/Dockerfile .` (mount the novel), or `node host/pack.mjs docker` (novel inside the image) | JSON files on a volume | image not built here (no Docker daemon); the server it runs is tested |
-| **Vercel** | `node host/pack.mjs vercel …`, then `vercel deploy` | Redis REST (Vercel KV / Upstash) | function tested locally over a fake Redis REST server; not deployed |
-| Netlify Functions | `node host/pack.mjs netlify …`, then `netlify deploy` | Redis REST (Upstash) | function tested locally with web Requests; not deployed |
-| Fly.io | `fly launch` in a `pack docker` folder, with a volume at `/data` | JSON files | uses the Docker image |
-| Render | New Web Service from a repository with the `pack docker` folder, disk at `/data` | JSON files | uses the Docker image |
-| Railway | Deploy the `pack docker` folder, volume at `/data` | JSON files | uses the Docker image |
-| Cloudflare Workers | not supported yet (needs a Workers adapter and file access through KV/R2) | | |
+| **A server of yours** | `node host/server.mjs --config host.config.json`, behind a web server with HTTPS | Files | Yes |
+| **Docker**, Fly.io, Render, Railway | `docker build -f host/Dockerfile .` and give it the novel as a folder, or `node host/pack.mjs docker …` with the novel inside | Files in `/data` | The server, not the image |
+| **Vercel** | `node host/pack.mjs vercel …`, [step by step](#deploy-your-host-on-vercel) | Redis | On this computer only |
+| **Netlify** | `node host/pack.mjs netlify …`, the same settings as Vercel | Redis (Upstash) | On this computer only |
 
-`node host/pack.mjs <vercel|netlify|docker> --site <export folder> --private <folder> --out <folder>`
-makes a folder ready to deploy: the host's code, the parts of `tools/lib` it uses, the site and the
-private folder, and the service's own files. It leaves out dotfiles and symbolic links and contains
-no secrets; settings and keys are environment variables on the service. **Keep that folder (and any
-image or repository made from it) private: it contains your locked chapters.**
+`node host/pack.mjs <vercel|netlify|docker> --site <export folder> --private <folder> --out <folder>` makes a folder ready to deploy. **Keep that folder private: it has your locked chapters.** Settings and keys aren't in it; they are environment variables.
 
-### Deploy behind HTTPS
-
-The connect flow, cookies and personal links need HTTPS. On a VPS, run the host on `127.0.0.1:7100`
-and put a web server in front, for example Caddy:
+With a web server in front, for example Caddy, set `"trust_proxy": true`:
 
 ```
 my-novel.example {
+  encode zstd gzip
   reverse_proxy 127.0.0.1:7100
 }
 ```
 
-Set `"trust_proxy": true` so the host reads the reader's address and `https` from the proxy's
-`X-Forwarded-For`, `X-Forwarded-Proto` and `X-Forwarded-Host` (only when the proxy is the only way
-in). Back up the `data` folder: it holds every sale and personal link.
+Back up the `data` folder: it has every sale and every personal link.
 
 ### Deploy your host on Vercel
 
@@ -237,36 +123,6 @@ locked text can only come out through the host's personal-link check.
 The function trusts Vercel's `X-Forwarded-*` headers. Without a Redis store it refuses to start and
 says why (a function's disk is read-only and each copy has its own memory).
 
-**Honest note on real money:** on Vercel, as anywhere, the host takes only test payments until a
-real payment adapter is finished and tested. The Stripe adapter in `lib/payments/stripe-adapter.mjs`
-is an untested sketch. Payment webhooks arrive at `/unlock/webhook`; a function may be stopped
-after 10 seconds, so the host completes sales in steps that are safe to repeat.
-
-### Netlify
-
-`node host/pack.mjs netlify …` makes a folder with `netlify.toml` (empty publish folder, every
-address to one function, the site and private folders as `included_files`) and
-`netlify/functions/host.mjs`, which wraps the same handler for the web's `Request`/`Response`. Set
-the same environment variables as for Vercel, with `UPSTASH_REDIS_REST_URL` and
-`UPSTASH_REDIS_REST_TOKEN` from an Upstash database. Not deployed to Netlify yet: if its build
-refuses `node_bundler = "none"`, remove that line (the host's imports are static, so a bundler
-finds them).
-
-### Docker
-
-```
-docker build -f host/Dockerfile -t open-serial-host .
-docker run -p 7100:7100 \
-  -v /path/to/workspace/export/my-novel.example:/site:ro -v /path/to/private:/private:ro \
-  -v open-serial-data:/data \
-  -e OPEN_SERIAL_ORIGIN=https://my-novel.example -e OPEN_SERIAL_HOST_SECRET=… -e OPEN_SERIAL_ADMIN_TOKEN=… \
-  open-serial-host
-```
-
-The image runs as an unprivileged user, keeps records on the `/data` volume, trusts the proxy in
-front of it, and answers `/healthz`. `node host/pack.mjs docker …` makes a folder whose Dockerfile
-bakes the novel into the image instead (what Fly, Render and Railway build).
-
 ## Configuration reference
 
 A JSON file (`--config`), or environment variables (above). Relative paths are from the file's
@@ -287,6 +143,7 @@ folder.
 | `sites[].leak_threshold` | 30 | Different network addresses per day before a link is flagged as possibly shared |
 | `sites[].admin_token_sha256` | | A token for this site only |
 | `admin_token_sha256` | | sha256 (base64url) of the admin token; the token itself is never in the file |
+| `numbers_token_sha256`, `sites[].numbers_token_sha256` | none | A second token that can only read [your numbers](#numbers-for-authors), for a statistics tool. `OPEN_SERIAL_NUMBERS_TOKEN` in the environment |
 | `listen` | `127.0.0.1:7100` | `{ "host", "port" }` (also `--listen`, `--port`, `PORT`) |
 | `data` | `./host-data` | Folder for the JSON-file store |
 | `store` | files | `{ "type": "redis", "url", "token_env", "prefix" }`; Redis is also chosen when `KV_REST_API_*` or `UPSTASH_REDIS_REST_*` are set |
@@ -364,7 +221,7 @@ novel.
 | Request | What |
 |---|---|
 | `GET /admin/api/overview` | Novels (each with `analytics: { url, since }`), locked chapters without text, store, payment adapter, fees |
-| `GET /analytics/<novel folder or id>?period=…` | The author's file for a week, a month or the whole time ([what's in it](#analytics-for-authors)). Works from a web page on another address (CORS). `400 invalid_request`: not a period; `404 not_yet`: it hasn't begun, or no week is over yet for `all`; `404 unknown_novel`; `401`: wrong token |
+| `GET /analytics/<novel folder or id>?period=…` | The author's file for a week, a month or the whole time ([what is in it](#numbers-for-authors)). Works from a web page on another address (CORS). `400 invalid_request`: not a period; `404 not_yet`: it hasn't begun, or no week is over yet for `all`; `404 unknown_novel`; `401`: wrong token |
 | `GET /admin/api/sales?status=paid` | Every sale: what, gross, fee (platform + payment), net, split, reader, link |
 | `GET /admin/api/sales/totals?by=day\|month\|offer` | Totals per group and per currency, with refunds |
 | `POST /admin/api/sales/{id}/refund { reason }` | Refund through the adapter; the purchase leaves the private copy |
@@ -378,119 +235,47 @@ novel.
 | `POST /admin/api/readers/{id}/block\|unblock` | Block a reader from commenting |
 | `GET /admin/api/reported?novel=…` | `reported` numbers for the novel file: `views` are visits to the novel's page, `downloads` are chapter opens (locked chapters join in, rounded, once they have ten) |
 
-## Payment adapters
+## Payments
 
-An adapter is an object with `createCheckout({ sale, description, returnUrl, cancelUrl })`,
-`confirm({ sale, params })`, `refund({ sale })` and `verifyWebhook({ headers, rawBody })`; the
-comments at the top of `lib/payments/index.mjs` give the exact shapes. The host never sees card
-numbers with a real adapter.
+An adapter is an object with `createCheckout`, `confirm`, `refund` and `verifyWebhook`; [`lib/payments/index.mjs`](lib/payments/index.mjs) says exactly what goes in and out. With a real one, the host never sees a card number.
 
-- **`test`** (default): a pretend card form on the host's own page, marked "Test mode: no real
-  money". Webhooks with `payments.test.webhook_secret` (HMAC in `X-Test-Signature`), for tests.
-- **`stripe`**: an **untested sketch** of Stripe Checkout with Connect (the author's connected
-  account gets the money, the host's fee is an application fee). Keys come from environment
-  variables named in the configuration. It has never run against Stripe.
+- **`test`** (default): a pretend card form, marked "Test mode: no real money".
+- **`stripe`**: an **untested sketch**. It has never run against Stripe.
 
-### Real money
+Before you take real money: finish an adapter for a service that can split payments, try every path in its test mode (paid, declined, abandoned, refund, dispute, repeated messages), and back up the records. Prices, fees, records and refunds on the host's side are tested. Moving the money is not.
 
-Before taking real money: finish an adapter for a payment service that supports split payments,
-test every path in its test mode (paid, declined, abandoned, refund, dispute, webhook retries),
-check the service's current API, and run the host only behind HTTPS with backups of its records.
-The host's own part (prices, fees shown, records, grants, refunds) is tested; the money movement is
-not.
+## Numbers for authors
+
+`GET /analytics/<novel folder or id>?period=2026-11` (or `2026-W47`, or `all`) with the admin token, or one that can only read numbers, answers one file for the author. What each number means is in [community §7](../spec/4-community.md#7-author-analytics), and how to read them in [what you can learn](../docs/analytics.md).
+
+If you run a host:
+
+- **A cache in front hides opens.** Only requests that reach the host are counted.
+- **Your web server's own log has addresses.** Turn it off or keep it short, or the care taken here is for nothing.
+- With files, counters are written every 5 seconds, so a crash can lose the last ones (never a sale).
+- Counting belongs to the novel's address. Before you move a novel, download its files.
 
 ## Records
 
-Keys in the store (values are JSON): `link:<id>` personal links with their grants and purchases
-(bundles and books list the entries they covered),
-`lsec:<sha256 of secret>` and `lacct:…` to find them, `lrec:<sha256 of recovery code>`,
-`sale:<id>`, `sco:`/`spay:` payment ids, `gift:<sha256 of code>`, `reader:<id>` accounts,
-`email:<site>:<sha256 of email>`, `session:`/`token:`/`flow:`/`code:` (expire by themselves),
-`comment:<id>`, `thread:<novel>:<entry>`, `rl:` rate limits (addresses only as keyed hashes) and
-`rlday:` the secret of the day they are made with, `an:<novel>` when counting began, `an-<month>:<novel>:…`
-that month's counters, its totals once folded, and the author's finished files (no reader or address is
-recorded), `cnt:` daily counts from before that (read, no longer written), `seen:` keyed hashes of network addresses per link and day, kept two
-days (for leak warnings), `kept:<novel>` the owned locked entries as last published and
-`ktext:<novel>:<entry>` their text (so owners keep chapters the author deletes; no reader data).
+With files there is one for each kind of record, written to a temporary file and renamed, so a crash never leaves half of one. One process for each data folder. With Redis, changes that belong together happen in one step.
 
-The JSON-file store keeps one file per key prefix in the data folder, writes a temporary file and
-renames it (a crash leaves the old or the new file, never half), and writes each file one at a
-time. Only one server process may use a data folder. The Redis REST store uses Lua scripts for
-compare-and-swap and counters, so many function copies can run at once.
+The keys: `link:` personal links with what was bought · `sale:` · `gift:` · `reader:` accounts · `session:`, `token:`, `flow:`, `code:` (they expire) · `comment:`, `thread:` · `kept:`, `ktext:` chapters that buyers keep · `an:`, `an-<month>:` counters · `rl:`, `seen:` rate limits and leak warnings, with addresses only as hashes whose key changes every day.
 
-Analytics has one key prefix per month, so with files a busy month never rewrites the older ones. Once a
-month is final, its daily counters are folded into totals per week and deleted.
+## Security
 
-## Security notes
-
-- Personal link secrets have 192 bits and are stored as sha256 plus an encrypted copy (so the
-  same link can be given back on Restore). Recovery codes (80 bits) and gift codes are stored only
-  as sha256. Passwords use scrypt with a salt; comparisons take constant time.
-- Connect pages: no outside scripts, a strict Content-Security-Policy with a per-page nonce,
-  `frame-ancestors 'none'`, no-store, no referrer. Every form has a per-browser token, cookies are
-  `SameSite=Lax` (and `__Host-`, `Secure` on HTTPS), and the Origin is checked. A flow only
-  continues in the browser that started it.
-- Codes travel in the address only as one-time codes; the personal link itself only in the token
-  reply. Codes expire after 10 minutes, are single-use (the first try uses them up) and need the
-  PKCE verifier, the same `client_id` and `return_to`.
-- `return_to` must match the app's client info exactly; client info is fetched over HTTPS only from
-  public addresses (no redirects, 32 KB, 5 seconds), and cached for 10 minutes.
-- Rate limits on the connect page, sign-in (per address and per email), account creation, recovery
-  codes, the token address, personal links, comments, likes, reports and the admin API. The address or
-  email is kept only as a hash with a random secret that changes every day (and `OPEN_SERIAL_HOST_SECRET`),
-  so it can't be found by trying every address.
-- The admin token is never stored, only its sha256. Personal link addresses are never logged.
-- Locked text never sits in a public folder; a private folder inside the public one is refused.
-
-## Notes for Release Candidate 2
-
-What changed in the host for [RC2](../spec/CHANGES.md), with the tests that check it:
-
-- **Deleted chapters stay with their owners (monetization 6.9, §8).** When a chapter someone bought
-  (on its own, or in a bundle or the whole book) leaves the public copy, it stays in their private
-  copy marked `"removed": true`, with its fields as last published and its `content` link, and its
-  text keeps working (with that reader's tracing marks). Borrowed chapters (subscriptions, passes,
-  waiting) leave with it; a refund takes it away like any other purchase. The host keeps the text
-  from the moment a chapter is bought or first opened by an owner. Public files never say
-  `removed`. Tests: `owned`.
-- **Bundles keep what they covered (2.1.3a).** A volume bundle covers chapters added to the volume
-  later; chapters it covered stay owned if the author moves them to another volume. New buyers get
-  what the volume holds now. Tests: `owned`.
-- **Free after waiting (2.1.7, 7.11).** Before the reader picks a chapter, the page says that
-  chapters opened this way stay open only while the author offers it, and for how long when
-  `wait_keep` is set. The wait offer alone lets the reader pick the chapter. Tests: `connect`.
-- **`error=failed` (7.10).** See the connect section above. A declined card still stays on the page.
-  Tests: `connect`.
-- **The token request is a form (7.8).** The tests, including the end-to-end one, send a form; JSON
-  still works. Tests: `connect`, `interop/tests/host.test.mjs`.
-- **Locked text from the author app.** The author app now writes `connect`, `comments` and `reported`
-  into `novel.json`, and the locked chapters, with cleaned pictures, into `workspace/private/<host>/`
-  ([Where your files go](#where-your-files-go)).
-
-Limits: the host keeps a removed chapter's text, not its pictures, which are served only while
-they are still in the private folder. A chapter added to a bundle's volume and then moved or deleted
-before its owner's app fetched the private copy isn't remembered for that owner.
+- **Personal links** have 192 bits, are kept as a hash and an encrypted copy, and are never logged. Gift and recovery codes are kept only as hashes, passwords with scrypt.
+- **The unlock pages** have no outside scripts, a strict Content Security Policy, and a token in every form. A purchase only goes on in the browser that began it.
+- **Codes for apps** work once, for 10 minutes, with PKCE and exactly the return address in the app's own published file. That file is fetched over HTTPS from public addresses only.
+- **Rate limits** on everything a stranger can try. The admin token is kept only as a hash.
 
 ## Not done yet
 
-- **Real payments**: the Stripe adapter is an untested sketch (see above). No coin wallet.
-- **Beta readers and private feedback** ([drafts D4](../spec/drafts.md)): drafts in beta readers' private copies,
-  and a comments API only the author sees.
-- **Email**: no password reset or email checks yet (an account is an email and a password); a reader
-  who forgets their password can still use a recovery code for purchases made without signing in.
-- **Payouts and taxes**: the host records gross, fees, net and splits; paying people is the payment
-  service's job.
-- **A dashboard page**: the admin API and the analytics file are ready for the author app or any tool
-  to show.
-- **Reading reports from apps** (community §6): the host doesn't take them, so it can't say how many
-  readers there are, how far they read, or which campaign link led to sales.
-- **Narration upload**: the host serves paid narration from the `audio` folder; the author app does
-  not make those files yet.
-- Cloudflare Workers.
+- **Real payments**, paying people out, and taxes.
+- **Email**: no forgotten passwords and no checks. Recovery codes work for purchases made without an account.
+- **A page for the author.** The API is ready for one.
+- **How far readers get**: that needs [reports from reading apps](../spec/drafts.md#d1-reading-signals), which are a draft.
+- **Beta readers** ([draft](../spec/drafts.md)), narration made by the desk, Cloudflare Workers.
 
 ## Tests
 
-```
-npm run test:host                    # unit and HTTP tests (also part of npm test)
-cd interop && npm test               # includes tests/host.test.mjs: author app → host → reader app
-```
+`npm run test:host` runs the host's own. `cd interop && npm test` has the whole way: writing desk → host → reading app.

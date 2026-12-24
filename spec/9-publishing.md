@@ -73,6 +73,7 @@ A desk is everything the writing tool keeps: drafts, notes, pictures, settings (
 | `GET {desk}` | `{ "desks": [ { "name", "updated", "size" } ], "limits": { "file", "total", "used" } }`, in bytes |
 | `GET {desk}/<name>` | The list, with an `ETag`. A desk that was never saved is an empty list with `ETag: "empty"`. `304` if nothing changed. |
 | `PUT {desk}/<name>` with `If-Match: <ETag>` | `204` and the new `ETag` · `409` with `"missing": [ … ]`: send these files first, then try again · `412` another device saved since · `422` something in the list is wrong (`"problems": [ … ]`) · `428` the `If-Match` is missing |
+| `PATCH {desk}/<name>` with `If-Match: <ETag>` | The same, with only what changed since that `ETag` (3.6) |
 | `DELETE {desk}/<name>` | `204` |
 
 - **3.1** Desk names use small letters, digits and `-`, up to 40. Tools SHOULD use one name for their one desk.
@@ -82,6 +83,8 @@ A desk is everything the writing tool keeps: drafts, notes, pictures, settings (
 - **3.3** The service MUST encrypt desks when stored, MUST NOT read them, and MUST NOT show them to anyone else.
 - **3.4** Tools MUST NOT put secret keys on a desk, except locked as in §8. Sign-in tokens never go there.
 - **3.5 What's inside is up to the tool.** So that another tool can at least find the texts, tools SHOULD keep one folder per novel, `novels/<folder>/`, with each chapter as a Serial Markdown file, `novels/<folder>/texts/<entry id>.md`, named by the id it will have when published.
+- **3.6 Only what changed.** A `PATCH` has the new and changed files in `files` and the paths that go in `remove`: `{ "spec": "1.0", "kind": "desk", "files": { … }, "remove": [ "novels/salt/texts/old.md" ] }`. A tool that saves while somebody types SHOULD use it.
+  *Why:* the list alone of a 2,000-chapter novel is half a megabyte. The change is a few hundred bytes.
 
 ---
 
@@ -110,7 +113,7 @@ A **site** is the complete list of an author's public files: the profile, every 
 { "spec": "1.0", "kind": "site", "versions": [
   { "files": { "author.json": { … }, "my-novel/novel.json": { … }, "my-novel/1.md": { … } } },
   { "from": "2026-12-06T18:00:00Z",
-    "files": { "author.json": { … }, "my-novel/novel.json": { … }, "my-novel/1.md": { … }, "my-novel/2.md": { … } } }
+    "files": { "my-novel/novel.json": { … }, "my-novel/2.md": { … } } }
 ] }
 ```
 
@@ -119,7 +122,7 @@ A **site** is the complete list of an author's public files: the profile, every 
 | `PUT {publish}/site` with `If-Match: <ETag>` (`"empty"` the first time) | `200 { "address", "etag", "live" }` · `409 missing_files` with `"missing": [ … ]`: send these files first · `409 no_name`: choose a name first (§4) · `412` something else was published since · `422` with `"problems"` · `428` no `If-Match` |
 | `DELETE {publish}/site` | `204`: everything is offline; the name stays theirs |
 
-- **5.1 Versions.** The first version is what readers see now, and has no `from`. Each later one replaces **all** files at its `from`. They're in order, each later than the one before, and in the future when sent (the service allows 5 minutes of clock difference and refuses anything older). At most 60.
+- **5.1 Versions.** The first version is what readers see now: **all** files, and no `from`. Each later one says only what's different from the one before it: new and changed files in `files`, paths that go in `remove`. They're in order, each later than the one before, and in the future when sent (the service allows 5 minutes of clock difference and refuses anything older). At most 60.
   - So before a tool sends again, it drops the versions whose time has come, and makes the newest of them the first one.
 - **5.2 Chapters come out by themselves.** At each request the service looks at the clock and answers from the version that's live. The author's tool made and sealed every version in advance.
 - **5.3 All or nothing.** A new site MUST replace the old one in one step. No reader ever sees half of each.

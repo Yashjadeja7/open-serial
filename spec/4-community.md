@@ -220,7 +220,7 @@ Two hosts must count the same thing, or an author who moves gets different numbe
 | Number | Exactly |
 |---|---|
 | `page_visits` | `GET` requests for the novel's page answered `200` or `304`, without robots and link previews. Visits, not people. |
-| `opens` | The same for a chapter's text, public or in a private copy. **Opens aren't readers:** saving a novel for offline opens every chapter. |
+| `opens` | The same for a chapter's text, public or in a private copy, or for its web page ([discovery 7.3](8-discovery.md#7-the-novels-web-page)). **Opens aren't readers:** saving a novel for offline opens every chapter. |
 | `opens_by_hour` | Opens of free chapters that had been out for more than 7 days, by weekday and UTC hour. Only when there are at least 200. |
 | `opened_unlock` | Times the unlock page was opened for this chapter |
 | `bought` | Paid sales that began on this chapter's unlock page, whatever was bought |

@@ -133,7 +133,8 @@ When you need them:
 | `summary` | A short, spoiler-light teaser or "previously" recap (plain text) |
 | `volume` | A volume id (§4) |
 | `updated`, `revision` | Edits (§3.4) |
-| `word_count`, `warnings`, `comments`, `extras` | Length; extra warnings for this entry; discussion; §11 |
+| `word_count`, `warnings`, `comments`, `extras` | Length ([how to count](2-text.md#1-the-whole-language)); extra warnings for this entry; discussion; §11 |
+| `page` | The entry as an ordinary web page. For text that is only on the author's own site ([monetization 2.3](5-monetization.md#23-every-locked-entry-must-be-obtainable)) |
 | `price`, `tier`, `free_on` | For locked entries ([monetization §3](5-monetization.md#3-combining-routes)) |
 | `draft`, `removed` | Only in private copies (§3.6, [monetization 6.9](5-monetization.md#6-private-copies)) |
 
@@ -209,9 +210,9 @@ Entries point at a volume with `"volume": "part-one"`, and every volume used MUS
 
 ## 5. Long novels
 
-A file listing 5,000 chapters is over 1 MB, and every app would download it at every check. So:
+A file listing 5,000 chapters is over 1.5 MB, and every app would download it whenever a chapter comes out. So:
 
-- **5.1** The main file SHOULD hold only the newest entries, up to about 500. Older ones move to **archive files**. Most novels never need one.
+- **5.1** The main file SHOULD hold only the newest entries, about 200 (compressed, that's 11 KB). Older ones move to **archive files**. Most novels never need one.
   ```json
   "total_entries": 5000,
   "archives": [ { "url": "archive-001.json", "from": 1, "to": 200, "count": 200, "updated": "…", "hash": "sha256-…" } ]
@@ -219,7 +220,7 @@ A file listing 5,000 chapters is over 1 MB, and every app would download it at e
 - **5.2** An archive is `{ "spec", "kind": "archive", "novel": <the novel's public self>, "entries": [...] }`.
 - **5.3** Every entry is in exactly one file. `count`, `from` and `to` MUST match the archive, and `total_entries` MUST equal all files together. The optional `total_chapters` counts only chapters and extras, so apps can show "320 chapters" without downloading every archive.
 - **5.4** New entries go in the main file. When it grows too big, the oldest move into a new archive. Old archives don't change.
-- **5.5** An archive's `updated` MUST change whenever it changes. Apps load archives only when needed (the full chapter list, chapter 1, an old chapter), and again only when `updated` or `hash` changed. Checking for news never needs them.
+- **5.5** An archive's `updated` MUST change whenever it changes. Apps load archives only when needed (the full chapter list, chapter 1, an old chapter), and again only when `updated` or `hash` changed. Several are loaded side by side. Checking for news never needs them, and neither does the first look at a novel: `total_chapters` says how many there are.
 
 ---
 
@@ -331,8 +332,12 @@ Personal links and gift links are for apps at the level "Unlocks". Other apps sa
 
 ### 12.3 Checking for updates
 
-- **12.3.1** **Automatic** checks SHOULD NOT happen more than once every 15 minutes per file. When a reader **deliberately** opens a novel page or a link, or presses "check now", apps SHOULD ask again at once, so readers never see a stale page they just asked for.
+- **12.3.1** **Automatic** checks SHOULD NOT happen more than once every 15 minutes per file, and SHOULD follow the novel's own rhythm: wait about a 24th of the time since it last changed, at most a day. A novel that changed yesterday is asked once an hour, one that finished last year once a day. When an `upcoming` entry is due, look then.
+  *Why:* asked every 15 minutes, an author with a million readers answers 1,100 questions a second. This way it's six times fewer for a weekly novel, and a hundred times fewer for a finished one.
 - **12.3.1a** Apps SHOULD ask "has it changed?" (`If-None-Match` / `If-Modified-Since`), so unchanged files cost almost nothing. Web apps do it with `cache: 'no-cache'`, not by setting these headers themselves: that would trigger a pre-flight request many static hosts reject.
+- **12.3.1b** When a reader **deliberately** opens a novel or a link, or presses "check now", apps SHOULD ask again at once. They MAY show the saved copy while they wait, if they change it when the answer differs.
+- **12.3.1c** Nothing twice: a text or an archive that fits its fingerprint isn't loaded again.
+- **12.3.1d** An app that has a server MAY ask from there, once for all its readers. That server then knows who follows what, so the app says so first.
 - **12.3.2** On `429` or `503`, apps wait for `Retry-After`. After repeated failures they back off (for example doubling the wait, up to a day).
 - **12.3.3** `404` may be temporary. Apps keep trying with back-off for 30 days, then show "not available" and try to re-find the novel (§13.4) or a permanent copy.
 
@@ -344,14 +349,14 @@ Personal links and gift links are for apps at the level "Unlocks". Other apps sa
 
 - **13.1.1 Web apps must be able to read it.** A browser refuses to show a web app a file from another site, unless that site allows it. So:
   - **Every file** is served over HTTPS with `Access-Control-Allow-Origin: *`, including private copies. Hosts SHOULD also send `Access-Control-Expose-Headers: ETag, Last-Modified, Retry-After`.
-  - **Every service** in this standard (comments, unlock `token`, Library, reviews, desk, publishing) also answers the browser's question beforehand (`OPTIONS`) with `Access-Control-Allow-Methods` (what it offers, for example `GET, POST, PUT, DELETE`) and `Access-Control-Allow-Headers: Authorization, Content-Type, If-Match`. Tokens travel in `Authorization`, never in cookies.
+  - **Every service** in this standard (comments, unlock `token`, Library, reviews, desk, publishing) also answers the browser's question beforehand (`OPTIONS`) with `Access-Control-Allow-Methods` (what it offers, for example `GET, POST, PUT, PATCH, DELETE`) and `Access-Control-Allow-Headers: Authorization, Content-Type, If-Match`. Tokens travel in `Authorization`, never in cookies.
 - **13.1.2** Chapter files as `text/markdown; charset=utf-8`, JSON as `application/json`. Apps go by the content, not by these labels, because many hosts get them wrong.
 - **13.1.3** Sizes: novel, archive and chapter files under 1 MB, pictures under 2 MB and 4096 px.
 - **13.1.4** Free novels are plain static files that any web host can serve. Paid chapters need a host with a server ([monetization §6](5-monetization.md#6-private-copies)). Locked text is never in the public files or in a bundle.
 - **13.1.5** Publishing tools SHOULD upload new chapter files first and the novel file last, so a reader checking mid-upload never sees links to missing files.
 - **13.1.6 Shared addresses.** Many rules here trust "the same host": personal links, replies to reviews, the page where readers pay. That only works if one author can't put files under another author's address. A service with several authors MUST give each one either their own host name (`rhea.host.example`) or their own folder directly under the host, whose name starts with `@` (`https://host.example/@rhea/`). At such an address, "the same host" means **the same `@` folder**. A folder without the `@` isn't a border: apps can't tell it from an ordinary folder of one author's site.
   - Where a rule asks for a **different** host (13.2.1), another `@` folder on the same host isn't enough.
-- **13.1.7 Caches.** Files change in place, so hosts SHOULD let caches keep `novel.json` and texts for a few minutes at most, or make them ask each time (`Cache-Control: no-cache`).
+- **13.1.7 Caches.** Files change in place, so hosts SHOULD let caches keep `novel.json` and texts for a few minutes at most, or make them ask each time (`Cache-Control: no-cache`). They SHOULD send text compressed (gzip or Brotli): a list of chapters shrinks to a fifth. In front of a busy site, a cache that keeps files for one minute turns any number of readers into one question a minute.
 - **13.1.8 Strangers' addresses.** Whenever a **server** fetches an address somebody else gave it (a directory reading a novel, a host reading an app's client info), it MUST refuse addresses inside its own network (`localhost`, `10.…`, `192.168.…`, `169.254.…` and the like), also when a redirect or the DNS leads there. It sets a time limit and a size limit.
   *Why:* otherwise a stranger's "novel" is a way into the server's own network.
 

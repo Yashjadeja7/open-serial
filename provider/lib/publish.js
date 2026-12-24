@@ -8,16 +8,17 @@
 //   PUT    {publish}/site          + If-Match: what readers see now, and what they'll see from later dates
 //   DELETE {publish}/site          takes everything down; the name stays theirs
 //
-// A site is a list of versions. The first is live at once, each later one from its `from`, all signed
+// A site is a list of versions: every file for the first, and for each later one what's different from the one before
+// it. The first is live at once, each later one from its `from`, all signed
 // in advance on the author's device: chapters come out on time while the author sleeps, and the secret
 // key never leaves them. No job runs: public.js picks the version by the clock at each request.
 //
 // Kept under: `address:<account>` (the name; fixed once used), `name:<name>` (who has it), `site:<name>`
-// (the versions, and what author-analytics.js counts; changed only by compare-and-swap) and `sitelist:<id>` (one version's files, never
-// changed, only replaced, so a reader never meets half an update).
+// (the versions, and what author-analytics.js counts; changed only by compare-and-swap) and `sitelist:<id>` (what one version
+// changes; never edited, only replaced, so a reader never meets half an update).
 const { HttpError, readJson, parseTags, sendJson, send, API_CORS } = require('./http');
 const { hmac, randomId, randomToken } = require('./secure');
-const { readList, sizeOf } = require('./files');
+const { readChange, applyChange, sizeOf } = require('./files');
 const { typeOf } = require('./public');
 const accounts = require('./accounts');
 
@@ -50,7 +51,7 @@ function makePublish(ctx) {
 
   // ---------- one version's files: [[path, name, size], …] ----------
 
-  const remembered = new Map(); // list id -> its files; lists never change, so this can't go stale
+  const remembered = new Map(); // version id -> all its files; versions never change, so this can't go stale
   const byPath = new WeakMap(); // a list -> the same files by path
   let total = 0;
   function remember(id, entries) {
@@ -58,18 +59,19 @@ function makePublish(ctx) {
     total += entries.length;
     for (const [old, e] of remembered) { if (total <= 100000 || old === id) break; remembered.delete(old); total -= e.length; }
   }
-  async function listsFor(name, versions) {
-    const ids = versions.map((v) => v.id);
-    const unknown = ids.filter((id) => !remembered.has(id));
-    const found = new Map(ids.filter((id) => remembered.has(id)).map((id) => [id, remembered.get(id)]));
-    const sealed = await ctx.store.getMany(unknown.map((id) => `sitelist:${id}`));
-    unknown.forEach((id, i) => {
-      if (!sealed[i]) return;
-      found.set(id, JSON.parse(ctx.box.open(sealed[i], `site:${name}:${id}`)));
-      remember(id, found.get(id));
-    });
-    // Missing: replaced a moment ago by a newer publish. The caller looks again.
-    return ids.every((id) => found.has(id)) ? ids.map((id) => found.get(id)) : null;
+  // All files of each version from versions[0] on. onlyLast: just of the last one, starting from the newest we know.
+  async function listsFor(name, versions, { onlyLast = false } = {}) {
+    const lists = versions.map((v) => remembered.get(v.id));
+    let next = onlyLast ? lists.findLastIndex(Boolean) + 1 : lists.findIndex((l) => !l);
+    if (next === -1) next = versions.length;
+    const sealed = await ctx.store.getMany(versions.slice(next).map((v) => `sitelist:${v.id}`));
+    for (const [i, one] of sealed.entries()) {
+      if (!one) return null; // replaced a moment ago by a newer publish: the caller looks again
+      const { id } = versions[next + i];
+      lists[next + i] = applyChange(next + i ? lists[next + i - 1] : [], JSON.parse(ctx.box.open(one, `site:${name}:${id}`)));
+      remember(id, lists[next + i]);
+    }
+    return lists;
   }
   async function siteWithLists(name) {
     for (let attempt = 0; attempt < 5; attempt++) {
@@ -158,6 +160,7 @@ function makePublish(ctx) {
     if (!versions.length) { problems.push('this must be a site: { "spec": "1.0", "kind": "site", "versions": [ { "files": { … } } ] }'); return []; }
     if (versions.length > ctx.cfg.space.versions) { problems.push(`at most ${ctx.cfg.space.versions} versions`); return []; }
     let last = ctx.now() - CLOCK_DIFFERENCE;
+    let before = [];
     return versions.map((v, i) => {
       const from = v && v.from !== undefined ? v.from : null;
       if (i === 0) {
@@ -168,9 +171,11 @@ function makePublish(ctx) {
         else if (at <= last) problems.push(`versions[${i}].from must be ${i === 1 ? 'in the future' : 'later than the one before it'}`);
         else last = at;
       }
-      const entries = readList(v && v.files, problems, { where: `versions[${i}].files`, check: fileProblem });
-      if (v && v.files && !Object.keys(v.files).length) problems.push(`versions[${i}] has no files`);
-      return { from, entries };
+      const { entries, change } = readChange(before, v || {}, problems, { where: `versions[${i}]`, check: fileProblem });
+      if (!entries.length) problems.push(`versions[${i}] has no files`);
+      else if (i && v.files === undefined && v.remove === undefined) problems.push(`versions[${i}] must say what changes: "files", "remove" or both`);
+      before = entries;
+      return { from, entries, change };
     });
   }
 
@@ -189,17 +194,17 @@ function makePublish(ctx) {
     const now = await siteWithLists(name);
     const current = now.version || EMPTY;
     if (!ifMatch.includes('*') && !ifMatch.includes(current)) throw conflict(current);
-    const wrong = await ctx.files.hold(user, next.flatMap((v) => v.entries), now.lists.flat());
+    const wrong = await ctx.files.hold(user, next.flatMap((v) => v.change.files), now.lists.flat());
     if (wrong.length) throw invalid([...new Set(wrong)]);
 
-    const etag = hmac(ctx.secrets.cookie, `site:${name}:${JSON.stringify(next.map((v) => [v.from, v.entries]))}`).slice(0, 27);
+    const etag = hmac(ctx.secrets.cookie, `site:${name}:${JSON.stringify(next.map((v) => [v.from, v.change]))}`).slice(0, 27);
     let versions = now.value && now.value.versions;
     if (etag !== current || !now.value.counting) {
       // Counted here, so sending missing files and trying again doesn't use up the limit.
       await accounts.limit(ctx, 'site-write', user.id, ctx.cfg.limits.site_writes_per_user);
       name = await fixName(user);
       versions = next.map(({ from, entries }) => ({ from, id: randomId('', 24), count: entries.length, size: sizeOf(entries) }));
-      await ctx.store.batch(versions.map((v, i) => ['put', `sitelist:${v.id}`, ctx.box.seal(JSON.stringify(next[i].entries), `site:${name}:${v.id}`)]));
+      await ctx.store.batch(versions.map((v, i) => ['put', `sitelist:${v.id}`, ctx.box.seal(JSON.stringify(next[i].change), `site:${name}:${v.id}`)]));
       const counting = ctx.analytics.begin((now.value && now.value.counting) || null, next);
       const site = { user: user.id, etag, updated: new Date(ctx.now()).toISOString(), versions, counting };
       if (!(await ctx.store.putIfVersion(`site:${name}`, now.version, site, etag))) {
@@ -243,10 +248,11 @@ function makePublish(ctx) {
   // The files readers see at this moment, by path (public.js).
   async function liveFiles(name, site) {
     for (let attempt = 0; site && !site.gone && attempt < 5; attempt++) {
-      const lists = await listsFor(name, [site.versions[liveIndex(site.versions, ctx.now())]]);
+      const lists = await listsFor(name, site.versions.slice(0, liveIndex(site.versions, ctx.now()) + 1), { onlyLast: true });
       if (lists) {
-        if (!byPath.has(lists[0])) byPath.set(lists[0], new Map(lists[0].map(([path, file, size]) => [path, { path, name: file, size, owner: site.user }])));
-        return byPath.get(lists[0]);
+        const list = lists.at(-1);
+        if (!byPath.has(list)) byPath.set(list, new Map(list.map(([path, file, size]) => [path, { path, name: file, size, owner: site.user }])));
+        return byPath.get(list);
       }
       site = await ctx.store.get(`site:${name}`); // replaced between our two looks
     }

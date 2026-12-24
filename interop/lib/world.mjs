@@ -59,6 +59,7 @@ export async function makeWorld({ authorName = 'Test Author', authorHost = 'auth
   const server = await startHostServer({ exportDir: outDir });
   const local = reader.store.loadLocal();
   let lib = reader.library.emptyLibrary();
+  const seen = {}; // the chapters this reader has seen, per novel
 
   const w = {
     root, store, outDir, server, local, keysDir,
@@ -137,9 +138,9 @@ export async function makeWorld({ authorName = 'Test Author', authorHost = 'auth
     },
     chapters: (loaded) => loaded.groups.chapters,
     follow(address, title, now) { lib = reader.library.follow(lib, address, { title, now }); },
-    see(address, entries) { local.seen[address] = reader.library.updateSeen(local.seen[address], entries); },
-    newFor(address, entries) { return reader.library.newEntries(reader.library.findFollow(lib, address), entries, local.seen[address]); },
-    unlockedFor(address, entries) { return reader.library.unlockedEntries(reader.library.findFollow(lib, address), entries, local.seen[address]); },
+    see(address, entries) { seen[address] = reader.library.updateSeen(seen[address], entries); },
+    newFor(address, entries) { return reader.library.newEntries(reader.library.findFollow(lib, address), entries, seen[address]); },
+    unlockedFor(address, entries) { return reader.library.unlockedEntries(reader.library.findFollow(lib, address), entries, seen[address]); },
     // The reader's real chapter-drawing code, on a stand-in document. Returns { html, nodes }.
     renderText(text, chapterAddress = 'https://test.example/chapters/1.md') {
       const nodes = reader.textView.buildText(fakeDom.fakeDocument, text, { chapterAddress, imageSrc: (a) => a });
