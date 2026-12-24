@@ -48,7 +48,7 @@ Anyone can run these. Each one is a working example of a part of the standard.
 |---|---|---|
 | [Club service](../clubs/README.md) | Lists of stories that anyone starts and shares with a code | Running, and used by both apps |
 | [Author host](../host/README.md) | An author's own website that sells chapters and takes comments | Works, with a pretend payment service. A real one has to be connected and tested |
-| [WordPress plugin](https://github.com/Yashjadeja7/open-serial-wordpress) | A category of posts becomes a novel | Works, tested with WordPress 6.2 and 6.5. No author has used it on a real website yet |
+| [WordPress plugin](https://github.com/Yashjadeja7/open-serial-wordpress) | A category of posts becomes a novel | Works, tested with WordPress 6.2 to 7.2. No author has used it on a real website yet |
 | [Account service](../provider/README.md) | One sign-in for reading apps, a synced Library, reviews | Works. Not running in public yet |
 
 ## Not there yet
