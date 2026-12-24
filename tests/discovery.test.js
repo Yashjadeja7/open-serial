@@ -8,19 +8,13 @@ const { summarize, Index } = require('../tools/lib/directory');
 const { validate } = require('../tools/lib/schemas');
 const { readJson, ROOT } = require('./helpers');
 
-// Index the spec's examples plus the website's live demo novels (published by the author app).
+// The spec's own examples, and the nine novels of the website's catalog as a reader's app gets them.
 function buildIndex() {
   const idx = new Index();
   idx.add(summarize(readJson('the-salt-lantern/novel.json'), { archives: [readJson('the-salt-lantern/archive-001.json')], stats: readJson('account-provider/stats.json'), signed: true }));
   idx.add(summarize(readJson('tamsin-vale/glass-orchard/novel.json')));
   idx.add(summarize(readJson('tamsin-vale/tide-choir/novel.json')));
-  const demo = path.join(ROOT, 'site', 'demo');
-  if (fs.existsSync(demo)) {
-    for (const d of fs.readdirSync(demo)) {
-      const f = path.join(demo, d, 'novel.json');
-      if (fs.existsSync(f)) idx.add(summarize(JSON.parse(fs.readFileSync(f, 'utf8')), { signed: true }));
-    }
-  }
+  for (const item of readJson('catalog/catalog.json').items) idx.add(item);
   return idx;
 }
 const idx = buildIndex();
@@ -134,23 +128,23 @@ test('the same novel added twice is listed once: a newer summary counts, an id c
 const { toCatalog, catalogLink, parseCatalogLink, listParams } = require('../tools/lib/directory');
 const { verifySignatureFile } = require('../tools/lib/integrity');
 const rules = require('../tools/lib/rules');
-const demoFile = (f) => path.join(ROOT, 'site', 'demo', f);
+const catalogFile = (f) => path.join(ROOT, 'examples', 'catalog', f);
 
-test('the website\'s demo catalog is valid, signed, and searchable on the device (offline)', () => {
-  const bytes = fs.readFileSync(demoFile('catalog.json'));
+test('the example catalog is valid, signed, and searchable on the device (offline)', () => {
+  const bytes = fs.readFileSync(catalogFile('catalog.json'));
   const catalog = JSON.parse(bytes);
   assert.deepEqual(validate(catalog), []);
-  const sig = JSON.parse(fs.readFileSync(demoFile('catalog.json.sig'), 'utf8'));
-  const maintainer = JSON.parse(fs.readFileSync(demoFile('catalog-maintainer.json'), 'utf8'));
+  const sig = JSON.parse(fs.readFileSync(catalogFile('catalog.json.sig'), 'utf8'));
+  const maintainer = JSON.parse(fs.readFileSync(catalogFile('catalog-maintainer.json'), 'utf8'));
   assert.equal(verifySignatureFile(bytes, sig, maintainer).ok, true);
   const offline = Index.fromCatalog(catalog);
   assert.ok(offline.search({ q: 'wonderland', max_rating: 'adult' }).items.length >= 1);
 });
 
 test('a tampered catalog fails its signature', () => {
-  const bytes = Buffer.from(fs.readFileSync(demoFile('catalog.json'), 'utf8').replace('Frankenstein', 'Frankenstein (pirated)'));
-  const sig = JSON.parse(fs.readFileSync(demoFile('catalog.json.sig'), 'utf8'));
-  const maintainer = JSON.parse(fs.readFileSync(demoFile('catalog-maintainer.json'), 'utf8'));
+  const bytes = Buffer.from(fs.readFileSync(catalogFile('catalog.json'), 'utf8').replace('Frankenstein', 'Frankenstein (pirated)'));
+  const sig = JSON.parse(fs.readFileSync(catalogFile('catalog.json.sig'), 'utf8'));
+  const maintainer = JSON.parse(fs.readFileSync(catalogFile('catalog-maintainer.json'), 'utf8'));
   assert.equal(verifySignatureFile(bytes, sig, maintainer).ok, false);
 });
 

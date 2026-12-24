@@ -13,6 +13,8 @@ const quiet = { log: () => {} };
 const temp = (t) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'site-')); t.after(() => fs.rmSync(d, { recursive: true, force: true })); return d; };
 const read = (r, f) => fs.readFileSync(path.join(r.out, f), 'utf8');
 
+if (!fs.existsSync(path.join(ROOT, 'site/demo'))) throw new Error('The demo novels aren’t kept in the repository. Make them first: node site/build-demo.mjs');
+
 // The real spec and guides in a folder we may change. The rest is only read, so links are enough.
 function copy(t) {
   const root = path.join(temp(t), 'repo');

@@ -1,1 +1,4 @@
 dist/
+# Built from the writing desk's examples and books/ by build-demo.mjs, on every publish of the website.
+demo/
+demo-novels.json
