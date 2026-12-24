@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openserial.example/schema/1/signature.schema.json",
   "title": "Open Serial signature file (v1.0)",
-  "description": "Sits next to a signed file, at the same address plus '.sig'. Proves the file's exact bytes were signed by a key in the author's profile. See spec/6-permanence.md.",
+  "description": "Sits next to a signed file, at the same address plus '.sig'. Shows that the file's exact bytes were signed by a key in the author's profile: the same one as before, not who holds it. See spec/6-permanence.md.",
   "type": "object",
   "required": [
     "spec",
@@ -22,7 +22,7 @@
     "key": {
       "type": "string",
       "format": "uri",
-      "pattern": "^https://[^#]+#[A-Za-z0-9._-]{1,64}$",
+      "pattern": "^(https://|http://(localhost|127\\.0\\.0\\.1)[:/])[^#]+#[A-Za-z0-9._-]{1,64}$",
       "description": "Author profile address + '#' + key id."
     },
     "algorithm": {

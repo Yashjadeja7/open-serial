@@ -1,0 +1,12 @@
+{
+  "site": "https://yashjadeja7.github.io/open-serial/",
+  "github": "https://github.com/Yashjadeja7/open-serial",
+  "reader": "https://serial-reader-woad.vercel.app/",
+  "desk": "https://writing-desk-iota.vercel.app/",
+  "readerCode": "https://github.com/Yashjadeja7/open-serial-reader",
+  "deskCode": "https://github.com/Yashjadeja7/open-serial-author",
+  "switches": {
+    "accounts": false,
+    "newDesk": true
+  }
+}

@@ -17,7 +17,11 @@ async function readBody(req, max) {
   if (declared > max) throw new HttpError(413, 'too_large', `The body is larger than ${max} bytes`);
   // Some platforms read the body before calling us.
   if (req.readableEnded && req.rawBody !== undefined) return Buffer.from(req.rawBody);
-  if (req.readableEnded && (Buffer.isBuffer(req.body) || typeof req.body === 'string')) return Buffer.from(req.body);
+  if (req.readableEnded && req.body !== undefined && req.body !== null) {
+    if (Buffer.isBuffer(req.body) || typeof req.body === 'string') return Buffer.from(req.body);
+    // …and some have already taken it apart (Vercel's helpers do, for JSON and forms).
+    return Buffer.from(/json/i.test(String(req.headers['content-type'])) ? JSON.stringify(req.body) : new URLSearchParams(req.body).toString());
+  }
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {
@@ -74,6 +78,14 @@ function addCookie(res, name, value, { maxAge, secure, sameSite = 'Lax' } = {}) 
   res.setHeader('Set-Cookie', [...(Array.isArray(prev) ? prev : prev ? [prev] : []), parts.join('; ')]);
 }
 
+// If-Match and If-None-Match: the tags without their quotes, or null if the header isn't there. A
+// `W/` in front is dropped: we never send weak tags, so it was added on the way (hosts that compress
+// answers do that) and still names the same version.
+function parseTags(value) {
+  if (value === undefined) return null;
+  return String(value).split(',').map((s) => s.trim().replace(/^W\//, '').replace(/^"([^"]*)"$/, '$1')).filter(Boolean);
+}
+
 // The visitor's address, for rate limits. Behind a proxy, only trust X-Forwarded-For when told to.
 function clientIp(req, trustProxy) {
   const xff = String(req.headers['x-forwarded-for'] || '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -102,15 +114,16 @@ function sendJson(res, status, data, headers = {}) {
   send(res, status, JSON.stringify(data), { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...API_CORS, ...headers });
 }
 
-// Pages: no scripts at all, styles only from our own stylesheet, never inside a frame.
-function sendHtml(res, status, html, { formAction = [], headers = {} } = {}) {
+// Pages: no scripts (but for one short one, named by its fingerprint: the Copy button), styles only
+// from our own stylesheet, never inside a frame.
+function sendHtml(res, status, html, { formAction = [], script = null, headers = {} } = {}) {
   const csp = [
-    "default-src 'none'", "style-src 'self'", "img-src 'self'", `form-action 'self'${formAction.map((s) => ` ${s}`).join('')}`,
-    "frame-ancestors 'none'", "base-uri 'none'",
+    "default-src 'none'", ...(script ? [`script-src '${script}'`] : []), "style-src 'self'", "img-src 'self'",
+    `form-action 'self'${formAction.map((s) => ` ${s}`).join('')}`, "frame-ancestors 'none'", "base-uri 'none'",
   ].join('; ');
   send(res, status, html, {
     'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': csp,
-    'X-Frame-Options': 'DENY', 'Cross-Origin-Opener-Policy': 'same-origin', 'Permissions-Policy': 'interest-cohort=()', ...headers,
+    'X-Frame-Options': 'DENY', 'Cross-Origin-Opener-Policy': 'same-origin', ...headers,
   });
 }
 
@@ -118,4 +131,4 @@ function redirect(res, location, status = 303, headers = {}) {
   send(res, status, undefined, { Location: location, 'Cache-Control': 'no-store', ...headers });
 }
 
-module.exports = { HttpError, readBody, readJson, readForm, parseCookies, addCookie, clientIp, send, sendJson, sendHtml, redirect, API_CORS };
+module.exports = { HttpError, readBody, readJson, readForm, parseCookies, addCookie, clientIp, parseTags, send, sendJson, sendHtml, redirect, API_CORS };

@@ -1,129 +1,179 @@
 'use strict';
-// The provider's few web pages: sign in, create an account, allow an app, your account, delete.
-// Plain HTML forms, no scripts, every value escaped. Words follow readers §2 (no "JSON", "URL"…).
+// The provider's web pages. Plain HTML forms that work without scripts, every value escaped, few and
+// plain words (readers §2: no "JSON", "URL"…), and each says what's kept and who can see it.
+const { sha256 } = require('./secure');
+const { esc, CSS, layout, hidden, errorBox, check, email, newPassword, oldPassword } = require('./layout');
 
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-
-const CSS = `:root{color-scheme:light dark;--bg:#fbfaf7;--fg:#1d1b18;--muted:#5d5850;--line:#d9d4ca;--accent:#2f5d50;--accent-fg:#fff;--warn:#8a3b12;--card:#fff}
-@media (prefers-color-scheme:dark){:root{--bg:#161513;--fg:#ece8e1;--muted:#aaa49a;--line:#3a3732;--accent:#8cc7b4;--accent-fg:#10201b;--warn:#f0a77a;--card:#1f1d1a}}
-*{box-sizing:border-box}html{font-size:100%}body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header,main,footer{max-width:36rem;margin:0 auto;padding:1rem 1.25rem}header{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;border-bottom:1px solid var(--line)}
-header a{color:var(--fg);text-decoration:none;font-weight:600}nav a{font-weight:400;margin-left:1rem}h1{font-size:1.5rem;line-height:1.25;margin:1.25rem 0 .75rem}h2{font-size:1.1rem;margin:2rem 0 .5rem}
-p,ul{margin:.5rem 0 1rem}a{color:var(--accent)}.muted{color:var(--muted);font-size:.95rem}.card{background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:1rem 1.1rem;margin:1rem 0}
-label{display:block;font-weight:600;margin:1rem 0 .3rem}input[type=text],input[type=email],input[type=password],input[type=url]{width:100%;font:inherit;padding:.6rem .7rem;border:1px solid var(--line);border-radius:.4rem;background:var(--bg);color:var(--fg)}
-.check{display:flex;gap:.6rem;align-items:flex-start;font-weight:400;margin:1rem 0}.check input{margin-top:.3rem;width:1.1rem;height:1.1rem;flex:none}
-button{font:inherit;font-weight:600;padding:.65rem 1.2rem;border-radius:.4rem;border:1px solid var(--accent);background:var(--accent);color:var(--accent-fg);cursor:pointer}
-button.secondary{background:transparent;color:var(--accent)}button.danger{background:var(--warn);border-color:var(--warn);color:var(--accent-fg)}.row{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.25rem}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.error{border-left:4px solid var(--warn);padding:.5rem .8rem;background:var(--card)}.scopes li{margin:.4rem 0}
-.apps{list-style:none;padding:0}.apps li{display:flex;justify-content:space-between;align-items:center;gap:1rem;border-top:1px solid var(--line);padding:.6rem 0}footer{color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);margin-top:2rem}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}`;
-
-function layout(cfg, title, body, { user } = {}) {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)} · ${esc(cfg.name)}</title><link rel="stylesheet" href="/assets/style.css"><meta name="robots" content="noindex"></head>
-<body><header><a href="/">${esc(cfg.name)}</a><nav>${user ? `<a href="/account">Your account</a>` : `<a href="/signin">Sign in</a>`}</nav></header>
-<main>${body}</main><footer><p>An Open Serial account provider: one sign-in for your reading apps, your Library on every device. <a href="/about">How it works</a></p></footer></body></html>`;
-}
-
-const hidden = (name, value) => (value ? `<input type="hidden" name="${esc(name)}" value="${esc(value)}">` : '');
-const errorBox = (msg) => (msg ? `<p class="error" role="alert">${esc(msg)}</p>` : '');
+const accountAt = (cfg) => `${cfg.name.replace(/ accounts?$/i, '')} account`; // "Open Serial account", also when the name is "Open Serial accounts"
+const ask = (request) => (request ? `?request=${encodeURIComponent(request)}` : '');
+const size = (bytes) => (bytes < 1e5 ? `${Math.ceil(bytes / 1000)} KB` : `${(bytes / 1e6).toFixed(1).replace(/\.0$/, '')} MB`);
+const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).replace(/ /g, '\u00a0');
+const link = (address) => `<a href="${esc(address)}">${esc(address.replace(/^https?:\/\//, ''))}</a>`;
 
 function home(cfg, { user }) {
-  return layout(cfg, 'Welcome', `<h1>${esc(cfg.name)}</h1>
-<p>One account for every Open Serial reading app. Sign in from any app to keep your Library, reading place, bookmarks and highlights the same on your phone, tablet and computer.</p>
-${user ? `<p>You're signed in as <strong>${esc(user.name)}</strong>. <a href="/account">Go to your account</a>.</p>` : `<div class="row"><a href="/signup">Create an account</a><a href="/signin">Sign in</a></div>`}
-<p class="muted">You can download your Library or delete your account at any time.</p>`, { user });
+  return layout(cfg, 'Welcome', `<h1>One account for reading and writing</h1>
+<p>Your Library and your writing desk are the same on every device, and your own novels can go online from here.</p>
+${user ? `<p>You're signed in as <strong>${esc(user.name)}</strong>.</p><div class="row start"><a class="button" href="/account">Your account</a></div>`
+    : '<div class="row start"><a class="button" href="/signup">Create an account</a><a class="button plain" href="/signin">Sign in</a></div>'}`, { user, plain: !user });
 }
 
 function about(cfg, { user }) {
+  const { reviews, stats } = cfg;
   return layout(cfg, 'How it works', `<h1>How it works</h1>
-<h2>Your Library</h2><p>Your Library (what you follow, where you are, bookmarks, highlights, notes and shelves) is private. Only apps you allow can read it, and it is never shown to anyone or used for advertising.</p>
-<p>Personal links to chapters you bought are stored encrypted, and only apps you allow to "sync your personal links" ever receive them. You can turn that off in your account.</p>
-<h2>Reviews</h2><p>Reviews you write are public and stay yours: authors can reply on their own site, but can't remove them. We remove reviews only for abuse.</p>
-<p>A review is marked <strong>read it</strong> when your synced Library showed you'd finished at least one chapter of that novel at least ${esc(cfg.reviews.verified_after_hours)} hours before you wrote or last edited it. New accounts can post reviews after ${esc(cfg.reviews.min_account_age_hours)} hours, and at most ${esc(cfg.reviews.per_day)} a day.</p>
-<h2>Popularity numbers</h2><p>We publish totals per novel (followers, readers this week and month, chapters read, readers per chapter, star ratings), never anything about one reader. Any number describing fewer than ${esc(cfg.stats.threshold)} readers is left out. Each account counts once per novel, however many devices or apps it uses; accounts younger than ${esc(cfg.stats.min_account_age_days)} days aren't counted. You can opt out in your account.</p>
-<h2 id="export">Your export</h2><p>"Download everything" in your account gives you one Library file, with your personal links, that any reader app or provider can import. The reviews you wrote are inside it, under <code>extensions</code>, keyed by the address of this section: <code>{ "reviews": … }</code>, a standard reviews file. Apps that don't know about it ignore it.</p>`, { user });
+<h2>Your Library</h2><p>What you follow, your place, bookmarks, highlights and notes. Private: only apps you allow can read it. Personal links to chapters you bought are stored encrypted, and you can turn them off in your account.</p>
+<h2>Your writing desk</h2><p>Your novels, drafts included. Private: only apps you allow can open it. It's stored encrypted; we hold the key, because we have to hand it back to you, and we don't read it. The seal that signs your novels never comes here, except as a copy locked with a phrase only you know, if you keep one.</p>
+<h2>Novels you put online</h2><p>They're at your own address here, for everyone to read. A chapter with a later date can't be seen or found before that date. You can take everything down at any time.</p>
+<p>Your writing app can show you how often each novel's page and chapters were opened, and which of your own ad or newsletter links brought visits. We count openings and keep nothing about who opened them. Only you get these numbers, and they're deleted when you take your novels down.</p>
+<h2>Reviews</h2><p>Public, and yours. Authors can answer on their own site but can't remove them; we do so only for abuse. A review says <strong>read it</strong> if your Library showed a finished chapter at least ${esc(reviews.verified_after_hours)} hours before. New accounts can write reviews after ${esc(reviews.min_account_age_hours)} hours, at most ${esc(reviews.per_day)} a day.</p>
+<h2>Popularity numbers</h2><p>We publish totals for each novel: followers, readers, chapters read, stars. Never anything about one reader, and no number below ${esc(stats.threshold)}. Accounts count after ${esc(stats.min_account_age_days)} days, once per novel. You can opt out in your account.</p>
+<h2 id="export">Your downloads</h2><p>"Download my reading" gives one Library file that any reading app or account service can import, with your personal links. Your reviews are inside it, under <code>extensions</code>, keyed by the address of this section: <code>{ "reviews": … }</code>, a standard reviews file. "Download my writing" gives a ZIP of your writing desk, everything you put online, and its numbers.</p>
+<h2 id="report">Problems with a story</h2><p>If a story here was copied from you or breaks the law, <a href="/report">report it</a>. If the report is right, we stop the author's address.${cfg.contact ? ` You can also write to <a href="mailto:${esc(cfg.contact)}">${esc(cfg.contact)}</a>.` : ''}</p>`, { user });
 }
 
-function signin(cfg, { csrf, email = '', error, request, appName }) {
+// ---------- signing in ----------
+
+function signin(cfg, { csrf, email: address, error, request, appName }) {
   return layout(cfg, 'Sign in', `<h1>Sign in${appName ? ` to continue to ${esc(appName)}` : ''}</h1>${errorBox(error)}
-<form method="post" action="/signin">${hidden('csrf', csrf)}${hidden('request', request)}
-<label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required maxlength="254" value="${esc(email)}">
-<label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200">
-<div class="row"><button type="submit">Sign in</button></div></form>
-<p>New here? <a href="/signup${request ? `?request=${encodeURIComponent(request)}` : ''}">Create an account</a></p>`);
+<form method="post" action="/signin">${hidden('csrf', csrf)}${hidden('request', request)}${email(address)}${oldPassword()}
+<div class="row"><button type="submit">Sign in</button><a href="/forgot${ask(request)}">Forgot your password?</a></div></form>
+<h2>New here?</h2><p>One account for reading and writing.</p><p><a class="button plain" href="/signup${ask(request)}">Create an account</a></p>`, { plain: true });
 }
 
-function signup(cfg, { csrf, email = '', name = '', error, request }) {
-  return layout(cfg, 'Create an account', `<h1>Create an account</h1>${errorBox(error)}
+function signup(cfg, { csrf, email: address, name = '', error, request, appName }) {
+  return layout(cfg, 'Create your account', `<h1>Create your account${appName ? ` to continue to ${esc(appName)}` : ''}</h1>${errorBox(error)}
 <form method="post" action="/signup">${hidden('csrf', csrf)}${hidden('request', request)}
-<label for="name">Display name</label><input id="name" name="name" type="text" autocomplete="nickname" required maxlength="100" value="${esc(name)}">
-<p class="muted">Shown on your reviews and to apps you sign in to. It doesn't have to be your real name.</p>
-<label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required maxlength="254" value="${esc(email)}">
-<p class="muted">Only used to sign in. Never shown to anyone, apps included.</p>
-<label for="password">Password</label><input id="password" name="password" type="password" autocomplete="new-password" required minlength="${esc(cfg.passwords.min_length)}" maxlength="200">
-<p class="muted">At least ${esc(cfg.passwords.min_length)} characters.</p>
-<label class="check"><input type="checkbox" name="count" value="1"${cfg.stats.count_by_default ? ' checked' : ''}><span>Count my reading in popularity totals (only totals, like "1,240 followers", never anything about me).</span></label>
+<label for="name">Name</label><input id="name" name="name" type="text" autocomplete="nickname" required maxlength="100" value="${esc(name)}" aria-describedby="name-hint">
+<small id="name-hint">Shown on your reviews and to apps you use. A pen name is fine.</small>
+${email(address)}<small>Only for signing in. Nobody sees it.</small>
+${newPassword(cfg)}
+${check('count', cfg.stats.count_by_default, 'Count my reading in each novel\'s totals, like "1,240 readers". Never anything about me.')}
 <div class="row"><button type="submit">Create account</button></div></form>
-<p>Already have one? <a href="/signin${request ? `?request=${encodeURIComponent(request)}` : ''}">Sign in</a></p>`);
+<p class="hint">We keep your Library and your writing desk here so all your devices have them. Only you can see them, in apps you allow.</p>
+<p>Already have an account? <a href="/signin${ask(request)}">Sign in</a></p>`, { plain: true });
 }
+
+const COPY_SCRIPT = `const b=document.getElementById('copy');if(navigator.clipboard){b.hidden=false;b.onclick=()=>navigator.clipboard.writeText(document.getElementById('code').textContent).then(()=>{b.textContent='Copied'})}`;
+const COPY_SCRIPT_HASH = `sha256-${sha256(COPY_SCRIPT).toString('base64')}`;
+
+function recoveryCode(cfg, { user, csrf, code }) {
+  return layout(cfg, 'Your recovery code', `<h1>Keep this recovery code</h1>
+<p>It's how you get back in if you forget your password. Write it down or put it in your password manager: we won't show it again.</p>
+<p class="code" id="code">${esc(code)}</p>
+<form method="post" action="/account/recovery/kept">${hidden('csrf', csrf)}<div class="row"><button type="submit">I've kept it</button><button type="button" class="plain" id="copy" hidden>Copy</button></div></form>
+<script>${COPY_SCRIPT}</script>`, { user, plain: true });
+}
+
+function forgot(cfg, { csrf, email: address, error, request, canEmail }) {
+  return layout(cfg, 'Forgot your password', `<h1>Get back in</h1>${errorBox(error)}
+<form method="post" action="/forgot">${hidden('csrf', csrf)}${hidden('request', request)}${email(address)}
+<label for="code">Recovery code</label><input id="code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="60" aria-describedby="code-hint"><small id="code-hint">The 20 letters and digits you kept.</small>
+${newPassword(cfg, 'password', 'New password')}
+<div class="row"><button type="submit">Set new password</button></div></form>
+<p class="hint">Every browser and app will have to sign in again.</p>
+<h2>No recovery code?</h2>${canEmail
+    ? `<p>We can email you a link instead.</p><form method="post" action="/forgot/email">${hidden('csrf', csrf)}<label for="email2">Email</label><input id="email2" name="email" type="email" autocomplete="email" autocapitalize="none" required maxlength="254" value="${esc(address || '')}"><div class="row"><button type="submit" class="plain">Email me a link</button></div></form>`
+    : `<p>Then nobody can open the account, us included. Apps where you're still signed in keep working, so save your things from there.${cfg.contact ? ` Questions: <a href="mailto:${esc(cfg.contact)}">${esc(cfg.contact)}</a>.` : ''}</p>`}`);
+}
+
+function reset(cfg, { csrf, token, error }) {
+  return layout(cfg, 'Set a new password', `<h1>Set a new password</h1>${errorBox(error)}
+<form method="post" action="/reset">${hidden('csrf', csrf)}${hidden('t', token)}${newPassword(cfg, 'password', 'New password')}
+<div class="row"><button type="submit">Set new password</button></div></form>
+<p class="hint">Every browser and app will have to sign in again.</p>`, { plain: true });
+}
+
+// ---------- allowing an app ----------
 
 const SCOPE_WORDS = {
-  profile: 'See your display name and picture',
-  'openserial:library': 'Keep your Library in sync: novels and authors you follow, where you are in each, bookmarks, highlights, notes and shelves',
+  profile: 'See your name and picture',
+  'openserial:library': 'Keep your Library in sync: what you follow, your place, bookmarks, highlights and notes',
   'openserial:reviews': 'Post, edit and delete reviews in your name',
+  'openserial:desk': 'Save your writing desk, drafts included',
+  'openserial:publish': 'Put your novels online at your address',
 };
 
 function consent(cfg, { user, csrf, request, app, scopes, privateRequested, privateAllowed, returnTo }) {
   const host = (() => { try { const u = new URL(app.client_id); return u.host; } catch { return ''; } })();
   const back = (() => { try { const u = new URL(returnTo); return /^https?:$/.test(u.protocol) ? u.host : 'the app'; } catch { return 'the app'; } })();
   const items = scopes.filter((s) => SCOPE_WORDS[s]).map((s) => `<li>${esc(SCOPE_WORDS[s])}</li>`).join('');
-  const privateBlock = privateRequested
-    ? privateAllowed
-      ? `<label class="check"><input type="checkbox" name="private" value="1" checked><span><strong>Also sync personal links to chapters you bought.</strong> Anyone holding one of these links can read what you paid for, so only allow apps you trust. Without this, the app still syncs everything else and your links stay safe here.</span></label>`
-      : `<p class="muted">The app also asked to sync your personal links to chapters you bought. You've turned that off in your account, so it won't get them.</p>`
-    : '';
-  return layout(cfg, 'Allow access', `<h1>${esc(app.name)} wants to use your ${esc(cfg.name)} account</h1>
-<p class="muted">The app's address is ${esc(host)}${app.website ? ` · <a href="${esc(app.website)}" rel="noopener noreferrer">its website</a>` : ''}. After you answer you'll go back to ${esc(back)}.</p>
-<div class="card"><p>Signed in as <strong>${esc(user.name)}</strong>. It will be able to:</p><ul class="scopes">${items || '<li>Know it\'s you (your account id)</li>'}</ul>
+  const privateBlock = !privateRequested ? '' : privateAllowed
+    ? check('private', true, '<strong>Also sync personal links to chapters you bought.</strong> Anyone with one of these links can read what you paid for, so only allow apps you trust.')
+    : '<p class="muted">It also asked for your personal links to chapters you bought. You\'ve turned that off in your account, so it won\'t get them.</p>';
+  return layout(cfg, 'Allow access', `<h1>${esc(app.name)} wants to use your ${esc(accountAt(cfg))}</h1>
+<p>You're signed in as <strong>${esc(user.name)}</strong>. The app, at ${esc(host)}, will be able to:</p><ul>${items || '<li>Know it\'s you</li>'}</ul>
 <form method="post" action="/authorize/decision">${hidden('csrf', csrf)}${hidden('request', request)}${privateBlock}
-<div class="row"><button type="submit" name="decision" value="allow">Allow</button><button type="submit" name="decision" value="deny" class="secondary">Cancel</button></div></form></div>
-<p class="muted">You can remove an app's access at any time in your account.</p>`, { user });
+<div class="row"><button type="submit" name="decision" value="allow">Allow</button><button type="submit" name="decision" value="deny" class="plain">Cancel</button></div></form>
+<p class="hint">Then you go back to ${esc(back)}. You can remove the app in your account at any time.</p>`, { user, plain: true });
 }
 
-function account(cfg, { user, csrf, apps, message, error }) {
+// ---------- the account ----------
+
+const APP_WORDS = {
+  'openserial:library-private': 'has your personal links', 'openserial:reviews': 'can post reviews',
+  'openserial:desk': 'opens your writing desk', 'openserial:publish': 'can put novels online',
+};
+
+function account(cfg, { user, csrf, apps, used, address, message: text, error }) {
+  const token = hidden('csrf', csrf);
   const appList = apps.length
-    ? `<ul class="apps">${apps.map((a) => `<li><span><strong>${esc(a.client_name)}</strong><br><span class="muted">${esc(new URL(a.client_id).host)} · since ${esc(a.created.slice(0, 10))}${a.scope.includes('openserial:library-private') ? ' · has your personal links' : ''}${a.scope.includes('openserial:reviews') ? ' · can post reviews' : ''}</span></span>
-<form method="post" action="/account/apps/revoke">${hidden('csrf', csrf)}${hidden('grant', a.id)}<button type="submit" class="secondary">Remove</button></form></li>`).join('')}</ul>`
-    : '<p class="muted">No apps yet. Sign in from a reading app to sync your Library.</p>';
-  return layout(cfg, 'Your account', `<h1>Your account</h1>${message ? `<p class="card" role="status">${esc(message)}</p>` : ''}${errorBox(error)}
-<h2>Public profile</h2><form method="post" action="/account/profile">${hidden('csrf', csrf)}
-<label for="name">Display name</label><input id="name" name="name" type="text" required maxlength="100" value="${esc(user.name)}">
-<label for="picture">Picture (optional, a link starting with https)</label><input id="picture" name="picture" type="url" maxlength="500" value="${esc(user.picture || '')}">
-<div class="row"><button type="submit">Save profile</button></div></form>
-<h2>Privacy</h2><form method="post" action="/account/settings">${hidden('csrf', csrf)}
-<label class="check"><input type="checkbox" name="sync_private" value="1"${user.settings.sync_private ? ' checked' : ''}><span>Sync personal links to chapters I bought (stored encrypted; only apps I allow get them). Turning this off deletes the copies stored here; your apps keep theirs.</span></label>
-<label class="check"><input type="checkbox" name="count" value="1"${user.settings.count_in_stats ? ' checked' : ''}><span>Count my reading in popularity totals (totals only, never about me).</span></label>
-<div class="row"><button type="submit">Save privacy settings</button></div></form>
-<h2>Apps with access</h2>${appList}
-<h2>Your data</h2><p>Download your Library (with your personal links: keep the file as safe as a password) and your reviews.</p>
-<form method="post" action="/account/export">${hidden('csrf', csrf)}<div class="row"><button type="submit" class="secondary">Download my data</button></div></form>
-<h2>Leave</h2><div class="row"><form method="post" action="/signout">${hidden('csrf', csrf)}<button type="submit" class="secondary">Sign out</button></form><a href="/account/delete">Delete my account</a></div>`, { user });
+    ? `<ul class="apps">${apps.map((a) => `<li><span><strong>${esc(a.client_name)}</strong><small>${[esc(new URL(a.client_id).host), `since ${esc(day(a.created))}`, ...a.scope.filter((s) => APP_WORDS[s]).map((s) => APP_WORDS[s])].join(' · ')}</small></span>
+<form method="post" action="/account/apps/revoke">${token}${hidden('grant', a.id)}<button type="submit" class="plain" aria-label="Remove ${esc(a.client_name)}">Remove</button></form></li>`).join('')}</ul>`
+    : '<p>None yet. Choose this account in a reading or writing app.</p>';
+  return layout(cfg, 'Your account', `<h1>${esc(user.name)}</h1>${text ? `<p class="done" role="status">${esc(text)}</p>` : ''}${errorBox(error)}
+<h2>Your writing</h2><p>${address ? `Online at ${link(address)}, for everyone to read.` : 'Nothing of yours is online.'} Your writing desk is private.</p><p class="muted">${esc(size(used))} of ${esc(size(cfg.space.total_bytes))} used</p>
+<h2>Apps</h2>${appList}
+<h2>Profile</h2><p class="muted">Shown on your reviews and to your apps.</p><form method="post" action="/account/profile">${token}
+<label for="name">Name</label><input id="name" name="name" type="text" required maxlength="100" value="${esc(user.name)}">
+<label for="picture">Picture link <span class="muted">(optional)</span></label><input id="picture" name="picture" type="url" maxlength="500" placeholder="https://" value="${esc(user.picture || '')}">
+<div class="row"><button type="submit" class="plain">Save profile</button></div></form>
+<h2>Privacy</h2><form method="post" action="/account/settings">${token}
+${check('sync_private', user.settings.sync_private, 'Sync my personal links to chapters I bought. If you turn this off, the copies here are deleted.')}
+${check('count', user.settings.count_in_stats, 'Count my reading in each novel\'s totals. Never anything about me.')}
+<div class="row"><button type="submit" class="plain">Save privacy</button></div></form>
+<h2>Password</h2>
+<details><summary>Change password</summary><form method="post" action="/account/password">${token}${oldPassword('old', 'Password now')}${newPassword(cfg, 'new_password', 'New password')}<div class="row"><button type="submit" class="plain">Change password</button></div></form></details>
+<details><summary>${user.recovery ? 'Make a new recovery code' : 'Get a recovery code'}</summary><form method="post" action="/account/recovery">${token}<p>It gets you back in if you forget your password.${user.recovery ? ` The one you got on ${esc(day(user.recovery.made))} stops working.` : ''}</p>${oldPassword('for-code')}<div class="row"><button type="submit" class="plain">${user.recovery ? 'Make a new code' : 'Get a code'}</button></div></form></details>
+<h2>Your data</h2><p>Everything we keep, to take with you.</p>${downloads(csrf)}
+<p class="hint">The reading file holds your personal links. Keep it as safe as a password.</p>
+<div class="row"><form method="post" action="/signout">${token}<button type="submit">Sign out</button></form><a href="/account/delete">Delete my account</a></div>`, { user, plain: true });
 }
 
-function deletePage(cfg, { user, csrf, error }) {
+const downloads = (csrf) => `<div class="row"><form method="post" action="/account/export">${hidden('csrf', csrf)}<button type="submit" class="plain">Download my reading</button></form>
+<form method="post" action="/account/export/writing">${hidden('csrf', csrf)}<button type="submit" class="plain">Download my writing</button></form></div>`;
+
+function deletePage(cfg, { user, csrf, error, address }) {
   return layout(cfg, 'Delete your account', `<h1>Delete your account</h1>${errorBox(error)}
-<div class="card"><p><strong>First, download your data.</strong> It has your whole Library, including personal links to chapters you bought, so you can import it into another app or provider and keep reading.</p>
-<form method="post" action="/account/export">${hidden('csrf', csrf)}<button type="submit">Download my data</button></form></div>
-<p>Deleting removes your account, your synced Library, your reviews and every app's access, straight away. It can't be undone.</p>
-<form method="post" action="/account/delete">${hidden('csrf', csrf)}
-<label for="password">Your password</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200">
-<label class="check"><input type="checkbox" name="confirm" value="1" required><span>I have downloaded my data, or I don't need it.</span></label>
+<p>First, download your data. You can bring it to another app or account service.</p>${downloads(csrf)}
+<h2>Then delete everything</h2><p>Your account, Library, reviews and writing desk go at once, for good.${address ? ` Your novels at ${link(address)} go offline, and nobody can use that address again.` : ''}</p>
+<form method="post" action="/account/delete">${hidden('csrf', csrf)}${oldPassword()}
+<label class="check"><input type="checkbox" name="confirm" value="1" required><span>I have my data, or I don't need it.</span></label>
 <div class="row"><button type="submit" class="danger">Delete everything</button><a href="/account">Keep my account</a></div></form>`, { user });
 }
 
-function message(cfg, title, text, { user } = {}) {
-  return layout(cfg, title, `<h1>${esc(title)}</h1><p>${esc(text)}</p><p><a href="/">Home</a></p>`, { user });
+// ---------- problems with a story ----------
+
+function report(cfg, { form, error, csrf }) {
+  const kind = (value, words) => `<label class="check"><input type="radio" name="kind" value="${value}"${form.kind === value ? ' checked' : ''}><span>${words}</span></label>`;
+  const area = (name, label, hint = '') => `<label for="${name}">${label}</label><textarea id="${name}" name="${name}" maxlength="5000">${esc(form[name] || '')}</textarea>${hint ? `<small>${hint}</small>` : ''}`;
+  return layout(cfg, 'Report a story', `<h1>Report a story</h1>${errorBox(error)}
+<form method="post" action="/report">${hidden('csrf', csrf)}
+<label for="url">The story's address</label><input id="url" name="url" type="url" maxlength="2000" autocapitalize="none" placeholder="${esc(cfg.issuer)}/@…" value="${esc(form.url || '')}">
+<fieldset><legend>What's wrong?</legend>${kind('copied', 'It was copied from me, or from someone I act for')}${kind('illegal', 'It breaks the law')}${kind('other', 'Something else')}</fieldset>
+<div class="copied">${area('work', 'The original', 'Its title, and where it can be found.')}</div>
+${area('about', 'What happened', 'If it\'s only one part, say which chapter or picture.')}
+<label for="name">Your full name</label><input id="name" name="name" type="text" autocomplete="name" maxlength="200" value="${esc(form.name || '')}">
+<label for="email">Your email</label><input id="email" name="email" type="email" autocomplete="email" autocapitalize="none" maxlength="254" value="${esc(form.email || '')}">
+<div class="copied"><label for="contact">Phone or postal address <span class="muted">(optional)</span></label><input id="contact" name="contact" type="text" maxlength="500" value="${esc(form.contact || '')}">
+${check('good_faith', form.good_faith, 'I believe in good faith that this use isn\'t allowed by the owner, their agent or the law.')}
+${check('accurate', form.accurate, 'What I\'ve written is accurate. Under penalty of perjury, I own the original or may act for its owner. My name above is my signature.')}</div>
+<div class="row"><button type="submit">Send report</button></div></form>
+<p class="hint">Only the people who run ${esc(cfg.name)} read this. They may show it to the author, who can answer.</p>`, { plain: true });
 }
 
-module.exports = { esc, CSS, home, about, signin, signup, consent, account, deletePage, message };
+const reportDone = (cfg, { id, email: address }) => layout(cfg, 'Report sent', `<h1>Report sent</h1><p>Your reference is <strong>${esc(id)}</strong>. We'll read it and answer at ${esc(address)}.</p>`, { plain: true });
+
+function message(cfg, title, text, { user, link: to = ['/', 'Home'] } = {}) {
+  return layout(cfg, title, `<h1>${esc(title)}</h1><p>${esc(text)}</p><p><a href="${esc(to[0])}">${esc(to[1])}</a></p>`, { user, plain: true });
+}
+
+module.exports = { esc, CSS, COPY_SCRIPT_HASH, accountAt, home, about, signin, signup, recoveryCode, forgot, reset, consent, account, deletePage, report, reportDone, message };

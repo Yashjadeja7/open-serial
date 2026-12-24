@@ -1,0 +1,12 @@
+{
+  "spec": "1.0",
+  "kind": "signals",
+  "novel": "https://saltlantern.example/novel.json",
+  "batch": "Jd9sKf3QpW1xTz7uRb0NcA",
+  "readers": 48,
+  "reports": [
+    { "type": "read", "day": "2026-11-15", "count": 21, "entry": "what-ilse-kept", "started": true, "within": "P1D", "reached": 100, "finished": true, "minutes": 15 },
+    { "type": "read", "day": "2026-11-15", "count": 6, "entry": "what-ilse-kept", "started": true, "within": "P1D", "reached": 25, "minutes": 5 },
+    { "type": "active", "day": "2026-11-15", "count": 27, "per": "week", "reader": "returning" }
+  ]
+}

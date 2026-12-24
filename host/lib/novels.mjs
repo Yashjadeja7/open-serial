@@ -13,6 +13,9 @@ import md from '../../tools/lib/serial-markdown.js';
 const ID = /^[A-Za-z0-9._-]{1,64}$/;
 export const isId = (s) => typeof s === 'string' && ID.test(s) && s !== '.' && s !== '..';
 
+// An address or path with needless escapes undone ("/l%61mp/" is "/lamp/"), so one file has one name.
+export const plainPath = (address) => String(address).replace(/%(?:2[de]|3[0-9]|4[1-9a-f]|5[0-9af]|6[1-9a-f]|7[0-9ae])/gi, (c) => String.fromCharCode(parseInt(c.slice(1), 16)));
+
 function readJsonCached(cache, file) {
   let st;
   try {
@@ -39,6 +42,7 @@ export class Catalog {
     this.site = site;
     this.cache = new Map();
     this.texts = new Map();
+    this.textPaths = new WeakMap(); // a novel or archive file -> where its chapters' texts are
   }
 
   // The novel whose novel file is at `novelPath` on this site, with every entry (main file and
@@ -59,6 +63,7 @@ export class Catalog {
       }
     };
     data.entries.forEach(add);
+    const files = [{ entries: data.entries, address: self }];
     for (const a of data.archives || []) {
       let url;
       try {
@@ -69,7 +74,10 @@ export class Catalog {
       if (url.origin !== this.site.origin) continue;
       const af = resolveInside(this.site.public, url.pathname);
       const archive = af && !af.missing ? readJsonCached(this.cache, af.file) : null;
-      if (archive && archive.kind === 'archive' && Array.isArray(archive.entries)) archive.entries.forEach(add);
+      if (archive && archive.kind === 'archive' && Array.isArray(archive.entries)) {
+        archive.entries.forEach(add);
+        files.push({ entries: archive.entries, address: url.href });
+      }
     }
     const settings = this.site.settingsFor ? this.site.settingsFor(novelPath) : this.site.novels[novelPath] || {};
     return {
@@ -79,10 +87,36 @@ export class Catalog {
       dir: novelPath.replace(/novel\.json$/, ''),
       data,
       entries,
+      files,
       byId: new Map(entries.map((e) => [e.id, e])),
       settings,
       authorName: (data.authors || []).find((a) => !a.role || a.role === 'author')?.name || (data.authors || [])[0]?.name || 'the author',
     };
+  }
+
+  // The entry whose public text is at this path (from plainPath), or null. Its web page counts too: beside the
+  // text under the same name (discovery 7.3), or where `page` says. A link in an archive file
+  // starts from that file's address (core 1.4).
+  entryAt(novel, urlPath) {
+    for (const { entries, address } of novel.files) {
+      let paths = this.textPaths.get(entries);
+      if (!paths) {
+        paths = new Map();
+        for (const e of entries) {
+          if (!e || !isId(e.id)) continue;
+          const at = (link) => {
+            if (typeof link !== 'string' || !URL.canParse(link, address)) return null;
+            const u = new URL(link, address);
+            return u.origin === this.site.origin ? plainPath(u.pathname) : null;
+          };
+          const text = at(e.content);
+          for (const path of [text, text && text.replace(/\.md$/i, '.html'), at(e.page)]) if (path && !paths.has(path)) paths.set(path, e.id);
+        }
+        this.textPaths.set(entries, paths);
+      }
+      if (paths.has(urlPath)) return novel.byId.get(paths.get(urlPath)) || null;
+    }
+    return null;
   }
 
   // The novel with this public address, if it is on this site.

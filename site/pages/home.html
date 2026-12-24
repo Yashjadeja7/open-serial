@@ -1,0 +1,98 @@
+<!-- title: Open Serial -->
+<!-- description: An open standard for web novels. Writers keep their stories on a page of their own and are paid directly. Readers follow them from any app. -->
+<!-- class: home -->
+<!-- head: <link rel="alternate" type="application/vnd.openserial+json" href="{{root}}demo/featured.json" title="Stories to try"> -->
+<main id="main" tabindex="-1">
+
+<div class="hero">
+<h1>An open standard for web novels</h1>
+<p>Writers keep their stories on a page of their own and are paid directly. Readers follow them from any app, and keep one Library.</p>
+</div>
+
+<div class="doors">
+<section class="door door-read">
+<h2>I read</h2>
+<p>Serial Reader opens in your browser. {{count Novels}} stories are ready, and there is nothing to sign up for.</p>
+<p class="door-links"><a class="go" href="{{reader}}">Start reading</a> <a href="#stories">See the stories</a></p>
+</section>
+<section class="door door-write">
+<h2>I write</h2>
+<p>The writing desk is free and opens in your browser. Name your story and write the first line. <!-- accounts:off -->When you publish, you get a folder of files to put on any website.<!-- accounts:on Sign in and your desk is saved, then publish with one button. Or put the files on your own website. --></p>
+<p class="door-links"><a class="go" href="{{desk}}">Start writing</a> <a href="{{root}}guides/authors/">How publishing works</a></p>
+</section>
+<section class="door door-build">
+<h2>I build</h2>
+<p>Make an app, a website or a tool that reads or publishes novels. No permission, account or fee.</p>
+<p class="door-links"><a class="go" href="{{root}}spec/">Read the spec</a> <a href="{{root}}guides/build-a-reader/">Build a reader</a></p>
+</section>
+</div>
+
+<section class="band" id="stories">
+<div class="wide">
+<h2>Open one now</h2>
+<p>Each cover opens in Serial Reader. The files come from this website, the same way they would come from any writer's own.</p>
+{{covers}}
+</div>
+</section>
+
+<section class="band" id="how">
+<div class="wide">
+<h2>How it works</h2>
+<p>It works like podcasts. The writer puts files on a website, and any app can follow them.</p>
+{{picture}}
+<div class="facts">
+<div><h3>The story stays with its writer</h3><p>A novel is one small table of contents and a text file for each chapter, on any website, even a free one. The writer can move to another address and readers come along.</p></div>
+<div><h3>Readers aren't tied to an app</h3><p>Follow a novel by its link. New chapters arrive in your Library, and you can take the whole Library to another app.</p></div>
+<div><h3>Copies can be checked</h3><p>A writer can seal their files. An app can then tell that a chapter comes from the same person as before and that nobody changed it.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="earn">
+<div class="wide split">
+<div>
+<h2>How writers earn</h2>
+<p>The writer sets the prices. A reader taps a locked chapter in any app, pays on the writer's own checkout page, and the chapter opens. Reading apps never hold the money.</p>
+<p><strong>Today this runs with test cards only.</strong> Real payments need a payment service to be connected, and that isn't done yet.</p>
+<p><a href="{{root}}guides/earning/">How money works, step by step</a></p>
+</div>
+<dl class="plain">
+<div><dt>Early access</dt><dd>Paying readers get new chapters first. Everyone else gets them later, free.</dd></div>
+<div><dt>Memberships</dt><dd>A monthly price. Higher levels read further ahead.</dd></div>
+<div><dt>Single chapters, bundles, whole books</dt><dd>Bought once and kept.</dd></div>
+<div><dt>Free after waiting</dt><dd>One early chapter a day for readers who can't pay.</dd></div>
+<div><dt>Tips, gifts, paid audio</dt><dd>On their own or next to the rest.</dd></div>
+</dl>
+</div>
+</section>
+
+<section class="band" id="guides">
+<div class="wide">
+<h2>Guides</h2>
+<div class="cols">
+<div><h3>Writing and publishing</h3>{{guides Writing and publishing}}</div>
+<div><h3>Building</h3>{{guides Building}}<h3>The project</h3>{{guides The project}}</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="why">
+<div class="wide">
+<h2>Why this exists</h2>
+<div class="letter">
+<p>This project is my way of giving back to the web novel community.</p>
+<p>Web novels are where I had my greatest adventures, where I found my calling, and the medium that has brought me the most joy. I want their future to be open and solid: a thriving ecosystem, not something locked inside a few apps until it fades away.</p>
+<p>Anyone should be able to create and find readers easily. Creators should earn fairly, in the best way possible, without predatory contracts. And the stories should outlast us: the adventures we all love should never disappear because a platform shut down.</p>
+<p>It all comes from a place of love, and nothing else.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="status">
+<div class="wide">
+<h2>Where it stands</h2>
+<p>The standard is at version {{version}}. Two apps, a club service, a host that sells chapters and an account service are built on it. “Open Serial” is a working name and may change. <a href="{{root}}guides/status/">What works today, and what doesn't yet</a></p>
+</div>
+</section>
+
+</main>

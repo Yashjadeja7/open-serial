@@ -25,7 +25,7 @@ async function publishOk(now, label) {
 const titles = (entries) => entries.map((e) => e.title);
 
 test('1. author creates a novel; reader finds it from the web page, verifies it, follows it', async () => {
-  slug = w.createNovel({ title: 'Lanterns of Vell', address: PAGE, novel: { warnings: ['peril'], volumes: [{ id: 'book-one', number: 1, title: 'Book One' }] } });
+  slug = w.createNovel({ title: 'Lanterns of Vell', address: PAGE, copies: { allowed: true }, novel: { warnings: ['peril'], volumes: [{ id: 'book-one', number: 1, title: 'Book One' }] } });
   ids.notice = w.addEntry(slug, { title: 'New chapters every Monday', type: 'notice', published: at(T0, { hours: -2 }) });
   ids.c1 = w.addEntry(slug, { title: 'The Lamplighter', number: 1, volume: 'book-one', published: at(T0, { days: -3 }), text: 'The *first* chapter.\n\n* * *\n\nA second scene.\n' });
   ids.c2 = w.addEntry(slug, { title: 'The Bridge', number: 2, volume: 'book-one', published: at(T0, { days: -2 }) });
@@ -39,7 +39,7 @@ test('1. author creates a novel; reader finds it from the web page, verifies it,
   assert.equal(opened.address, NOVEL);
   const loaded = await w.load(NOVEL);
   assert.equal(loaded.error, undefined, JSON.stringify(loaded));
-  assert.equal(loaded.signature.state, 'verified');
+  assert.equal(loaded.signature.state, 'first');
   const ch = w.chapters(loaded);
   assert.deepEqual(titles(ch), ['The Lamplighter', 'The Bridge', 'Before the Lamps']);
   assert.equal(ch[2].label, 'Side Story');
@@ -206,7 +206,7 @@ test('11. share links open the right chapter, and never carry a private address'
   assert.equal(opened.entry, ids.c4);
 });
 
-test('12. host trouble: 503 is temporary (reader keeps working from its saved copy); 410 means gone', async () => {
+test('12. host trouble: 503 is temporary (reader keeps working from its saved copy); an unsealed 410 can\'t take a sealed novel away', async () => {
   w.server.setStatus('vell.example', 503);
   let loaded = await w.load(NOVEL);
   assert.equal(loaded.error, undefined, 'still readable while the host is down');
@@ -216,7 +216,9 @@ test('12. host trouble: 503 is temporary (reader keeps working from its saved co
   assert.equal(res.retryAfter, 120, 'Retry-After is read');
   w.server.setStatus('vell.example', 410);
   loaded = await w.load(NOVEL);
-  assert.equal(loaded.error, 'gone');
+  // Anyone who takes over the address could answer 410, so the sealed copy stays (permanence 4.10).
+  assert.deepEqual([loaded.error, loaded.kept, loaded.signature.reason], [undefined, true, 'waiting']);
+  assert.ok(loaded.groups.chapters.length > 0, 'still readable');
   w.server.setStatus('vell.example', null);
 });
 
@@ -224,14 +226,22 @@ test('13. tampering with a published chapter is caught by the reader', async () 
   const fs = await import('node:fs');
   const path = await import('node:path');
   const loaded = await w.load(NOVEL);
-  const c2 = loaded.entries.find((e) => e.id === ids.c2);
-  const u = new URL(c2.contentAddress);
-  const file = path.join(w.outDir, u.host, ...u.pathname.split('/'));
-  fs.appendFileSync(file, '\nBuy cheap coins at scam.example!\n');
-  const t = await reader.service.loadChapterText(c2);
-  assert.equal(t.error, 'altered');
+  const entry = (id) => loaded.entries.find((e) => e.id === id);
+  const spoil = (id) => {
+    const u = new URL(entry(id).contentAddress);
+    fs.appendFileSync(path.join(w.outDir, u.host, ...u.pathname.split('/')), '\nBuy cheap coins at scam.example!\n');
+  };
+  // Read before on this device: the good copy from then is shown, never the changed one.
+  assert.equal((await reader.service.loadChapterText(entry(ids.c2))).error, undefined);
+  spoil(ids.c2);
+  const kept = await reader.service.loadChapterText(entry(ids.c2));
+  assert.equal(kept.saved, true);
+  assert.doesNotMatch(kept.text, /scam/);
+  // New to this device: not shown at all.
+  spoil(ids.side);
+  assert.equal((await reader.service.loadChapterText(entry(ids.side))).error, 'altered');
   await publishOk(at(T0, { days: 15 }), 'repair by publishing again');
-  assert.equal((await reader.service.loadChapterText(c2)).error, undefined);
+  for (const id of [ids.c2, ids.side]) assert.deepEqual(await reader.service.loadChapterText(entry(id)).then((t) => [t.error, t.fromCache]), [undefined, false]);
 });
 
 test('14. the permanent copy (bundle) made by the author app is accepted by the reader', async () => {

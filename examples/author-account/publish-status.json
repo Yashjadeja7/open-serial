@@ -1,0 +1,38 @@
+{
+  "name": "a-writer",
+  "address": "https://accounts.readers.example/@a-writer/",
+  "suggested": "a-writer",
+  "site": {
+    "etag": "mGv0qk3VtE8xwYb1sT5uJ2hNcRa",
+    "updated": "2026-11-29T09:15:00Z",
+    "live": 0,
+    "versions": [
+      {
+        "from": null,
+        "files": 2,
+        "size": 385
+      },
+      {
+        "from": "2026-12-06T18:00:00Z",
+        "files": 3,
+        "size": 468
+      }
+    ]
+  },
+  "novels": [
+    {
+      "folder": "my-novel",
+      "analytics": {
+        "url": "https://accounts.readers.example/api/publish/analytics/my-novel",
+        "since": "2026-11-29"
+      }
+    }
+  ],
+  "stopped": null,
+  "limits": {
+    "file": 4000000,
+    "total": 60000000,
+    "used": 1482113,
+    "versions": 60
+  }
+}

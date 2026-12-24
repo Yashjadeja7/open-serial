@@ -39,6 +39,20 @@
       "updated": "2026-11-02T21:16:00+05:30"
     }
   ],
+  "catalogs": [
+    {
+      "url": "https://clubs.example/quiet-ghosts/catalog.json",
+      "name": "Quiet Ghosts",
+      "added": "2026-11-14T19:30:00+05:30",
+      "updated": "2026-11-14T19:30:00+05:30"
+    },
+    {
+      "url": "https://reader.example/catalogs/picks.json",
+      "name": "Picks",
+      "removed": "2026-11-20T08:00:00+05:30",
+      "updated": "2026-11-20T08:00:00+05:30"
+    }
+  ],
   "annotations": [
     {
       "id": "a7f3c2e91b04",

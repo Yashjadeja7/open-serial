@@ -1,23 +1,23 @@
 'use strict';
 // Entry points for hosts that run the provider as functions instead of a long-lived server.
 // Settings come from environment variables only; each function instance builds the provider once
-// and keeps it while it stays warm. All shared state is in the store (Redis REST on these hosts).
+// and keeps it while it stays warm. All shared state is in the store (Postgres or Redis, over HTTPS).
 const { Readable } = require('stream');
-const { loadConfig } = require('./config');
+const { loadConfig, missingVariables } = require('./config');
 const { createProvider } = require('./app');
 
-function lazyProvider(env = process.env) {
+function lazyProvider(env = process.env, background) {
   let provider = null;
   let failure = null;
   return () => {
     if (provider) return provider;
     if (failure) throw failure;
     try {
+      const missing = missingVariables(env);
+      if (missing.length) throw new Error(`Missing:\n${missing.map(([name, how]) => `\n  ${name}\n    ${how}\n`).join('')}`);
       const cfg = loadConfig({ env });
-      if (cfg.store.type !== 'redis' && !env.OPENSERIAL_ALLOW_FILE_STORE) {
-        throw new Error('Function hosts keep nothing between requests: connect a Redis REST store (KV_REST_API_URL and KV_REST_API_TOKEN, or UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN)');
-      }
-      provider = createProvider(cfg, { log: (level, err) => console.error(`[${level}]`, err) }); // eslint-disable-line no-console
+      if (cfg.store.type === 'file' && !env.OPENSERIAL_ALLOW_FILE_STORE) throw new Error('Function hosts keep nothing between requests, so OPENSERIAL_STORE can\'t be "file" here. Remove it.');
+      provider = createProvider(cfg, { background, log: (level, err) => console.error(`[${level}]`, err) }); // eslint-disable-line no-console
       return provider;
     } catch (err) {
       failure = err;
@@ -29,28 +29,55 @@ function lazyProvider(env = process.env) {
 function setupError(res, err) {
   res.statusCode = 500;
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-  res.end(`The provider is not set up yet: ${err.message}\nSee provider/README.md, "Host it anywhere".\n`);
+  res.setHeader('Cache-Control', 'no-store');
+  res.end(`This account service is not set up yet. ${err.message}\nAdd them as environment variables and deploy again. Every step is in provider/README.md, "Deploy your provider on Vercel".\n`);
 }
 
-// Vercel sends a rewritten request to /api/provider?__path=/original/path&…: put the original back.
+// Vercel sends a rewritten request to /api/provider?__path=/original/path&…: put the original back,
+// still written as it was sent (decoding it here would turn "%23" in a file's name into a "#").
 function restorePath(req) {
-  const u = new URL(req.url || '/', 'http://x');
-  if (u.pathname.startsWith('/api/provider') && u.searchParams.has('__path')) {
-    const original = u.searchParams.get('__path');
-    u.searchParams.delete('__path');
-    const rest = u.searchParams.toString();
-    req.url = `${original.startsWith('/') ? original : `/${original}`}${rest ? `?${rest}` : ''}`;
-  }
+  const m = /^([^?]*)\?(.*&)?__path=([^&]*)(.*)$/.exec(req.url || '');
+  if (!m) return;
+  const rest = `${m[2] || ''}${m[4].slice(1)}`.replace(/&$/, '');
+  if (!m[1].startsWith('/api/provider')) { req.url = m[1] + (rest ? `?${rest}` : ''); return; } // this host kept the path itself
+  let original = m[3];
+  if (/^%2f/i.test(original)) original = decodeURIComponent(original); // some hosts encode it once more
+  req.url = `/${original.replace(/^\/+/, '')}${rest ? `?${rest}` : ''}`;
 }
+
+// Work that goes on after an answer (counting an opened chapter, sending an email). A function may be
+// stopped as soon as its answer has gone out, so this must be waited for, by the host or by us.
+function unfinishedWork() {
+  const work = new Set();
+  return {
+    add(promise) { work.add(promise); promise.finally(() => work.delete(promise)); },
+    done: () => Promise.all(work),
+  };
+}
+
+// Vercel keeps a function awake for work handed to it here (this is what its own package does).
+const vercelContext = () => { const context = globalThis[Symbol.for('@vercel/request-context')]?.get?.(); return context?.waitUntil ? context : null; };
 
 // (req, res) with Node's request and response: Vercel, or any Node host that wants a function.
 function nodeHandler(env = process.env) {
-  const get = lazyProvider(env);
+  const work = unfinishedWork();
+  const get = lazyProvider(env, (promise) => { const context = vercelContext(); if (context) context.waitUntil(promise); else work.add(promise); });
   return async (req, res) => {
     let provider;
     try { provider = get(); } catch (err) { return setupError(res, err); }
     restorePath(req);
-    return provider.handle(req, res);
+    if (vercelContext()) return provider.handle(req, res);
+    // Nobody to hand it to: the end of the answer waits for the work instead.
+    const { end } = res;
+    let last = null;
+    res.end = (...args) => { last ||= args; return res; };
+    try {
+      await provider.handle(req, res);
+      await work.done();
+    } finally {
+      res.end = end;
+      if (last) res.end(...last);
+    }
   };
 }
 
@@ -75,7 +102,8 @@ class CollectedResponse {
 // (request) => Response with the web's Request/Response: Netlify Functions, and other hosts that
 // speak the Fetch API in Node. `context.ip` (Netlify) is used for rate limits when present.
 function webHandler(env = process.env) {
-  const get = lazyProvider(env);
+  const work = unfinishedWork();
+  const get = lazyProvider(env, work.add);
   return async (request, context = {}) => {
     const url = new URL(request.url);
     const body = request.method === 'GET' || request.method === 'HEAD' ? [] : [Buffer.from(await request.arrayBuffer())];
@@ -91,6 +119,7 @@ function webHandler(env = process.env) {
       setupError(res, err);
     }
     await res.finished;
+    if (context.waitUntil) context.waitUntil(work.done()); else await work.done();
     const headers = new Headers();
     for (const [k, v] of res.headers) for (const one of Array.isArray(v) ? v : [v]) headers.append(k, String(one));
     const empty = [204, 304].includes(res.statusCode) || request.method === 'HEAD';

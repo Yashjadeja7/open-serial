@@ -53,7 +53,3 @@ On a computer with no Edge or Chrome, `E2E_BROWSER_PATH=/path/to/chromium npm ru
 ## Developer helpers
 
 `dev/explore-author.mjs` and `dev/explore-reader.mjs` print what is on each app's screens (for writing new browser tests): `node dev/explore-reader.mjs "click:Open a link"`.
-
-## Findings
-
-[`FINDINGS.md`](FINDINGS.md) records every bug these tests found, which app (or the spec) it was in, and how it was fixed.

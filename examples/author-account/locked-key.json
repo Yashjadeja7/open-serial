@@ -1,0 +1,13 @@
+{
+  "spec": "1.0",
+  "kind": "locked-key",
+  "public_key": "icNHRSKhmU7MgP3YxnVxJjsWdh3zPnJIc0_YKMdDDO8",
+  "kdf": {
+    "name": "PBKDF2-SHA256",
+    "iterations": 600000,
+    "salt": "4PyrmHI2ywK7pJGfnqgoDQ"
+  },
+  "cipher": "AES-256-GCM",
+  "iv": "gT8QXqKmrpDBJF3s",
+  "data": "6aaCLWdQ-dB98TuPP71q5YcF3dd6icuyDeTlwvBy3UISyiQv6bVOaHQs6fYT9UvP"
+}

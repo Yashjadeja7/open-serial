@@ -24,7 +24,7 @@ Node 20 or newer, no packages. Point Serial Reader at it with `CLUBS_URL`, and t
 | `CLUBS_URL` | The public address. It is part of every code, link and QR code, so choose it once |
 | `CLUBS_OWNER_KEY` | The owner's secret for the main club. Without it there is no main club |
 | `CLUBS_MAIN_CODE`, `CLUBS_MAIN_NAME`, `CLUBS_MAIN_ABOUT` | The main club's code (`100000`), name and line |
-| `CLUBS_CONTACT` | Where people can write to you: shown on the policy page |
+| `CLUBS_CONTACT` | Where people can write to you **privately**: an email address or a page with a form. Shown on the policy page, in every club's info file and to anyone who reports something. Not a public issue list: people send their names and phone numbers here |
 | `READER_URL` | The reader app that invite pages open |
 | `DATABASE_URL` or `POSTGRES_URL` | Postgres, asked over HTTPS the way Neon does. Without it, clubs are kept in `CLUBS_FILE`, or in memory |
 | `CRON_SECRET` | Protects `/cron`, which reads the novels again |
@@ -40,11 +40,12 @@ Node 20 or newer, no packages. Point Serial Reader at it with `CLUBS_URL`, and t
 | `GET /c/<code>/catalog.json`, `/search?q=`, `/lists/<name>`, `/qr.svg` | Its stories, searching them, the standard lists, the QR code |
 | `POST /clubs` `{name, about, adding}` | Starts one: `{club, address, owner_key}`. The key is given once and only its hash is kept |
 | `POST /c/<code>/add` `{novel}` | `{state: "listed"}`, or `{state: "waiting", why}` |
-| `POST /c/<code>/report` `{novel}` | Tells the owner about a novel |
+| `POST /report` `{novel, reason, note, original, contact}` | Something is wrong with a novel. Tells the owner of every club here that lists it, and whoever runs the service. Only `novel` is required; the [reasons](#reports) are below. Answers `{ok, clubs, discover, operator, again, contact}`: who got it |
+| `POST /c/<code>/report` | The same, about one club's list |
 | `GET /c/<code>/manage`, `POST …/decide` `{novel, keep}`, `PATCH` and `DELETE /c/<code>/` | For the owner: `Authorization: Bearer <owner key>` |
 | `GET /.well-known/openserial-directory.json`, `/policy`, `/healthz` | The main club, the rules in plain words, whether it's up |
 
-Errors are `{error, message}`; the message can be shown to people as it is.
+Errors are `{error, message}`; the message can be shown to people as it is. Every answer, errors included, may be read by a web page on any address (`Access-Control-Allow-Origin: *`).
 
 ## Duplicates, copies and claims
 
@@ -54,8 +55,20 @@ Handled without anyone doing anything, except where only a person can tell ([the
 - A story that moved: the entry follows it, if the same seal signed both.
 - Somebody using another story's id: refused.
 - The same title and author, or the same first chapter, without the same seal: waits, and the owner sees both side by side. In the main club that is whoever runs the service.
+- **The seal changed** at an address that's already listed: the story waits in the owner's *Needs a look* list, with what was listed and what is there now, side by side. If the old seal vouches for the new one, nothing needs doing. If the old seal comes back, so does the listing. An owner who says "it's still the same author" speaks for their own club only: every other club that lists it looks for itself.
 - A story its owner took off stays off.
 - `"unlisted": true` in the novel file keeps it out of every club.
+
+## Reports
+
+`reason` is one of `copied` (somebody else's story), `rating` (the age rating is wrong), `illegal` (illegal or abusive), `broken` (it doesn't work), `spam`, `other`. `note` is up to 1,000 characters, `original` a link to the original, `contact` how to reach the person.
+
+- **Who reads them:** the owner of every club here that lists the novel, and whoever runs the service (the main club's owner key). A club's owner sees the reason, the note and the link. **Only whoever runs the service sees `contact`.**
+- **Where:** in Serial Reader, open the club and choose *Needs a look*. To see everything as the person who runs the service, open this link once in your own browser: `<reader>#/club?a=<this service>/c/100000/catalog.json&via=<this service>/100000&k=<CLUBS_OWNER_KEY>`. From then on that browser runs the main club, so keep the link to yourself. It also lists reports about novels that Discover doesn't have. Nobody is sent an email, so look now and then.
+- **What they can do:** `POST /c/<code>/decide` `{novel, keep}` keeps it or takes it off that list. With the main club's key and `"everywhere": true` it's off every club here and can't be added again. Nobody here can remove a page from the website it's on.
+- One report counts per person, novel, list and day. Reports are deleted once decided, and after a year at the latest.
+
+`first_seen` on every novel in a list is the day it was added there. It's a date kept by somebody other than the author. It doesn't prove who wrote the story.
 
 ## Limits
 
@@ -67,4 +80,4 @@ Handled without anyone doing anything, except where only a person can tell ([the
 
 ## Not done yet
 
-Peers (§5), several owners for one club, and moving a club between services.
+Peers (§5), several owners for one club, moving a club between services, and an email to the owner when a report arrives.

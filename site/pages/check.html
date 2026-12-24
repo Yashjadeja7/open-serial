@@ -1,0 +1,41 @@
+<!-- title: Check my novel -->
+<!-- description: Paste the address of your novel and see, in plain words, whether reading apps can open it and what to fix. -->
+<!-- class: check -->
+<!-- head: <script type="module" src="{{root}}assets/check.js"></script> -->
+<main id="main" tabindex="-1">
+<div class="hero">
+<h1>Check my novel</h1>
+<p>Paste the address of your novel’s page. This reads your files the way a reading app does and tells you what to fix.</p>
+</div>
+<section class="band">
+<div class="wide">
+<form class="ask needs-js" id="ask" novalidate>
+<label for="address">Address of your novel</label>
+<div><input id="address" name="address" type="url" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="https://"><button class="go">Check it</button></div>
+<p>The address of your story’s web page works, and so does the address of <code>novel.json</code>. Nothing on your site is changed.</p>
+</form>
+<noscript><p>This page needs JavaScript. The same check also runs on your computer: see <a href="#command">below</a>.</p></noscript>
+<div id="answer" aria-live="polite" tabindex="-1"></div>
+</div>
+</section>
+<section class="band">
+<div class="wide split">
+<div>
+<h2>What it looks at</h2>
+<ul>
+<li>Can apps open your files, or does your website keep them out?</li>
+<li>Does your page say where the novel is?</li>
+<li>Is <code>novel.json</code> written correctly? Misspelt names count.</li>
+<li>Is every chapter there, and is it the text you published? With more than 10 chapters it looks at the first one and the newest nine.</li>
+<li>Do your author profile and your novel point at each other, and does the seal fit?</li>
+</ul>
+</div>
+<div id="command">
+<h2>On your own computer</h2>
+<p>With <a href="{{github}}">the code of the standard</a> and Node.js you can run the same check from a command line. It sees a little more than a web page can, such as whether apps have to download the whole file each time they look for news.</p>
+{{sample sh node tools/check-address.js https://your-site.example/story/}}
+<p>New here? Start with <a href="repo:docs/publish-from-your-site.md">publish from your own website</a>.</p>
+</div>
+</div>
+</section>
+</main>

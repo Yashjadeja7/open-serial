@@ -31,6 +31,6 @@ test('the publish-due command releases a scheduled chapter only after its time',
   runCli(at(T0, { days: 4, minutes: 1 }));
   loaded = await w.load(NOVEL);
   assert.deepEqual(loaded.entries.map((e) => e.title), ['Now', 'Friday Evening']);
-  assert.equal(loaded.signature.state, 'verified');
+  assert.equal(loaded.signature.state, 'same', 'the seal remembered from the first visit');
   assert.deepEqual(w.validate(at(T0, { days: 4, minutes: 1 })).errors, []);
 });

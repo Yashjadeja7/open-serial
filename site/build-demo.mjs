@@ -9,6 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { unlockPage, contactPage, deadLinks } from './lib/demo-pages.mjs';
 
 const require = createRequire(import.meta.url);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -48,7 +49,17 @@ for (const src of sources) {
   const oldAuthor = new URL('.', author.address).href;
   moves.push([oldAuthor, `${DEMO}${aslug}/`]);
   if (author.page && !author.page.startsWith(oldAuthor)) moves.push([author.page, `${DEMO}${aslug}/`]);
-  for (const { project } of projects) moves.push([project.novel.address, `${DEMO}${project.slug}/`]);
+  for (const { project } of projects) {
+    moves.push([project.novel.address, `${DEMO}${project.slug}/`]);
+    const { connect } = project.novel;
+    if (connect) { // the demo's checkout is a page that says it's a demo (unlockPage)
+      moves.push([connect.token, `${DEMO}${project.slug}/unlock/token`], [connect.page, `${DEMO}${project.slug}/unlock.html`]);
+    }
+    // Pages the examples only name: they all lead to the author's one "Contact and rights" page.
+    for (const l of project.novel.links || []) if (l.type === 'community') moves.push([l.url, `${DEMO}${aslug}/contact.html#club`]);
+  }
+  if (author.rights_contact) moves.push([author.rights_contact, `${DEMO}${aslug}/contact.html#rights`]);
+  for (const l of author.links || []) if (l.url.startsWith(oldAuthor)) moves.push([l.url, `${DEMO}${aslug}/contact.html#${l.type === 'newsletter' ? 'letters' : 'support'}`]);
   work.push({ tmp, ws, store });
 }
 moves.sort((a, b) => b[0].length - a[0].length); // longest first, so nested addresses move correctly
@@ -109,6 +120,23 @@ catalog.signature = 'catalog.json.sig';
 const catalogBytes = Buffer.from(JSON.stringify(catalog, null, 2) + '\n');
 fs.writeFileSync(path.join(OUT, 'catalog.json'), catalogBytes);
 fs.writeFileSync(path.join(OUT, 'catalog.json.sig'), JSON.stringify({ spec: '1.0', kind: 'signature', key: `${maintainerUrl}#main`, algorithm: 'ed25519', signature: sign(catalogBytes, key.privateKey), signed: now.replace(/\.\d+Z$/, 'Z') }, null, 2) + '\n');
+
+// The pages those addresses lead to, then a check that nothing in the demo leads nowhere.
+const tokens = [];
+for (const n of novels) {
+  const dir = path.join(OUT, new URL(n.page).pathname.slice(SITE_PATH.length + 'demo/'.length));
+  const novel = JSON.parse(fs.readFileSync(path.join(dir, 'novel.json'), 'utf8'));
+  if (novel.connect) {
+    fs.writeFileSync(path.join(dir, 'unlock.html'), unlockPage(novel, { author: n.author }));
+    tokens.push(novel.connect.token); // a server's address: a website of plain files has none, and the demo page never sends anyone there
+  }
+}
+for (const [, to] of moves) {
+  const m = /demo\/([\w-]+)\/contact\.html/.exec(to);
+  if (m) fs.writeFileSync(path.join(OUT, m[1], 'contact.html'), contactPage(JSON.parse(fs.readFileSync(path.join(OUT, m[1], 'author.json'), 'utf8')).name));
+}
+const dead = deadLinks(OUT, DEMO, { skip: tokens });
+if (dead.length) throw new Error('Links in the demo that lead nowhere:\n' + dead.join('\n'));
 
 const { results, signed, verified } = validateFolder(OUT, { now });
 const errors = results.flatMap((r) => r.problems.filter((p) => p.level === 'error').map((p) => `${r.file}: ${p.message}`));

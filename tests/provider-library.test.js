@@ -7,7 +7,8 @@ const fs = require('fs');
 const path = require('path');
 const { validate } = require('../tools/lib/schemas');
 const { mergeLibraries } = require('../tools/lib/library-merge');
-const { combine, parseIfMatch } = require('../provider/lib/library');
+const { combine } = require('../provider/lib/library');
+const { parseTags } = require('../provider/lib/http');
 const { makeBox } = require('../provider/lib/secure');
 const { startProvider, Browser, field, signUp, signInApp, api } = require('../provider/test-support');
 const { readJson, clone } = require('./helpers');
@@ -48,13 +49,13 @@ test('GET, PUT with If-Match, and 412 when another device changed it', async (t)
   assert.equal(stale.status, 412);
   assert.equal(stale.etag, saved.etag);
   assert.equal(stale.json.error, 'conflict');
-  // Without If-Match: 428. Weak tags never match. If-None-Match: * only creates.
+  // Without If-Match: 428. If-None-Match: * only creates.
   assert.equal((await put(full, lib, null)).status, 428);
-  assert.equal((await put(full, lib, `W/${saved.etag}`)).status, 412);
   assert.equal((await put(full, lib, null, { 'if-none-match': '*' })).status, 412);
   // Saving the same content again keeps the same ETag, so other devices aren't disturbed.
   assert.equal((await put(full, lib, saved.etag)).etag, saved.etag);
-  // A list of tags, or *, also matches.
+  // A list of tags, or *, also matches. So does our tag marked "weak" by a host that compressed the answer.
+  assert.equal((await put(full, lib, `W/${saved.etag}`)).status, 204);
   assert.equal((await put(full, lib, `"nope", ${saved.etag}`)).status, 204);
   // If-None-Match on GET saves downloading an unchanged Library.
   const notChanged = await get(full, { 'if-none-match': saved.etag });
@@ -69,12 +70,13 @@ test('GET, PUT with If-Match, and 412 when another device changed it', async (t)
   assert.equal(signedOut.status, 401);
 });
 
-test('If-Match parsing', () => {
-  assert.deepEqual(parseIfMatch('"abc"'), ['abc']);
-  assert.deepEqual(parseIfMatch('"a", "b"'), ['a', 'b']);
-  assert.deepEqual(parseIfMatch('*'), ['*']);
-  assert.equal(parseIfMatch(undefined), null);
-  assert.deepEqual(parseIfMatch('W/"abc"'), ['weak-or-bad:W/"abc"']);
+test('If-Match and If-None-Match parsing', () => {
+  assert.deepEqual(parseTags('"abc"'), ['abc']);
+  assert.deepEqual(parseTags('"a", "b"'), ['a', 'b']);
+  assert.deepEqual(parseTags('*'), ['*']);
+  assert.equal(parseTags(undefined), null);
+  assert.deepEqual(parseTags('W/"abc"'), ['abc'], 'we never send weak tags: a host on the way added the W/');
+  assert.deepEqual(parseTags('abc'), ['abc']);
 });
 
 test('two devices, one conflict: GET, merge, PUT again, and both end up the same', async (t) => {

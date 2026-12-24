@@ -21,7 +21,9 @@ module.exports = async (req, res) => {
     app = app || fromEnv(process.env, { background, log: (err) => console.error(err) }); // eslint-disable-line no-console
   } catch (err) {
     res.statusCode = 500;
-    return res.end(`Clubs are not set up yet: ${err.message}\n`);
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    return res.end(JSON.stringify({ error: 'not-set-up', message: `Clubs are not set up yet: ${err.message}` }));
   }
   return app.handle(req, res);
 };

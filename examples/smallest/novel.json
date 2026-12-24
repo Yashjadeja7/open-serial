@@ -1,0 +1,10 @@
+{
+  "spec": "1.0",
+  "kind": "novel",
+  "self": "https://my-novel.example/novel.json",
+  "title": "My Novel",
+  "rating": "all",
+  "entries": [
+    { "id": "one", "number": 1, "title": "Chapter One", "published": "2026-11-01T18:00:00Z", "access": "free", "content": "1.md" }
+  ]
+}

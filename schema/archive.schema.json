@@ -23,33 +23,17 @@
       "pattern": "^(https://|http://(localhost|127\\.0\\.0\\.1)([:/]|$))",
       "description": "The 'self' address of the novel file this archive belongs to."
     },
-    "private": {
-      "type": "boolean"
-    },
     "entries": {
       "type": "array",
       "items": {
-        "$ref": "novel.schema.json#/$defs/entry"
-      }
-    }
-  },
-  "if": {
-    "required": [
-      "private"
-    ],
-    "properties": {
-      "private": {
-        "const": true
-      }
-    }
-  },
-  "then": {},
-  "else": {
-    "properties": {
-      "entries": {
-        "items": {
-          "$ref": "novel.schema.json#/$defs/publicEntryRule"
-        }
+        "allOf": [
+          {
+            "$ref": "novel.schema.json#/$defs/entry"
+          },
+          {
+            "$ref": "novel.schema.json#/$defs/publicEntryRule"
+          }
+        ]
       }
     }
   }

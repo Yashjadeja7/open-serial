@@ -1,5 +1,5 @@
 'use strict';
-// Tracing marks (spec/7-identity-and-rights.md §5.2): give each reader a copy of a locked chapter with
+// Tracing marks (spec/5-monetization.md §9.2): give each reader a copy of a locked chapter with
 // tiny typographic differences, so a leaked copy can be traced back to the personal link it came from.
 //
 //   mark(text, { secret, reader, chapter, pairs })                     -> this reader's copy

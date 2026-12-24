@@ -75,6 +75,14 @@
     },
     "total": { "type": "integer", "minimum": 0, "description": "How many novels it lists." },
     "updated": { "$ref": "novel.schema.json#/$defs/datetime", "description": "When its list last changed." },
+    "report": {
+      "$ref": "novel.schema.json#/$defs/url",
+      "description": "Where anyone can report a listed novel: POST { novel, reason, note?, original?, contact? } (spec/8-discovery.md 10.3.3)."
+    },
+    "contact": {
+      "$ref": "novel.schema.json#/$defs/rightsContact",
+      "description": "How to reach the person who runs it: an https page or a mailto address."
+    },
     "sponsored": {
       "type": "boolean",
       "description": "true if any results can be paid placements (always labelled, §5.3)."

@@ -1,5 +1,5 @@
 'use strict';
-// Tracing marks (spec/7-identity-and-rights.md §5.2): per-reader copies, and finding who leaked one.
+// Tracing marks (spec/5-monetization.md §9.2): per-reader copies, and finding who leaked one.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');

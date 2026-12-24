@@ -221,7 +221,7 @@ export class Connect {
         }
       }
     }
-    await this.saveFlow(flow);
+    await Promise.all([this.saveFlow(flow), action === 'unlock' && flow.entry && this.host.analytics.unlockPage(ctx, novel, flow.entry)]);
     return redirect(ctx.res, 303, ctx.local(`/unlock?flow=${flow.id}`));
   }
 
@@ -404,6 +404,8 @@ export class Connect {
       }
       body += P.accountBox({ ...base, reader, purpose: 'Signing in keeps all your purchases together, lets you restore them on a new device, and lets you comment.' });
       body += P.currencyNav({ currencies, currency, local: ctx.local, flowId: flow.id });
+      // Said before anyone pays (9.2).
+      if (novel.settings.tracing && options.some((o) => o.button)) notes.push('Each copy carries small marks that lead back to its purchase, in case it’s shared. The story is the same for everybody.');
       body += `<div class="box"><h2>${flow.action === 'gift' ? 'Choose the gift' : 'Ways to get it'}</h2>${options.length ? options.map((o) => P.optionBlock(o, { ...base, currency })).join('') : '<p>Nothing can be bought here right now.</p>'}${notes.map((n) => `<p class="small">${h(n)}</p>`).join('')}</div>`;
       // Nothing to choose: the reader can't fix that here, so going back is error=failed (7.10).
       body += options.length ? cancel : P.cancelForm({ ...base, app: flow.client, failed: true });
@@ -509,7 +511,8 @@ export class Connect {
     }
     const what = opt.key === 'entry' ? { kind: 'entry', entry: flow.entry } : { kind: 'offer', offer: structuredClone(opt.offer), ...(opt.author ? { author: opt.offer.author } : {}) };
     if (what.offer) delete what.offer.author;
-    const sale = await this.host.sales.create({ site: ctx.site, novel, action: flow.action, what, currency: cur, amount, reader, flow: flow.id, adapter: this.host.adapter.name, title: opt.key === 'entry' ? entryLabel(novel.byId.get(flow.entry)) : opt.offer.title });
+    const on = flow.action === 'unlock' && novel.byId.get(flow.entry);
+    const sale = await this.host.sales.create({ site: ctx.site, novel, action: flow.action, what, currency: cur, amount, reader, flow: flow.id, adapter: this.host.adapter.name, title: opt.key === 'entry' ? entryLabel(novel.byId.get(flow.entry)) : opt.offer.title, began: on && on.access === 'locked' ? on.id : null });
     let checkout;
     try {
       checkout = await this.host.adapter.createCheckout({

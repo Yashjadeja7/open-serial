@@ -3,7 +3,7 @@
 // (spec 8-discovery.md 4.1: nothing in a request is trusted except the address).
 const { guardedGet } = require('../../provider/lib/net-guard');
 const { summarize, fold } = require('../../tools/lib/directory');
-const { verifySignatureFile, exampleKey } = require('../../tools/lib/integrity');
+const { verifySignatureFile, newKeysAccepted, exampleKey } = require('../../tools/lib/integrity');
 
 const NOVEL_KINDS = new Set(['novel', 'book']);
 const MAX_NOVEL = 6 * 1024 * 1024;
@@ -63,6 +63,25 @@ function novelReader({ allowLoopback = false, get = guardedGet } = {}) {
     }
   }
 
+  // Did the old seal itself say that the new one is the same author's (permanence 4.3)?
+  async function handover(n, oldKey) {
+    try {
+      const novel = parse((await file(n.address, MAX_NOVEL)).body);
+      for (const a of (novel.authors || []).slice(0, 5)) {
+        const at = a && a.profile && webAddress(a.profile, n.address);
+        if (!at) continue;
+        const res = await file(at, 1024 * 1024);
+        const sig = await file(`${at}.sig`, 32 * 1024).then((r) => parse(r.body), () => null);
+        if (!sig || typeof sig.key !== 'string' || typeof sig.signature !== 'string') continue;
+        const next = newKeysAccepted(res.bytes, sig, parse(res.body), { pinned: [oldKey] });
+        if (next.ok && next.keys.includes(n.key)) return true;
+      }
+    } catch {
+      /* it couldn't be checked, so it isn't a handover */
+    }
+    return false;
+  }
+
   // What to add when someone gives an address: a copy or an old address leads to the novel's own one,
   // so the same novel is never added twice under different addresses.
   async function find(given) {
@@ -120,7 +139,7 @@ function novelReader({ allowLoopback = false, get = guardedGet } = {}) {
     return { address, id: item.id || null, key, print, practice: key === exampleKey().publicKeyB64, item };
   }
 
-  return { read, find };
+  return { read, find, handover };
 }
 
 // The same title by the same name in the same language, however it's typed.

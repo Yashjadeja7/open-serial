@@ -1,0 +1,152 @@
+<!-- title: The spec -->
+<!-- description: The rules for web novels that belong to their writers: what they are, the smallest novel that works, three levels to build to, and every part. -->
+<!-- class: start -->
+<main id="main" tabindex="-1">
+
+<div class="hero">
+<h1>The rules for web novels that belong to their writers</h1>
+<p>Open Serial describes how a novel is kept as files, how any app can open and follow it, and how its writer is paid. Version {{version}}, {{versionDate}}. It is safe to build on: from here, changes only add things.</p>
+</div>
+
+<div class="doors">
+<section class="door door-write">
+<h2>I write</h2>
+<p>You never have to read a rule. The writing desk follows them for you.</p>
+<ul>
+<li><a href="{{desk}}">Start writing</a></li>
+<li><a href="{{root}}guides/copyright/">What is mine, and what if someone copies it</a></li>
+<li><a href="{{root}}guides/earning/">How I get paid</a></li>
+<li><a href="{{root}}guides/publish-from-your-site/">I already have a website</a></li>
+<li><a href="{{root}}check/">Check my novel</a></li>
+</ul>
+</section>
+<section class="door door-build">
+<h2>I'm building an app or website</h2>
+<p>A novel is one JSON file and some text files. Start with the smallest one.</p>
+<ul>
+<li><a href="#smallest">The smallest novel</a></li>
+<li><a href="{{root}}guides/build-a-reader/">A reading app in one page of code</a></li>
+<li><a href="#levels">Three levels to build to</a></li>
+<li><a href="#rules">All the rules</a></li>
+</ul>
+</section>
+<section class="door door-read">
+<h2>I'm curious</h2>
+<p>It works like podcasts: the writer puts files on a website, and any app can follow them.</p>
+<ul>
+<li><a href="#idea">The idea in one picture</a></li>
+<li><a href="#promises">What it promises</a></li>
+<li><a href="{{openSmallest}}">See a tiny novel open in an app</a></li>
+<li><a href="#standing">What works and what doesn't yet</a></li>
+</ul>
+</section>
+</div>
+
+<section class="band" id="idea">
+<div class="wide">
+<h2>The idea in one picture</h2>
+{{picture}}
+</div>
+</section>
+
+<section class="band" id="promises">
+<div class="wide">
+<h2>What it promises</h2>
+<p>Each promise is held up by a rule you can read.</p>
+<div class="facts">
+<div><h3>To writers</h3>
+<ul>
+<li>The story is yours, and publishing here signs nothing away. <a href="repo:spec/7-identity-and-rights.md#4">rights 4</a></li>
+<li>You can move to another address and keep your readers. <a href="repo:spec/1-core.md#13">core 13</a></li>
+<li>Readers pay you, not the app. <a href="repo:spec/5-monetization.md#7">buying 7</a></li>
+</ul></div>
+<div><h3>To readers</h3>
+<ul>
+<li>You can take your Library to any other app. <a href="repo:spec/3-readers.md#5">readers 5</a></li>
+<li>No app may tell a writer what you read without asking you first. <a href="repo:spec/3-readers.md#9">readers 9</a></li>
+<li>What you bought stays readable, in any app. <a href="repo:spec/5-monetization.md#8">buying 8</a></li>
+</ul></div>
+<div><h3>To builders</h3>
+<ul>
+<li>No permission, key or registration. <a href="repo:spec/README.md#you-need-less-than-you-think">overview</a></li>
+<li>A file that is valid today stays valid in every 1.x version. <a href="repo:spec/README.md#versions-and-extensions">versions</a></li>
+<li>Every rule has a number you can point at in a bug report.</li>
+</ul></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="smallest">
+<div class="wide">
+<h2>The smallest novel</h2>
+<p>These two files are a whole novel. They are online, on this website.</p>
+<div class="two">
+<figure><figcaption><a href="{{root}}smallest/novel.json">novel.json</a></figcaption>{{smallestJson}}</figure>
+<figure><figcaption><a href="{{root}}smallest/{{smallestChapterName}}">{{smallestChapterName}}</a></figcaption>{{smallestChapter}}</figure>
+</div>
+<p><a class="go" href="{{openSmallest}}">Open it in Serial Reader</a> <a href="{{root}}guides/publish-from-your-site/">Put one on your own website</a></p>
+</div>
+</section>
+
+<section class="band" id="levels">
+<div class="wide">
+<h2>Three levels to build to</h2>
+<p>Stop at any level and you still have something that works with everything else.</p>
+<div class="cols">
+<div>
+<h3>Reading apps</h3>
+<dl class="levels">
+<div><dt><a href="repo:spec/3-readers.md#1.1">Opens</a></dt><dd>Opens a link to a novel and shows every free chapter, safely. <a href="{{root}}guides/build-a-reader/">One page of code</a> does it.</dd></div>
+<div><dt><a href="repo:spec/3-readers.md#1.3">Keeps</a></dt><dd>Follows novels, remembers the place, works offline, and lets readers take their Library elsewhere.</dd></div>
+<div><dt><a href="repo:spec/3-readers.md#1.4">Unlocks</a></dt><dd>Lets readers sign in, buy, and read paid chapters.</dd></div>
+</dl>
+</div>
+<div>
+<h3>Websites with novels</h3>
+<dl class="levels">
+<div><dt>Files</dt><dd>Two plain files on any web host, <a href="#smallest">as above</a>.</dd></div>
+<div><dt>Sealed</dt><dd>The files are signed, so any copy can be checked and a move is safe.</dd></div>
+</dl>
+<p>Selling chapters, taking comments and counting need a server. Each of these works alone, with or without a seal.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="example">
+<div class="wide">
+<h2>A real novel file, piece by piece</h2>
+<p>The file is on the left, what each piece means on the right. Most of it is optional.</p>
+<details class="more"><summary>Show the whole file explained</summary>
+{{annotated}}
+</details>
+</div>
+</section>
+
+<section class="band" id="rules">
+<div class="wide">
+<h2>All the rules</h2>
+<p>Search them with the button at the top<span class="needs-keys"> or the <kbd>/</kbd> key</span>. In every part you can show only the hard rules, and tap a rule's number to copy a link to it.</p>
+<div class="cols">
+<div>{{parts}}</div>
+<div>{{around}}</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="standing">
+<div class="wide">
+<h2>What works and what doesn't yet</h2>
+{{standing}}
+<p>{{tests <strong># automatic tests</strong> check the files, the text, the servers and the examples, counted when this page was built.}} <a href="{{github}}/blob/main/interop/FINDINGS.md">What building it has turned up</a> and <a href="{{root}}guides/learnings/">what we changed because of it</a>.</p>
+</div>
+</section>
+
+<section class="band" id="help">
+<div class="wide">
+<h2>Something unclear?</h2>
+<p>If a rule can be read two ways, that is a mistake in the rule. <a href="{{github}}/issues/new">Tell us which one</a>, with its number. Files to test against: <a href="{{github}}/tree/main/examples">examples</a>, <a href="{{github}}/tree/main/tests/vectors">test vectors for chapter text</a> and <a href="{{root}}spec/files/">schemas for every file</a>.</p>
+</div>
+</section>
+
+</main>

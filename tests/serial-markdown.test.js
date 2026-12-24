@@ -10,6 +10,7 @@ const note = (s) => md.render(md.parseNote(s));
 // The cases live in tests/vectors/serial-markdown.json so apps in any language can reuse them.
 const VECTORS = require("./vectors/serial-markdown.json");
 for (const c of VECTORS.text) test(`text: ${c.name}`, () => assert.equal(html(c.input), c.html));
+for (const c of VECTORS.words) test(`words: ${c.name}`, () => assert.equal(md.stats(c.text).words, c.words));
 for (const c of VECTORS.notes) test(`notes: ${c.name}`, () => assert.equal(note(c.input), c.html));
 
 test('text: nesting deeper than 5 levels shows the extra markers as text', () => {
@@ -34,8 +35,8 @@ test('stats: scenes, paragraphs and words', () => {
 const lintCodes = (s) => md.lint(s).map((p) => `${p.level}:${p.message.split(' ').slice(0, 3).join(' ')}`);
 const LINT = [
   ['front-matter is an error', '---\ntitle: x\n---\nText', 'error'],
-  ['*** scene break is an error for writers', 'A\n\n***\n\nB', 'error'],
-  ['--- scene break is an error for writers', 'A\n\n---\n\nB', 'error'],
+  ['*** as a scene break is untidy, not wrong', 'A\n\n***\n\nB', 'warning'],
+  ['--- as a scene break is untidy, not wrong', 'A\n\n---\n\nB', 'warning'],
   ['image with full address is an error', '![x](https://e.example/a.png)', 'error'],
   ['image without alt is an error', '![](a.png)', 'error'],
   ['HTML is a warning', 'a <i>b</i>', 'warning'],

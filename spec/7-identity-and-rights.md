@@ -1,117 +1,97 @@
-# 7. Identity, privacy and rights
+# 7. Names, rights and AI
 
-Pen names and anonymity, what can reveal who you are, copyright and licensing, proving authorship, complaints, and piracy. Some of this is rules; much of it is honest guidance, because the law and the real world decide parts of it.
-
----
+A companion to the standard: a few fields that say what an author allows, and rules for tools and services that deal with pen names, licenses and copied stories. The guide for authors, with forms, costs and letters, is [Copyright and your seal](../docs/copyright.md). *(General information, not legal advice.)*
 
 ## 1. Who knows what
 
 | Who | Knows | Doesn't know |
 |---|---|---|
-| **Readers** | The author's pen name, profile and novels; that the same person controls them (verification, [core 8.2](1-core.md#8-author-profiles-one-author-many-books)) | The author's legal name, unless the author shares it |
-| **The author's host and payment service** | Who receives the money (payment services are legally required to know) | What readers do in their apps |
-| **The domain registrar** | Who owns the domain, unless the author uses registration privacy | Anything about readers |
-| **A reader's account provider** | What that reader follows and reads (private, [readers §9](3-readers.md#9-privacy)) | Who other readers are |
-| **Reader apps** | What the reader does in that app | Nothing is sent to others without permission ([readers 9.3](3-readers.md#9-privacy)) |
+| **Readers** | The author's pen name, profile and novels | The author's legal name |
+| **The author's host** | Who receives the money, and **which files are fetched**. A personal link ties that to one buyer. | What a reader does in their app |
+| **The payment service** | Who pays and who is paid (the law wants that) | What anyone reads |
+| **A reader's account provider** | What that reader follows and reads | Who other readers are |
+| **Reader apps** | What the reader does in that app | Nothing leaves without permission ([readers 9.3](3-readers.md#9-privacy)) |
+
+- **1.1 Hosts forget quickly.** A host MUST NOT use its logs to build a picture of what one person reads, and SHOULD delete or shorten network addresses in them within 30 days. Tracing a leaked chapter is the one exception ([monetization 9.2](5-monetization.md#9-leaks-and-tracing)).
 
 ---
 
 ## 2. Pen names and anonymity
 
-- **2.1** An author profile is a **pen name**. Nothing in Open Serial ever asks for a legal name, a face or a government ID.
-- **2.2** An author's identity in Open Serial is their **signing key**, not their legal identity. Pinned keys ([permanence 4.2](6-permanence.md#4-signatures-and-key-pinning)) let readers trust "this is the same author as before" without knowing who that is.
-- **2.3 Verified means "same person controls both", never "this is their real name".** Apps MUST NOT describe verification as proof of a real-world identity.
-- **2.4 Keeping pen names apart.** Someone who writes under several pen names and doesn't want them linked SHOULD use a separate profile, a separate signing key and, ideally, a separate host for each. A shared key, domain, payment account or profile link connects them.
-- **2.5 Things that can reveal an author.** Author tools SHOULD warn about these, and handle them where they can:
-
-| Can reveal | What to do |
-|---|---|
-| Domain ownership records | Use the registrar's privacy option, or a host's address instead of your own domain |
-| **Time zone** in release times (`+05:30`) | Release times MAY be written in UTC (`…Z`). Author tools SHOULD offer "hide my time zone". |
-| **Picture metadata** (camera, date, **GPS location**) | Author tools MUST remove metadata from pictures they publish (covers, avatars, chapter pictures, including pictures in locked chapters, which reach every paying reader) |
-| Profile fields (`location`, links to personal accounts) | All optional. Leave them out. |
-| The payment account | Readers never see it. Hosts MUST NOT reveal who receives payments. |
-| Writing style, posting habits | Beyond any file format. Worth knowing. |
-
-- **2.6 Anonymous earnings.** An author can earn without readers knowing who they are: the host pays them, and only the host and payment service know their identity. Fully anonymous earning isn't possible through regulated payment services, which must identify who they pay. That's the law, not a limit of this format.
-- **2.7 Retiring a pen name.** Stop publishing, set `gone` on the novels ([core 13.3](1-core.md#133-taking-down)), or move the profile with `moved_to`. Signatures made earlier stay valid, so old copies stay checkable.
-- **2.8 Planning ahead.** A signing key is the author's continuing identity. Authors SHOULD keep a backup of it somewhere a trusted person can reach, and SHOULD choose a license (§4.2) that says what may happen to their stories later. Otherwise nobody can publish signed updates or permanent copies on their behalf.
-
----
-
-## 3. Reader privacy (summary)
-
-Reader privacy rules live with the features they protect:
-
-- The Library is private, and not used for advertising ([readers §9](3-readers.md#9-privacy)).
-- No reading data goes to third parties without permission ([readers 9.3](3-readers.md#9-privacy)).
-- Pictures only come from the author's own host, so no tracking pictures ([text 5.3](2-text.md#5-pictures)).
-- Personal links stay secret and are never shared ([monetization §6](5-monetization.md#6-private-copies), [readers 10.1.2](3-readers.md#101-share-links)).
-- Popularity numbers are totals only, never below 10 readers, with an opt-out ([community 4.2](4-community.md#42-provider-totals)).
-- Library sync of personal links needs its own permission and is encrypted when stored ([readers 7.3](3-readers.md#7-library-sync)).
+- **2.1** An author profile is a pen name. Nothing in Open Serial asks for a legal name, a face or a government ID.
+- **2.3 "Verified" means the same person controls both** the novel and the profile ([core 8.2](1-core.md#8-author-profiles-one-author-many-books)). Apps MUST NOT describe it as a real-world identity.
+- **2.4** Someone with several pen names that shouldn't be linked needs a separate profile, seal and, ideally, host for each. A shared key, domain or payment account connects them. Tools SHOULD say so.
+- **2.5 Things that give an author away.** Tools MUST remove the hidden data in pictures they publish (camera, date, **GPS location**), also in pictures of locked chapters ([text 5.8](2-text.md#5-pictures) says how). They SHOULD offer release times in UTC, because `+05:30` says where someone lives, and SHOULD warn about domain ownership records and links to personal accounts. Hosts MUST NOT reveal who receives payments.
+- **2.6** An author can earn without readers knowing who they are, but not without the payment service knowing. That's the law, not a limit of this format.
+- **2.9** A service that publishes for authors ([publishing](9-publishing.md)) MUST NOT show an author's email address, or that two accounts belong together, to readers or in answers to reports, except where the law demands it.
 
 ---
 
 ## 4. Copyright and licensing
 
-- **4.1 Authors keep their copyright.** Nothing in Open Serial transfers rights. Hosts, apps and mirrors only do what is needed to store and show the work, and what the author's license allows.
-- **4.2 Saying what readers may do.** `rights` says it in the author's words. The optional `license` says it in a form apps understand:
+| | What it is | Where it comes from | What it can't do |
+|---|---|---|---|
+| **Copyright** | You own the words you wrote | The law, by itself, in most countries | It doesn't act by itself: you have to complain. |
+| **License** (`license`, `rights`) | What you allow others to do | You choose it in your writing tool | It stops nobody. It tells honest people the rules. |
+| **Seal** ([permanence](6-permanence.md)) | A stamp on your files that apps can check | Your writing tool makes it | It doesn't show who wrote the story. A thief can seal a copy too. |
 
-  ```json
-  "rights": "© 2026 Tamsin Vale. Licensed CC BY 4.0.",
-  "license": { "id": "CC-BY-4.0" },
-  "rights_contact": "https://tamsinvale.example/rights"
-  ```
+```json
+"rights": "© 2026 Tamsin Vale. Licensed CC BY 4.0.",
+"license": { "id": "CC-BY-4.0" },
+"rights_contact": "https://tamsinvale.example/rights"
+```
 
-  `license.id` is `all-rights-reserved`, a standard license identifier (for example `CC-BY-4.0`, `CC-BY-NC-4.0`, `CC-BY-SA-4.0`, `CC-BY-NC-ND-4.0`, `CC0-1.0`), or `custom` with a `url` to the terms. Apps SHOULD show a plain summary ("You may share this with credit, but not sell it"). Apps that don't recognise an id show `rights` instead.
-- **4.3 Permanent copies are a separate permission.** `copies.allowed` ([permanence 5.1](6-permanence.md#51-permission-and-places)) permits exact copies of the public files. The license governs everything else, such as translations, adaptations and selling.
-- **4.4 Proving authorship.** Open Serial gives an author three kinds of evidence:
-  - signatures by a pinned key ([permanence §4](6-permanence.md#4-signatures-and-key-pinning));
-  - first release dates, kept by apps, mirrors and archives;
-  - the chain of edit fingerprints ([permanence §6](6-permanence.md#6-edit-history)).
-
-  None of these is a legal ruling, but together they are strong evidence. For an independent "this text existed on this date" proof, authors can use a public timestamping service as an [extension](README.md#built-to-last-versions-and-extensions).
-- **4.5 Copyright complaints.** `rights_contact` (an `https` page or a `mailto:` address, on the novel or the author profile) is where rights holders send complaints or permission requests.
-  - Hosts follow the law where they operate (for example notice-and-takedown).
-  - Apps and directories MAY hide a novel after a complaint they find valid. They SHOULD tell readers why, and SHOULD let the author respond.
-  - This spec doesn't judge disputes: courts and hosts do.
-- **4.6 Stolen novels posing as originals.** If someone republishes a novel as their own, the original author usually has the earlier signed version and the earlier release dates. Directories SHOULD prefer the earliest signed version when they find the same text twice, and MAY detect copies by comparing text fingerprints.
-- **4.7 Fan fiction and other derived works** SHOULD credit the original with `related` and `"rel": "based-on"`, and are only allowed where the original's license or its author permits.
+- **4.1** Authors keep their copyright. Nothing in Open Serial transfers, grants or registers rights.
+- **4.2** `rights` says in the author's words what readers may do. `license.id` says it for apps: `all-rights-reserved`, a standard identifier ([SPDX](https://spdx.org/licenses/): `CC-BY-4.0`, `CC-BY-NC-4.0`, `CC0-1.0`…), or `custom` with a `url`. Apps SHOULD show a plain summary ("You may share this with credit, but not sell it"), and `rights` for an id they don't know.
+- **4.2.1 No license means "ask first".** If both are missing, apps MUST NOT suggest that anything is allowed.
+- **4.2.2** Whoever got a copy under a Creative Commons license may go on using it that way for good. Tools MUST say this before an author picks one.
+- **4.3** `copies.allowed` ([permanence 5.1](6-permanence.md#51-permission-and-places)) is a separate permission for exact copies.
+- **4.4 Who was first?** Seals, release dates and edit histories are all made by the author's own tool. A thief's tool can make them too, with any date. Only a date that **somebody else** kept says something: a list that wrote down when it first saw the novel ([discovery 10.3.4](8-discovery.md#103-one-place-per-novel)), an email to an editor, a copyright register. Even then, only a court decides.
+- **4.5** `rights_contact` (an `https` page or `mailto:`, on the novel or the profile) is where rights holders write. It's public: tools MUST say so, and SHOULD advise pen names against a personal address. If the file itself is the stolen copy, it reaches the thief. So apps that show it SHOULD also show how to report the story to them, or to the list they found it in.
+- **4.6 The same text twice.** Lists and hosts MUST NOT decide by the dates in the files. They compare when **they** first saw each one, and let a **person** decide. Until then the later one waits ([discovery 10.3](8-discovery.md#103-one-place-per-novel)).
+- **4.6.1 A changed seal means "needs a look".** If a listed novel suddenly has another seal that the old one didn't approve ([permanence 4.2](6-permanence.md#4-signatures-and-key-pinning)), the service asks a person. It neither drops the novel nor accepts the new seal silently. *Why:* it's either an author who lost their key or a thief, and a program can't tell which.
+- **4.7** Fan fiction and other derived works SHOULD name the original with `related` and `"rel": "based-on"`, and need its author's permission.
 
 ---
 
-## 5. Piracy
+## 5. No copy protection
 
-### 5.1 The model
+Apps MUST NOT stop readers from using screen readers, read-aloud, text size or offline reading for chapters they have access to. Open Serial has no DRM, on purpose: it mostly punishes readers who paid, and readers with disabilities, while pirates remove it anyway. What it has instead: early access, tracing marks and links that can be revoked ([monetization §9](5-monetization.md#9-leaks-and-tracing)).
 
-Piracy can't be fully stopped, and pretending otherwise hurts honest readers. Open Serial's approach ([monetization §9](5-monetization.md#9-leaks-and-tracing)):
+---
 
-1. **Old chapters spread freely.** That's marketing, and it costs the author nothing.
-2. **Money comes from early access**, delivered only through personal links after payment.
-3. **Leaks can be traced** to a personal link (§5.2) and **revoked** (§5.3).
+## 6. AI: what the author allows, and how it was made
 
-### 5.2 Tracing marks
+```json
+"ai": { "training": false, "answers": false, "translate": true, "summarize": false },
+"made": { "text": "human", "cover": "ai-assisted", "note": "Written by hand. The cover began as an AI sketch." }
+```
 
-A host can make each reader's copy of a locked chapter very slightly different, invisible in normal reading, so a leaked copy reveals which personal link it came from. The reference implementation is [`tools/lib/tracing.js`](../tools/lib/tracing.js) (tests in `tests/tracing.test.js`):
+| `ai` | The question to the author |
+|---|---|
+| `training` | May someone teach an AI model with your text? |
+| `answers` | May an AI product use your text to answer other people's questions? |
+| `translate` | May a reading app translate it for its reader? |
+| `summarize` | May a reading app sum it up for its reader ("What happened so far?")? |
 
-- It changes only **typographic choices** that don't change meaning: straight or curly apostrophes, `...` or `…`, and author-approved word pairs (like `toward`/`towards`).
-- Which choice is made at each spot comes from the host's **secret** plus the reader's personal-link secret, so nobody else can predict or forge it.
-- Given a leaked text, even a partial excerpt, it ranks the personal links by how well they match, with a measure of confidence.
-- Formatting, scenes and picture lines are untouched, and the text still reads the same.
+- **6.1.1** Each is `true`, `false` or missing. **Missing means "the author hasn't said". Nobody may read it as yes.**
+- **6.1.2** Services that read novels MUST respect a `false`. Reading apps MUST NOT offer a `translate` or `summarize` that sends the text to an AI service when the author said no.
+- **6.1.3 Never covered:** screen readers, read-aloud, large text, looking up a word, and anything else a person needs to read at all.
+- **6.1.5** It's a wish, and doesn't take back what a license already gave away. Tools SHOULD point that out when an author chooses both.
+- **6.1.6** Programs that collect the web read `robots.txt`, not novel files. Tools SHOULD write the same wish there too, where they can. (Being found in search is a separate matter: [discovery 10.4](8-discovery.md#104-authors-who-dont-want-to-be-listed).)
+- **6.2.1** In `made`, `text`, `cover` and `translation` each say `human`, `ai-assisted` (people made it, with help from AI in the wording or the picture) or `ai` (mostly made by AI). Checking the spelling isn't "assisted".
+- **6.2.2** It's the author's word. Apps show it as **"The author says: written by a person"**, never as checked or as proof, and MUST NOT fill it in from a detector. *Why:* AI detectors are often wrong, and a wrong label can ruin an honest writer.
 
-**How much text it needs:** each mark carries one bit, so a confident answer needs a dozen or more marks in the leaked text. A typical 2,000-word chapter has several dozen (dialogue helps), so even a third of it is usually enough; very short chapters or tiny excerpts are reported as "can't tell" rather than risk a wrong accusation. Author-approved word pairs add more marks.
+**Honest limit:** this blocks nobody. It makes the author's wish clear where honest companies look, so nobody can say later that they didn't know.
 
-**Honest limits:** someone who retypes everything, or runs the text through a tool that normalises every apostrophe, ellipsis and word choice, removes the marks. Two leakers who combine their copies blur them. Tracing deters casual leaking; it isn't proof against a determined attacker.
+---
 
-### 5.3 When a leak is found
+## 7. When somebody copies a story
 
-1. Identify the personal link with the tracing tool.
-2. **Revoke** it: the host answers `401`, `403` or `410` ([monetization 9.1](5-monetization.md#9-leaks-and-tracing)).
-3. A reader whose link was stolen (not leaked on purpose) can **restore** access with a new link ([monetization 7.6](5-monetization.md#7-the-connect-flow)).
-4. Further steps (warnings, refunds, legal action) are the host's and author's choice.
+Open Serial can't take a page down: it's a set of rules for files, not an office. But every copy sits somewhere, and somebody runs that place. An author contacts, in this order: whoever runs the list or site, the company that hosts it, the search engines, a lawyer. [The guide](../docs/copyright.md#someone-copied-my-story) goes through it step by step. What software has to do:
 
-### 5.4 No DRM
-
-Open Serial deliberately has **no copy-prevention technology** (DRM). Apps MUST NOT add restrictions that stop readers from using screen readers, read-aloud, text size or offline reading for chapters they have access to.
-
-*Why:* DRM mostly punishes paying readers and readers with disabilities, while pirates remove it anyway. Early access, tracing and revocation protect income without taking anything away from honest readers.
+- **7.1** Lists, directories, hosts and services that show other people's stories MUST have a way to report one: no account needed, with a reason, and it reaches a person.
+- **7.2** They SHOULD name a contact address, and say what happens next and how long it takes.
+- **7.3** The person whose story is reported gets to answer, except where the law says it must go at once.
+- **7.4** Writing tools SHOULD offer "Someone copied my story": the steps, and a letter with the title, the address and the dates filled in. A tool MUST NOT send such letters by itself. *Why:* a false notice can cost its sender money, so a person has to stand behind it.
+- **7.5** A notice usually needs a real name, and often reaches the copier. Tools MUST warn authors with a pen name before they send one.

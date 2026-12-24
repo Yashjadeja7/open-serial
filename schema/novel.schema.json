@@ -31,13 +31,10 @@
     "moved_to": {
       "$ref": "#/$defs/url"
     },
-    "moved_from": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/url"
-      }
+    "unlisted": {
+      "const": true,
+      "description": "The author asks not to be listed: clubs, catalogs and directories leave this novel out. People with the link can still read it (spec/8-discovery.md §10.4)."
     },
-    "unlisted": { "const": true, "description": "The author asks not to be listed: clubs, catalogs and directories leave this novel out. People with the link can still read it (spec/8-discovery.md §10.4)." },
     "gone": {
       "const": true
     },
@@ -132,6 +129,52 @@
     "rights_contact": {
       "$ref": "#/$defs/rightsContact"
     },
+    "ai": {
+      "type": "object",
+      "description": "What the author allows AI services to do with this novel (spec/7-identity-and-rights.md §6). A missing one means the author hasn't said, which is not a yes. Unknown names are ignored.",
+      "properties": {
+        "training": {
+          "type": "boolean",
+          "description": "Teaching or tuning a model with this text."
+        },
+        "answers": {
+          "type": "boolean",
+          "description": "Using this text to answer other people's questions in an AI product."
+        },
+        "translate": {
+          "type": "boolean",
+          "description": "A reading app translating it for its reader."
+        },
+        "summarize": {
+          "type": "boolean",
+          "description": "A reading app summarising it for its reader."
+        }
+      }
+    },
+    "made": {
+      "type": "object",
+      "description": "Who or what made it, in the author's own word (spec/7-identity-and-rights.md §6). Apps show it as 'The author says'; it is never proof.",
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/madeBy"
+        },
+        "cover": {
+          "$ref": "#/$defs/madeBy"
+        },
+        "translation": {
+          "$ref": "#/$defs/madeBy"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      }
+    },
+    "proof": {
+      "$ref": "#/$defs/proof",
+      "description": "A draft, not part of 1.0: spec/drafts.md D3."
+    },
     "glossary": {
       "$ref": "#/$defs/link"
     },
@@ -186,8 +229,118 @@
         }
       }
     },
+    "signals": {
+      "type": "object",
+      "required": [
+        "api"
+      ],
+      "properties": {
+        "api": {
+          "$ref": "#/$defs/url",
+          "pattern": "^[^?#]+$",
+          "description": "The same address for every reader: no query and no # part."
+        }
+      },
+      "description": "A draft, not part of 1.0: spec/drafts.md D1."
+    },
+    "campaigns": {
+      "type": "array",
+      "description": "The tags apps may count in links to this novel, like ?from=newsletter (spec/4-community.md §6). Everyone can see this list.",
+      "maxItems": 50,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/campaign"
+      }
+    },
+    "upcoming": {
+      "type": "array",
+      "description": "Chapters promised for later, soonest first (spec/1-core.md §3.7). A promise, not a chapter: never the text or a summary.",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "required": [
+          "published"
+        ],
+        "properties": {
+          "published": {
+            "$ref": "#/$defs/datetime",
+            "description": "When it's planned to come out."
+          },
+          "id": {
+            "$ref": "#/$defs/id",
+            "description": "The id the entry will have."
+          },
+          "type": {
+            "$ref": "#/$defs/word",
+            "description": "Known: chapter (default), extra, notice. Unknown: don't show it."
+          },
+          "number": {
+            "type": "number",
+            "minimum": 0
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "access": {
+            "$ref": "#/$defs/word",
+            "description": "What it will be at first. Known: free, locked. Unknown: say nothing about it."
+          }
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "content"
+              ]
+            },
+            {
+              "required": [
+                "content_hash"
+              ]
+            },
+            {
+              "required": [
+                "summary"
+              ]
+            },
+            {
+              "required": [
+                "extras"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "schedule": {
+      "type": "object",
+      "description": "How often new chapters usually come out (spec/1-core.md §3.7).",
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "In the author's words, like 'Every Sunday, 6 pm India time'."
+        },
+        "pause_until": {
+          "$ref": "#/$defs/datetime",
+          "description": "The author is taking a break until then."
+        }
+      }
+    },
     "push": {
-      "$ref": "#/$defs/url"
+      "$ref": "#/$defs/url",
+      "description": "A draft, not part of 1.0: spec/drafts.md D6."
     },
     "original": {
       "$ref": "#/$defs/languageLink"
@@ -293,12 +446,28 @@
             },
             "until": {
               "$ref": "#/$defs/datetime"
+            },
+            "renews": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time",
+              "description": "When it will be paid again. null: it won't renew and simply ends at until. Missing: the host doesn't say."
             }
           }
         },
         "wait_until": {
           "$ref": "#/$defs/datetime",
           "description": "When this reader can next use a wait offer."
+        },
+        "refunded": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "description": "Entries this reader owned until the purchase was paid back. Apps remove their offline copies of these, and of no other owned entry."
         }
       }
     },
@@ -545,7 +714,7 @@
     },
     "connect": {
       "type": "object",
-      "description": "The host's sign-in and unlock endpoints (spec/5-monetization.md §6).",
+      "description": "The host's sign-in and unlock endpoints (spec/5-monetization.md §7).",
       "required": [
         "page",
         "token"
@@ -556,6 +725,10 @@
         },
         "token": {
           "$ref": "#/$defs/url"
+        },
+        "manage": {
+          "$ref": "#/$defs/url",
+          "description": "The page where a reader sees, changes and cancels what they pay for. On the same host as page."
         }
       }
     },
@@ -583,7 +756,7 @@
       ]
     },
     "publicEntryRule": {
-      "description": "Public files never contain drafts (core 3.6.2) or entries kept only for their owners (monetization 6.9), and never link to locked text.",
+      "description": "What an entry in a public file needs, and what it never has: drafts (core 3.6.2), entries kept only for their owners (monetization 6.9), marks of ownership, or a link to locked text.",
       "not": {
         "anyOf": [
           {
@@ -599,6 +772,11 @@
           {
             "required": [
               "removed"
+            ]
+          },
+          {
+            "required": [
+              "owned"
             ]
           }
         ]
@@ -616,7 +794,29 @@
             "content"
           ]
         }
-      }
+      },
+      "required": [
+        "title",
+        "published",
+        "access"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "number"
+          ]
+        },
+        {
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "notice"
+            }
+          }
+        }
+      ]
     },
     "price": {
       "type": "array",
@@ -856,10 +1056,7 @@
     "entry": {
       "type": "object",
       "required": [
-        "id",
-        "title",
-        "published",
-        "access"
+        "id"
       ],
       "properties": {
         "id": {
@@ -926,6 +1123,10 @@
           "const": true,
           "description": "Only in a private copy: the author removed this entry from the novel, and it's kept here because this reader owns it (monetization 6.9). Never in public files."
         },
+        "owned": {
+          "const": true,
+          "description": "Only in a private copy: this reader bought this entry outright and keeps it (monetization §8). Without it, the entry is borrowed: open while a subscription, pass or wait offer lasts."
+        },
         "access": {
           "$ref": "#/$defs/word",
           "description": "Known: free, locked. Unknown: treat as locked, with no way to unlock."
@@ -945,6 +1146,13 @@
         },
         "content_hash": {
           "$ref": "#/$defs/hash"
+        },
+        "page": {
+          "$ref": "#/$defs/url",
+          "description": "This entry as an ordinary web page. A locked entry with a page and no price or offer is read there, on the author's own website (monetization 2.3)."
+        },
+        "proof": {
+          "$ref": "#/$defs/proof"
         },
         "word_count": {
           "type": "integer",
@@ -983,11 +1191,6 @@
                 "number"
               ]
             }
-          },
-          "else": {
-            "required": [
-              "number"
-            ]
           }
         },
         {
@@ -1193,6 +1396,51 @@
       "format": "uri",
       "pattern": "^(https://|mailto:)",
       "description": "Where to send copyright complaints or permission requests."
+    },
+    "campaign": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,31}$"
+    },
+    "madeBy": {
+      "$ref": "#/$defs/word",
+      "description": "Known: human, ai-assisted, ai. Unknown: show nothing."
+    },
+    "proof": {
+      "type": "array",
+      "description": "Dated receipts from someone other than the author (spec/drafts.md D3). They show the file existed by then, not who wrote it.",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "of",
+          "url"
+        ],
+        "properties": {
+          "type": {
+            "$ref": "#/$defs/word",
+            "description": "Known: rfc3161, opentimestamps. Unknown: show the link, say nothing about it."
+          },
+          "of": {
+            "$ref": "#/$defs/hash",
+            "description": "The fingerprint of the file the receipt is about. Never this novel file's own."
+          },
+          "url": {
+            "$ref": "#/$defs/link",
+            "description": "The receipt itself."
+          },
+          "by": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Who gave the receipt."
+          },
+          "at": {
+            "$ref": "#/$defs/datetime",
+            "description": "The date on it."
+          }
+        }
+      }
     }
   }
 }

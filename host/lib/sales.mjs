@@ -1,4 +1,4 @@
-// Sales and what they give (monetization §2, §8, §11, §12).
+// Sales and what they give (monetization §2, §8, §11).
 //
 // A sale is created when a reader picks a way to pay, and becomes "paid" when the payment adapter
 // confirms it. Paying creates grants (what the reader may open) on the reader's personal link, or
@@ -20,8 +20,9 @@ import offers from '../../tools/lib/offers.js';
 const { offerUnlocks } = offers;
 
 export class Sales {
-  constructor({ store, links, accounts, now, hostSecret, config, catalogs = new Map() }) {
+  constructor({ store, links, accounts, now, hostSecret, config, catalogs = new Map(), analytics = null }) {
     this.catalogs = catalogs; // site origin -> Catalog, to keep owned chapters when they are bought
+    this.analytics = analytics; // counts which chapter's unlock page sales began on
     this.store = store;
     this.links = links;
     this.accounts = accounts;
@@ -49,7 +50,9 @@ export class Sales {
   }
 
   // A new unpaid sale. what: { kind: 'entry', entry } or { kind: 'offer', offer (a copy), author? }.
-  async create({ site, novel, action, what, currency, amount, reader, flow, adapter, title }) {
+  // began: the locked chapter whose unlock page it began on. It stays only until the sale is paid or
+  // fails, then goes into a total: a buyer's record doesn't say where in the story they were.
+  async create({ site, novel, action, what, currency, amount, reader, flow, adapter, title, began = null }) {
     const f = feeFor(amount, currency, this.config.fees);
     const sale = {
       id: `sl_${randomSecret(12)}`,
@@ -72,6 +75,7 @@ export class Sales {
       adapter,
       created: iso(this.now()),
     };
+    if (began) sale.began = began;
     await this.store.put(`sale:${sale.id}`, sale);
     return sale;
   }
@@ -109,9 +113,13 @@ export class Sales {
 
   // Mark a sale paid and give what it bought. Returns the sale (with sale.result for the connect flow).
   async complete(saleId, { site, novel, paymentId, fee } = {}) {
+    let began = null;
     let sale = await this.store.update(`sale:${saleId}`, (s) => {
+      began = null;
       if (!s || s.status === 'paid' || s.status === 'refunded') return undefined;
       s.status = 'paid';
+      began = s.began || null;
+      delete s.began;
       s.paid_at = iso(this.now());
       if (paymentId) s.payment_id = paymentId;
       if (fee !== undefined && Number.isInteger(fee) && fee >= 0) {
@@ -123,6 +131,7 @@ export class Sales {
       return s;
     });
     if (!sale || sale.status !== 'paid') return sale;
+    if (began && this.analytics) await this.analytics.saleBegan(sale.novel, began);
     if (sale.payment_id) await this.store.put(`spay:${sha256(sale.payment_id)}`, sale.id);
     if (sale.granted) return sale;
 
@@ -168,7 +177,7 @@ export class Sales {
   }
 
   async fail(saleId, reason) {
-    return this.store.update(`sale:${saleId}`, (s) => (s && s.status === 'pending' ? { ...s, status: 'failed', failure: String(reason || '').slice(0, 200) } : undefined));
+    return this.store.update(`sale:${saleId}`, (s) => (s && s.status === 'pending' ? { ...s, status: 'failed', failure: String(reason || '').slice(0, 200), began: undefined } : undefined));
   }
 
   // Refund or chargeback (§8): the purchase's entries leave the private copy. A refunded gift stops

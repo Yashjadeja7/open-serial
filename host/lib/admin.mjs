@@ -2,7 +2,8 @@
 // "Authorization: Bearer <admin token>" (the token whose sha256 is in the configuration).
 // Everything is about the site the request is sent to; ?novel=<public address> narrows to one novel.
 //
-//   GET  /admin/api/overview                       novels, locked chapters with no text, store, adapter
+//   GET  /admin/api/overview                       novels, locked chapters with no text, store, adapter,
+//                                                  and where each novel's analytics are
 //   GET  /admin/api/sales?novel=&status=           every sale: amount, fee, net, revenue split
 //   GET  /admin/api/sales/totals?novel=&by=day|month|offer
 //   POST /admin/api/sales/{id}/refund   { reason } refund through the payment service; access is removed
@@ -26,8 +27,9 @@ export class Admin {
     this.host = host;
   }
 
-  authorize(ctx) {
-    const hashes = [this.host.config.adminTokenHash, ctx.site.adminTokenHash].filter(Boolean);
+  // numbers: also accept the key that can only read the author's numbers (community 7.1.1a).
+  authorize(ctx, { numbers = false } = {}) {
+    const hashes = [this.host.config.adminTokenHash, ctx.site.adminTokenHash, ...(numbers ? [this.host.config.numbersTokenHash, ctx.site.numbersTokenHash] : [])].filter(Boolean);
     if (!hashes.length) throw new HttpError(404, 'not_found', 'The admin API is off: set an admin token in the configuration.');
     const token = bearer(ctx.req);
     if (!token || !hashes.some((h) => safeEqual(sha256(token), h))) throw new HttpError(401, 'invalid_token', 'Send the admin token as "Authorization: Bearer <token>".');
@@ -96,6 +98,7 @@ export class Admin {
         locked_without_text: locked.filter((e) => !ctx.catalog.hasLockedText(n, e.id)).map((e) => e.id),
         comments_api: `${ctx.site.origin}${n.dir}api/comments`,
         connect: { page: `${ctx.site.origin}/unlock`, token: `${ctx.site.origin}/unlock/token` },
+        analytics: { url: ctx.absLocal(this.host.analytics.pathOf(n)), since: await this.host.analytics.beganFor(n) },
       });
     }
     return { site: ctx.site.origin, novels, store: this.host.store.kind, payments: { adapter: this.host.adapter.name, live: this.host.adapter.live, untested: Boolean(this.host.adapter.untested) }, fees: this.host.config.fees };
@@ -276,18 +279,21 @@ export class Admin {
   }
 
   // Author-reported numbers (community 4.3), ready to copy into the novel file's "reported".
+  // Views are visits to the novel's page, downloads are chapter opens, both as in the author's
+  // analytics. "cnt:" holds the totals per day that older versions of this host counted.
   async reported(ctx) {
     const novel = this.novelParam(ctx, null, { required: true });
     const nk = novelKey(novel.self);
     const counters = await this.host.store.list(`cnt:${nk}:`);
-    let views = 0;
-    let downloads = 0;
-    let since = null;
+    const counted = await this.host.analytics.soFar(novel);
+    let views = counted.visits;
+    let downloads = counted.opens;
+    let since = counted.since;
     for (const { key, value } of counters) {
       const [, , day, what] = key.split(':');
       if (what === 'views') views += Number(value) || 0;
       if (what === 'downloads') downloads += Number(value) || 0;
-      if (!since || day < since) since = day;
+      if (day < since) since = day;
     }
     const sales = (await this.all('sale:', ctx, novel)).filter((s) => s.status === 'paid' && s.novel === novel.self);
     const supporters = new Set(sales.map((s) => s.reader || s.link).filter(Boolean)).size;
@@ -302,7 +308,7 @@ export class Admin {
       comments: comments.filter((c) => !c.deleted && !c.hidden).length,
       likes: comments.reduce((t, c) => t + (c.likes || []).length, 0),
     };
-    if (since) out.since = `${since}T00:00:00Z`;
+    out.since = `${since}T00:00:00Z`;
     out.updated = iso(this.host.now());
     return out;
   }

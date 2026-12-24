@@ -135,7 +135,7 @@ test('1. the author publishes a novel with locked chapters; the host serves it a
   }
   const loaded = await w.load(NOVEL);
   assert.equal(loaded.error, undefined, JSON.stringify(loaded));
-  assert.equal(loaded.signature.state, 'verified', 'signature checked through the host');
+  assert.equal(loaded.signature.state, 'first', 'signature checked through the host');
   // The author app wrote the host's addresses and the locked chapters for it.
   assert.deepEqual(loaded.data.connect, { page: 'https://vell.example/unlock', token: 'https://vell.example/unlock/token' });
   assert.deepEqual(loaded.data.comments, { api: 'https://vell.example/api/comments' });

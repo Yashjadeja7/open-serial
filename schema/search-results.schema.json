@@ -111,6 +111,10 @@
           "has_early_access": {
             "type": "boolean"
           },
+          "first_seen": {
+            "$ref": "novel.schema.json#/$defs/datetime",
+            "description": "When this list first had the novel, by its own clock. A date kept by somebody other than the author; it doesn't show who wrote the story (spec/8-discovery.md 10.3.4)."
+          },
           "followers": {
             "type": "integer",
             "minimum": 0,

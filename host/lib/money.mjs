@@ -1,4 +1,4 @@
-// Prices, sales, fees and revenue splits (monetization §4, §11, §12).
+// Prices, sales, fees and revenue splits (monetization §4, §11).
 // Amounts are whole numbers in the smallest unit (paise, cents), as in the novel file.
 
 import offers from '../../tools/lib/offers.js';
@@ -13,7 +13,7 @@ export function currentAmount(p, now) {
 }
 
 // The real-money ways to pay from a price list, with their amount right now. Coins need a wallet
-// (monetization §10), which this host doesn't run, so coin prices are left out here.
+// (drafts D5), which this host doesn't run, so coin prices are left out here.
 export function moneyPrices(price, now) {
   return (price || [])
     .filter((p) => p && /^[A-Z]{3}$/.test(p.currency) && Number.isInteger(p.amount) && p.amount > 0)

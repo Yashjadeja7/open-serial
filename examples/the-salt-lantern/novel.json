@@ -35,6 +35,17 @@
     "id": "CC-BY-4.0"
   },
   "rights_contact": "https://tamsinvale.example/rights",
+  "ai": {
+    "training": false,
+    "answers": false,
+    "translate": true,
+    "summarize": false
+  },
+  "made": {
+    "text": "human",
+    "cover": "human",
+    "note": "Written by hand, one Sunday at a time."
+  },
   "glossary": "glossary.json",
   "comments": {
     "page": "https://saltlantern.example/discuss",
@@ -51,6 +62,13 @@
     "since": "2026-11-01T00:00:00+05:30",
     "updated": "2026-11-23T10:00:00+05:30"
   },
+  "signals": {
+    "api": "https://saltlantern.example/api/signals"
+  },
+  "campaigns": [
+    "ad-nov",
+    "newsletter"
+  ],
   "push": "https://hub.example/",
   "translations": [
     {
@@ -93,7 +111,8 @@
   ],
   "connect": {
     "page": "https://saltlantern.example/unlock",
-    "token": "https://saltlantern.example/unlock/token"
+    "token": "https://saltlantern.example/unlock/token",
+    "manage": "https://saltlantern.example/account"
   },
   "offers": [
     {
@@ -219,7 +238,23 @@
       ]
     }
   ],
-  "updated": "2026-11-23T10:00:00+05:30",
+  "updated": "2026-11-23T11:00:00+05:30",
+  "schedule": {
+    "text": "Every Sunday, 6 pm India time"
+  },
+  "upcoming": [
+    {
+      "published": "2026-11-29T18:00:00+05:30",
+      "id": "under-the-marsh",
+      "number": 5,
+      "title": "Under the Marsh",
+      "access": "locked"
+    },
+    {
+      "published": "2026-12-06T18:00:00+05:30",
+      "number": 6
+    }
+  ],
   "total_entries": 6,
   "archives": [
     {
@@ -265,7 +300,16 @@
         "number": 2,
         "note": "Fixed two typos."
       },
-      "content_hash": "sha256-RZ2d0C98lv+bTn/ibTtl9i+dRedvB31sO0ew58vMM3Y="
+      "content_hash": "sha256-RZ2d0C98lv+bTn/ibTtl9i+dRedvB31sO0ew58vMM3Y=",
+      "proof": [
+        {
+          "type": "rfc3161",
+          "of": "sha256-RZ2d0C98lv+bTn/ibTtl9i+dRedvB31sO0ew58vMM3Y=",
+          "url": "https://stamps.example/receipts/8c1f.tsr",
+          "by": "Example Timestamp Service",
+          "at": "2026-11-16T08:55:00+05:30"
+        }
+      ]
     },
     {
       "id": "ilse-at-22",

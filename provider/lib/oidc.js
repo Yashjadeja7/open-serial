@@ -8,9 +8,9 @@ const { redirectAllowed, cspSourceFor } = require('./client-info');
 const accounts = require('./accounts');
 const pages = require('./pages');
 
-const SCOPES = ['openid', 'profile', 'openserial:library', 'openserial:library-private', 'openserial:reviews'];
+const SCOPES = ['openid', 'profile', 'openserial:library', 'openserial:library-private', 'openserial:reviews', 'openserial:desk', 'openserial:publish'];
 const PKCE_VALUE = /^[A-Za-z0-9\-._~]{43,128}$/;
-const REQUEST_SECONDS = 600;
+const REQUEST_SECONDS = 1800; // time enough to sign up and put the recovery code somewhere safe
 
 // ---------- discovery ----------
 
@@ -18,6 +18,7 @@ function providerInfo(cfg) {
   return {
     spec: '1.0', kind: 'account-provider', name: cfg.name, issuer: cfg.issuer,
     library: `${cfg.issuer}/api/library`, reviews: `${cfg.issuer}/api/reviews`, stats: `${cfg.issuer}/api/stats`,
+    desk: `${cfg.issuer}/api/desk`, publish: `${cfg.issuer}/api/publish`,
   };
 }
 
@@ -40,7 +41,7 @@ function openidConfiguration(cfg, signer) {
     revocation_endpoint_auth_methods_supported: ['none'],
     code_challenge_methods_supported: ['S256'],
     claims_supported: ['sub', 'iss', 'aud', 'exp', 'iat', 'auth_time', 'nonce', 'name', 'picture'],
-    prompt_values_supported: ['none', 'login', 'consent'],
+    prompt_values_supported: ['none', 'login', 'consent', 'create'],
     authorization_response_iss_parameter_supported: true,
     client_id_metadata_document_supported: true,
     request_parameter_supported: false,
@@ -99,6 +100,7 @@ async function authorize(ctx, req, res) {
     if (!covered) return fail('consent_required', 'The reader has not allowed this app yet');
     return issueCode(ctx, res, pending, current.user, scopes, current.session.created);
   }
+  if (!current && prompt.includes('create')) return redirect(res, `/signup?request=${id}`); // "Make a free account"
   if (!current || prompt.includes('login')) {
     return sendHtml(res, 200, pages.signin(ctx.cfg, { csrf: accounts.anonymousCsrf(ctx, req, res), request: id, appName: client.info.name }));
   }
@@ -318,8 +320,8 @@ async function authenticate(ctx, req, scope) {
   } catch (err) {
     throw new HttpError(401, 'invalid_token', `The access token is not valid: ${err.message}`, { headers: { 'WWW-Authenticate': challenge('invalid_token', err.message) } });
   }
-  const grant = claims.gid ? await ctx.store.get(`grant:${claims.gid}`) : null;
-  const user = grant && grant.user === claims.sub ? await accounts.getUser(ctx, claims.sub) : null;
+  const [grant, account] = claims.gid ? await ctx.store.getMany([`grant:${claims.gid}`, `user:${claims.sub}`]) : [];
+  const user = grant && grant.user === claims.sub ? account : null;
   if (!user) throw new HttpError(401, 'invalid_token', 'This sign-in has ended. Please sign in again.', { headers: { 'WWW-Authenticate': challenge('invalid_token', 'sign-in ended') } });
   const scopes = String(claims.scope || '').split(' ');
   if (scope && !scopes.includes(scope)) throw new HttpError(403, 'insufficient_scope', `This needs the ${scope} permission`, { headers: { 'WWW-Authenticate': challenge('insufficient_scope', `needs ${scope}`) } });

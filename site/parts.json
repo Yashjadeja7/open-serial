@@ -1,0 +1,54 @@
+{
+  "spec": {
+    "1-core.md": "How a novel is kept as files, how apps find and follow it, and how it moves house without losing readers.",
+    "2-text.md": "The small set of formatting marks a chapter can use, and how apps show them safely.",
+    "3-readers.md": "What a reading app does: following, the Library, offline reading, signing in, and moving to another app.",
+    "4-community.md": "Comments beside paragraphs, reviews, popularity, and what an author can learn about their readers.",
+    "5-monetization.md": "Every way to earn, and the steps from a tap on a locked chapter to the text opening.",
+    "6-permanence.md": "How an author seals their files so any copy can be checked, and how stories outlive a website.",
+    "7-identity-and-rights.md": "Pen names, what can give a writer away, licences, and what happens when someone copies a story.",
+    "8-discovery.md": "How readers find stories: shared lists, search services, and rules that keep them fair.",
+    "9-publishing.md": "How a writing app keeps an author's desk in an account and puts their novels online.",
+    "README.md": "The front page: what to read first, the levels, every kind of file, and the promises.",
+    "terms.md": "Every technical word in the spec, in plain words.",
+    "CHANGES.md": "What each version of the standard changed, and why.",
+    "drafts.md": "Ideas that are written down, and not part of 1.0."
+  },
+  "short": {
+    "README.md": "Overview",
+    "terms.md": "Words",
+    "CHANGES.md": "What changed",
+    "drafts.md": "Drafts"
+  },
+  "guides": [
+    {
+      "title": "Writing and publishing",
+      "guides": {
+        "authors.md": "From a first draft to readers following it, step by step.",
+        "publish-from-your-site.md": "You already have a website or a blog. Add two files and your story opens in any reading app.",
+        "copyright.md": "What is yours from the first sentence, what the seal shows, and who to write to when someone copies your story.",
+        "earning.md": "Prices, early access, memberships, fees, refunds: where the money goes.",
+        "analytics.md": "What you can learn about your readers, and what is never collected."
+      }
+    },
+    {
+      "title": "Building",
+      "guides": {
+        "build-a-reader.md": "A working reading app in one page of code, then the next steps from there.",
+        "app-makers.md": "Code and test cases to take, real addresses to try your app on, and what the rules don't tell you.",
+        "connected-apps.md": "How the two apps, the account service, author hosts and clubs fit together."
+      }
+    },
+    {
+      "title": "The project",
+      "guides": {
+        "faq.md": "Short answers to the questions people ask first.",
+        "status.md": "What works today, and what does not yet.",
+        "next-steps.md": "What to do next, in order, and what each step waits for.",
+        "learnings.md": "What building two real apps taught the standard, and what changed because of it.",
+        "when-it-works.md": "Six pictures of success, what would break first, and what we did about it.",
+        "ideas.md": "Good ideas that are waiting for their turn."
+      }
+    }
+  ]
+}

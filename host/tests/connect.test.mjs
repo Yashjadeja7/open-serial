@@ -65,6 +65,7 @@ test('connect pages: strict security headers, no outside scripts, test mode, pri
   assert.match(page.text, /\$0\.50/);
   assert.match(page.text, /goes to Ada Quill; the fee is/);
   assert.match(page.text, /<span class="was"[^>]*>\$5\.00<\/span>/, 'sale price shown with the usual price');
+  assert.match(page.text, /marks that lead back to its purchase/, 'told before paying (9.2)');
   assert.match(page.text, /Sign in to use this/, 'wait-for-free needs an account');
   assert.ok(!page.text.includes('offer:tip'), 'a tip is not a way to unlock');
   assert.ok(!page.text.includes('offer:sub2') || /tier 2/.test(page.text));
@@ -572,7 +573,8 @@ test('refunds take the purchase out of the private copy (§8)', async () => {
     const r = await admin(h, 'POST', `sales/${sale.id}/refund`, { reason: 'asked for a refund' });
     assert.equal(r.status, 200);
     assert.equal(r.json().status, 'refunded');
-    assert.deepEqual((await privateCopy(h, bought.privateUrl)).entries, []);
+    const after = await privateCopy(h, bought.privateUrl);
+    assert.deepEqual([after.entries, after.reader.refunded], [[], ['c2', 'c3', 'c4', 'c5']]);
     assert.equal((await admin(h, 'POST', `sales/${sale.id}/refund`)).status, 409, 'once');
     const totals = (await admin(h, 'GET', 'sales/totals')).json();
     assert.equal(totals.overall[0].refunded, 1);

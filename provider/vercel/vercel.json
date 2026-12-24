@@ -1,5 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [{ "source": "/(.*)", "destination": "/api/provider?__path=/$1" }],
-  "functions": { "api/provider.js": { "maxDuration": 10 } }
+  "functions": { "api/provider.js": { "maxDuration": 60 } }
 }

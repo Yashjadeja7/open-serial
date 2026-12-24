@@ -13,20 +13,20 @@ Serial Reader (for readers) and the Writing desk (for authors) are two separate 
 ## The path of a chapter
 
 1. **Written.** The author types in the Writing desk. The work stays on the author's device.
-2. **Previewed (optional).** *Preview* opens Serial Reader in a new window and hands the novel over directly. Nothing is uploaded. ([permanence 5.6](../spec/6-permanence.md#56-previews-from-a-writing-tool-optional))
+2. **Previewed (optional).** *Preview* opens Serial Reader in a new window and hands the novel over directly. Nothing is uploaded. ([publishing §10](../spec/9-publishing.md#10-previews-a-novel-in-a-reader-app-before-its-online))
 3. **Published.** *Publish* makes a folder of files: `novel.json`, the chapters, the author's profile, the seal and a download copy.
-4. **Uploaded.** The author puts the folder on their website, or points their own [author host](../host/README.md) at it. This is the only step the desk does not do by itself.
+4. **Uploaded.** The author puts the folder on their website, or points their own [author host](../host/README.md) at it. <!-- accounts:off -->This is the only step the desk does not do by itself.<!-- accounts:on With an account, the desk does this step by itself ([publishing](../spec/9-publishing.md)). -->
 5. **Read.** Anyone with the link can follow the novel in Serial Reader. Followers see the next chapter by themselves: the app looks at `novel.json` again.
 6. **Found.** With *Show it in Discover* on, the desk asks the main club to list the novel as soon as its files are online, and Discover shows it. The same page puts it in any other club by its code. ([clubs](../spec/8-discovery.md#10-clubs-lists-anyone-can-start-and-join))
 
-**Does publishing put a novel in Discover?** Not yet. People with the link can read it at once, but appearing in Discover needs a catalog or directory that lists it. The format for that is ready (announcing, [discovery §4](../spec/8-discovery.md#4-announcing-a-novel)); a public directory to announce to is not running.
+**Does publishing put a novel in Discover?** Only if the author turns that switch on. People with the link can read the novel at once, listed or not.
 
 ## What passes between them
 
 | What | From → to | How | Rules |
 |---|---|---|---|
 | Published novels | desk → any reader app | Files on the author's site | [core](../spec/1-core.md) |
-| A private preview | desk → reader | `open-serial/preview-*` window messages carrying the download copy | [permanence 5.6](../spec/6-permanence.md#56-previews-from-a-writing-tool-optional) |
+| A private preview | desk → reader | `open-serial/preview-*` window messages carrying the download copy | [publishing §10](../spec/9-publishing.md#10-previews-a-novel-in-a-reader-app-before-its-online) |
 | "Open in Serial Reader" | desk → reader | A link: `<reader app>#/open?link=<novel address>` | The reader opens it like any pasted link |
 | Clubs | desk → club service → reader | The desk sends the novel's address, nothing else; the service reads the novel from the author's site; the reader fetches the club's catalog | [discovery §10](../spec/8-discovery.md#10-clubs-lists-anyone-can-start-and-join) |
 | "Start writing" | reader → desk | A link to `authorApp` | Only a link; nothing about the reader is sent |
@@ -48,7 +48,7 @@ Never passed: what a reader reads, follows or searches for (not to the desk, and
 | A club and its list | The club service | Its catalog is an ordinary file any app can read |
 | Published files | The author's website | Any website: `moved_to` and the seal keep readers with the author |
 
-The two apps have no login of their own. Readers can sign in to an account service of their choice; authors need no account at all.
+<!-- accounts:off -->Neither app needs an account. Readers can sign in to an account service of their choice, and the desk keeps its work on the author's device.<!-- accounts:on Neither app needs an account. Readers and authors can sign in to an account service of their choice; for an author it keeps the desk and puts the novel online. -->
 
 ## A preview, step by step
 

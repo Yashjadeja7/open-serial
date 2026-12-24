@@ -2,7 +2,7 @@
 
 Chapter text is a `.md` file in **Serial Markdown**: a small, fixed part of Markdown (the simple formatting style many writing tools already use), plus underline.
 
-It is deliberately small, because every app must show every chapter the same way. Reference parser: [`tools/lib/serial-markdown.js`](../tools/lib/serial-markdown.js). Test cases any app can run, in any programming language: [`tests/vectors/serial-markdown.json`](../tests/vectors/serial-markdown.json).
+It is small on purpose, because every app must show every chapter the same way. Use the [reference parser](../tools/lib/serial-markdown.js) (one file, no dependencies), or write your own and run the [test cases](../tests/vectors/serial-markdown.json), which work in any programming language.
 
 ---
 
@@ -19,9 +19,12 @@ It is deliberately small, because every app must show every chapter the same way
 | `* * *` alone on a line | Scene break |
 | `> text` | A set-apart block: letters, signs, messages, "status windows" |
 | `![description](picture.png)` alone on a line | A picture from the same host |
+| `{漢字\|かんじ}` | A small reading above Chinese or Japanese characters (§6.5) |
 | `\*` | A real `*` |
 
 Everything else (HTML, links, lists, tables, code) shows as **plain text, exactly as typed**.
+
+- **1.1 Chinese and Japanese** are written without spaces. So next to one of their characters, lines join **without** a space. And where words are counted (`word_count`, reading time), each of their characters counts as one word. "One of their characters" means U+2E80–U+9FFF, U+F900–U+FAFF, U+FF00–U+FFEF and U+20000–U+3FFFF.
 
 ---
 
@@ -50,15 +53,15 @@ Everything else (HTML, links, lists, tables, code) shows as **plain text, exactl
 - **3.2** A heading, scene break, picture or `>` line ends the paragraph before it, even without a blank line.
 - **3.3** `####` or deeper, `#` with nothing after it, and `#word` are plain text.
 - **3.4 Set-apart blocks.** Lines starting with `>` (plus one optional space) form one block. A `>` line with nothing else starts a new paragraph inside it. The block ends at the first line without `>`. Inside: paragraphs and inline styles only.
-- **3.5** Writers MUST write scene breaks as exactly `* * *`. Apps accept all the forms in the table, because pasted text often uses them.
+- **3.5** Writing tools SHOULD write scene breaks as `* * *`. Apps MUST accept all the forms in the table (`***`, `---`), because pasted text uses them.
 - **3.6** A scene break at the very start or end, or straight after another, is ignored.
 
 ---
 
 ## 4. Scenes and paragraph numbers
 
-- **Scenes** are counted by scene breaks: two breaks make three scenes, and none makes one. Breaks ignored under 3.6 don't count. Moods use scene numbers.
-- **Paragraph numbers** count every block except scene breaks: paragraphs, headings, set-apart blocks (one each) and pictures, starting at 1. Paragraph comments use them.
+- **Scenes** are counted by scene breaks: two breaks make three scenes, and none makes one. Breaks ignored under 3.6 don't count.
+- **Paragraph numbers** count every block except scene breaks: paragraphs, headings, set-apart blocks (one each) and pictures, starting at 1. Comments, highlights and share links use them.
 
 ---
 
@@ -75,6 +78,8 @@ Everything else (HTML, links, lists, tables, code) shows as **plain text, exactl
 - **5.4** Formats: PNG, JPEG, WebP, GIF (including animated), AVIF, SVG. Keep each under 2 MB and 4096 px.
 - **5.5** Apps MUST show pictures in a way that can't run code (for example an HTML `<img>`, never by inserting SVG into the page). Apps SHOULD pause animations when the device asks for reduced motion, and SHOULD let readers turn pictures off.
 - **5.6** In a locked chapter, pictures load from the reader's private address, so only buyers get them.
+- **5.7 SVG files** can contain a program. That's harmless in an app that follows 5.5, but not when someone opens the picture's own address: there it runs as part of the author's site. So writing tools SHOULD refuse SVG files with scripts, event handlers (`onload="…"`) or links to other files, and hosts SHOULD send SVG with `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox`.
+- **5.8 Photos** carry hidden details, such as the place they were taken. Writing tools MUST remove them ([identity 2.5](7-identity-and-rights.md#2-pen-names-and-anonymity)). Two traps: turn the picture upright *before* removing the details, because "turn me" is one of them; and convert or refuse AVIF if you can't clean it safely.
 
 ---
 
@@ -102,15 +107,23 @@ Everything else (HTML, links, lists, tables, code) shows as **plain text, exactl
 
 ### 6.3 Limits
 
-- **6.3.1** Styles nest at most **5 levels** deep. Deeper pairs are plain text.
+- **6.3.1** Styles nest at most **5 levels** deep (`***` counts as two). Pairs are found from the inside out, so when a sixth pair is wrapped around five, that outermost pair is plain text.
 - **6.3.2** Only the first **1,000** markers in a paragraph count. Later ones are plain text.
 
-*Why:* without limits, a hostile chapter could freeze or crash reader apps. Real writing never comes close (tested).
+*Why:* without limits, a hostile chapter could freeze or crash an app. Real writing never comes close.
 
 ### 6.4 Escapes and line breaks
 
-- A backslash before any of ``\ * + # > ! [ ] ( ) - _ ` `` shows that character as-is. Before anything else it's just a backslash (`C:\Users` stays as typed).
+- A backslash before any of ``\ * + # > ! [ ] ( ) { | } - _ ` `` shows that character as-is. Before anything else it's just a backslash (`C:\Users` stays as typed).
 - A line ending in an **odd** number of backslashes, followed by another line of the same paragraph, gets a line break (the last backslash is removed). On a paragraph's last line, the backslash is shown as-is.
+
+### 6.5 Readings above characters
+
+`{漢字|かんじ}` shows the second part small above the first (in HTML: `<ruby>漢字<rt>かんじ</rt></ruby>`). Japanese novels do this for rare characters and invented names: `{火球|ファイアボール}`.
+
+- **6.5.1** Both parts have at least one character, and neither has `{`, `|`, `}`, a backslash or a line break in it. At least one part has a Chinese or Japanese character (1.1). Anything else is plain text, so `{HP|MP}` in a status window stays as typed. Nothing inside is a style.
+- **6.5.2** The first part is the text. Search, highlights, quotes and word counts use only that. Read-aloud SHOULD say the second.
+- **6.5.3** Chinese and Japanese have no slanted letters. Apps SHOULD show italics in them as dots beside the characters (CSS `text-emphasis`).
 
 ---
 

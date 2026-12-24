@@ -108,6 +108,10 @@ async function readerInBrowser(browser, page, { signUp = false, allowPrivate = t
     }
     assert.equal(page.status, 303);
     page = await browser.go(page.location);
+    if (signUp) { // the recovery code is shown once, before going on
+      page = await browser.go('/account/recovery/kept', { csrf: formValue(page.html, 'csrf') });
+      page = await browser.go(page.location);
+    }
   }
   assert.match(page.html, new RegExp(`${expectApp} wants to use your Open Readers account`), 'the consent page names the app');
   return browser.go('/authorize/decision', { csrf: formValue(page.html, 'csrf'), request: formValue(page.html, 'request'), decision: 'allow', ...(allowPrivate ? { private: '1' } : {}) });

@@ -43,6 +43,23 @@ for (const [kind, make] of Object.entries(kinds)) {
       }
     });
 
+    test('counters: added to together, read together, deleted like any record', async () => {
+      const { store, done } = await make(new Clock());
+      try {
+        assert.deepEqual(await store.counts('an-2026-11:x:n'), {});
+        await Promise.all(Array.from({ length: 20 }, (_, i) => store.count('an-2026-11:x:n', i % 2 ? { a: 1 } : { a: 1, 'b:c d': 3 })));
+        await store.count('an-2026-12:x:n', { a: 5 });
+        assert.deepEqual(await store.counts('an-2026-11:x:n'), { a: 20, 'b:c d': 30 });
+        assert.deepEqual(await store.counts('an-2026-12:x:n'), { a: 5 });
+        await store.del('an-2026-11:x:n');
+        assert.deepEqual(await store.counts('an-2026-11:x:n'), {});
+        await store.count('an-2026-11:x:n', { a: 1 });
+        assert.deepEqual(await store.counts('an-2026-11:x:n'), { a: 1 }, 'starts again from nothing');
+      } finally {
+        await done();
+      }
+    });
+
     test('put ifAbsent claims a key once', async () => {
       const clock = new Clock();
       const { store, done } = await make(clock);
@@ -151,6 +168,27 @@ test('file store: survives a restart, writes whole files, leaves no temporary fi
   await b.sweep();
   assert.equal(await b.get('session:y'), null);
   await b.close();
+});
+
+test('file store: counters are written a little later, and an emptied file goes away', async () => {
+  const dir = tmp('os-store-');
+  const store = await new FileStore(dir).open();
+  const names = () => fs.readdirSync(dir).filter((n) => n.startsWith('an-'));
+  await store.count('an-2026-11:x:n', { a: 2 });
+  await store.count('an-2026-11:x:n', { a: 1 });
+  assert.deepEqual(names(), [], 'not one write per page view');
+  await store.close();
+  assert.deepEqual(names(), ['an-2026-11.json']);
+  const again = await new FileStore(dir).open();
+  assert.deepEqual(await again.counts('an-2026-11:x:n'), { a: 3 });
+  // Another record in the same file is written at once, and takes the counters along.
+  await again.count('an-2026-11:x:n', { a: 1 });
+  await again.put('an-2026-11:x:done', {});
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'an-2026-11.json'), 'utf8'))['an-2026-11:x:n'].v.a, 4);
+  await again.del('an-2026-11:x:n');
+  await again.del('an-2026-11:x:done');
+  await again.close();
+  assert.deepEqual(names(), []);
 });
 
 test('redis store: refuses a wrong token, keeps keys under its prefix, retries when a value changed underneath', async () => {

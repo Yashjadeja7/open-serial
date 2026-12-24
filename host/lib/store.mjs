@@ -18,6 +18,10 @@
 //                                    when the counter is created)
 //   list(prefix)                     every { key, value } whose key starts with prefix (for the author's
 //                                    dashboard; slow on very large stores)
+//   count(key, { name: by, … })      add to several counters kept together under one key. For numbers
+//                                    where losing the last seconds in a crash is fine: the file store
+//                                    writes them to disk a little later, many at once
+//   counts(key)                      those counters, { name: number } ({} if there are none)
 //
 // Values are plain JSON. Keys are short strings like "link:ln_abc" (see host/README.md).
 import fs from 'node:fs';
@@ -25,6 +29,7 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
 
+const SAVE_COUNTERS_AFTER = 5000; // ms
 const clone = (v) => (v === null || v === undefined ? null : JSON.parse(JSON.stringify(v)));
 
 // ---------- JSON files (one server process) ----------
@@ -38,6 +43,7 @@ export class FileStore {
     this.now = now;
     this.shards = new Map(); // prefix -> Map(key -> { v, e })
     this.queues = new Map();
+    this.soon = new Map(); // prefix -> timer: counters not written yet
     this.kind = 'file';
   }
 
@@ -109,6 +115,24 @@ export class FileStore {
     return v;
   }
 
+  async count(key, adds) {
+    const { prefix, map } = this.shardOf(key);
+    const rec = map.get(key) || { v: {} };
+    for (const [name, by] of Object.entries(adds)) rec.v[name] = (rec.v[name] || 0) + by;
+    map.set(key, rec);
+    if (this.soon.has(prefix)) return;
+    const timer = setTimeout(() => {
+      this.soon.delete(prefix);
+      this.save(prefix).catch((e) => console.error('[host] counters not saved:', e.message));
+    }, SAVE_COUNTERS_AFTER);
+    timer.unref();
+    this.soon.set(prefix, timer);
+  }
+
+  async counts(key) {
+    return (await this.get(key)) || {};
+  }
+
   async list(prefix) {
     const out = [];
     for (const map of this.shards.values()) for (const [k, rec] of map) if (k.startsWith(prefix) && this.live(rec)) out.push({ key: k, value: clone(rec.v) });
@@ -139,8 +163,9 @@ export class FileStore {
 
   async writeFile(prefix) {
     const file = path.join(this.dir, `${prefix}.json`);
+    if (!this.shards.get(prefix).size) return fsp.rm(file, { force: true }); // nothing left in it
     const tmp = path.join(this.dir, `.${prefix}.${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`);
-    const text = JSON.stringify(Object.fromEntries(this.shards.get(prefix) || []));
+    const text = JSON.stringify(Object.fromEntries(this.shards.get(prefix)));
     const fh = await fsp.open(tmp, 'w', 0o600);
     try {
       await fh.writeFile(text, 'utf8');
@@ -152,6 +177,11 @@ export class FileStore {
   }
 
   async close() {
+    for (const [prefix, timer] of this.soon) {
+      clearTimeout(timer);
+      this.save(prefix).catch(() => {});
+    }
+    this.soon.clear();
     await Promise.all([...this.queues.values()].map((q) => q.tail));
   }
 }
@@ -187,6 +217,10 @@ return 1`;
 export const INCR_SCRIPT = `local v = redis.call('INCRBY', KEYS[1], ARGV[1])
 if v == tonumber(ARGV[1]) and ARGV[2] ~= '' then redis.call('PEXPIRE', KEYS[1], ARGV[2]) end
 return v`;
+
+// Add to several counters in the hash KEYS[1]: ARGV is name, number, name, number, …
+export const COUNT_SCRIPT = `for i = 1, #ARGV, 2 do redis.call('HINCRBY', KEYS[1], ARGV[i], ARGV[i + 1]) end
+return 1`;
 
 export class RedisRestStore {
   constructor({ url, token, prefix = 'os:', fetchImpl = globalThis.fetch }) {
@@ -261,6 +295,17 @@ export class RedisRestStore {
 
   async incr(key, by = 1, { ttlMs } = {}) {
     return Number(await this.cmd('EVAL', INCR_SCRIPT, 1, this.k(key), by, ttlMs ? Math.ceil(ttlMs) : ''));
+  }
+
+  async count(key, adds) {
+    await this.cmd('EVAL', COUNT_SCRIPT, 1, this.k(key), ...Object.entries(adds).flat());
+  }
+
+  async counts(key) {
+    const flat = (await this.cmd('HGETALL', this.k(key))) || [];
+    const out = {};
+    for (let i = 0; i < flat.length; i += 2) out[flat[i]] = Number(flat[i + 1]);
+    return out;
   }
 
   async list(prefix) {

@@ -9,6 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const { validate, isSerialKind, KINDS } = require('./lib/schemas');
 const rules = require('./lib/rules');
+const { fieldProblems } = require('./lib/fields');
 const { hash, verifySignatureFile } = require('./lib/integrity');
 const { isRelativeLink } = require('./lib/serial-markdown');
 
@@ -63,8 +64,9 @@ function validateFolder(root, { now } = {}) {
   const novelsByUrl = new Map();
   const novelInfo = new Map();
   for (const { file, data } of docs) {
-    const problems = validate(data).map((m) => ({ level: 'error', code: 'E_SCHEMA', message: m }));
-    if (isSerialKind(data.kind) && !problems.length) {
+    const problems = [...validate(data).map((m) => ({ level: 'error', code: 'E_SCHEMA', message: m })), ...fieldProblems(data)];
+    const valid = !problems.some((p) => p.level === 'error');
+    if (isSerialKind(data.kind) && valid) {
       const archives = new Map();
       const texts = new Map();
       const base = baseOf(file, data);
@@ -97,12 +99,12 @@ function validateFolder(root, { now } = {}) {
           if (!fs.existsSync(ip)) missingFiles.push(`${m[1]} (image in ${e.content})`);
         }
       }
-      const res = rules.checkNovel(data, { archives, texts, now, requireArchives: false });
+      const res = rules.checkNovel(data, { archives, texts, now, requireArchives: false, signed: fs.existsSync(file + '.sig') });
       problems.push(...res.problems);
       for (const f of missingFiles) problems.push({ level: 'error', code: 'E_MISSING_FILE', message: `Linked file not found: ${f}` });
       if (data.glossary) {
         const g = readJson(toLocal(data.glossary, file, data) || '');
-        if (g) problems.push(...rules.checkGlossary(g, res.ids));
+        if (g) problems.push(...rules.checkGlossary(g, res.ids, { novel: data, now }));
       }
       if (data.cover) {
         const c = toLocal(data.cover, file, data);
@@ -111,9 +113,11 @@ function validateFolder(root, { now } = {}) {
       novelInfo.set(file, { data, ids: res.ids });
       if (!data.private) novelsByUrl.set(data.self, data);
     }
-    if (data.kind === 'library' && !problems.length) problems.push(...rules.checkLibrary(data));
-    if (data.kind === 'stats' && !problems.length) problems.push(...rules.checkStats(data));
-    if (data.kind === 'account-provider' && !problems.length) problems.push(...rules.checkProvider(data));
+    if (data.kind === 'library' && valid) problems.push(...rules.checkLibrary(data));
+    if (data.kind === 'stats' && valid) problems.push(...rules.checkStats(data));
+    if (data.kind === 'account-provider' && valid) problems.push(...rules.checkProvider(data));
+    if (data.kind === 'site' && valid) problems.push(...rules.checkSite(data));
+    if (data.kind === 'analytics' && valid) problems.push(...rules.checkAnalytics(data));
     report(file, problems);
   }
 
@@ -154,6 +158,10 @@ function validateFolder(root, { now } = {}) {
 
 if (require.main === module) {
   const root = path.resolve(process.argv[2] || '.');
+  if (process.argv.includes('--help') || !fs.existsSync(root) || !fs.statSync(root).isDirectory()) {
+    console.log('Usage: node tools/validate.js <folder>   checks every Open Serial file in it (add --json for programs)\nFor a novel that is online: node tools/check-address.js https://…');
+    process.exit(process.argv.includes('--help') ? 0 : 1);
+  }
   const { results, verified, signed } = validateFolder(root, { now: new Date().toISOString() });
   if (process.argv.includes('--json')) {
     console.log(JSON.stringify({ results, verified, signed }, null, 2));

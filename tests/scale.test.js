@@ -35,7 +35,7 @@ function bigNovel(total = 5000) {
     archives.set(new URL(url, SELF).href, { spec: '1.0', kind: 'archive', novel: SELF, entries: part });
     list.push({ url, from: part[0].number, to: part[part.length - 1].number, count: part.length, updated: '2026-01-01T00:00:00Z' });
   }
-  const novel = { spec: '1.0', kind: 'novel', self: SELF, title: 'A Very Long Novel', total_entries: total, archives: list, entries: mainEntries };
+  const novel = { spec: '1.0', kind: 'novel', self: SELF, title: 'A Very Long Novel', rating: 'all', total_entries: total, archives: list, entries: mainEntries };
   return { novel, archives, all };
 }
 

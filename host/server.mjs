@@ -63,10 +63,18 @@ const server = http.createServer((req, res) => host.handle(req, res));
 server.headersTimeout = 20000;
 server.requestTimeout = 30000;
 
-// Expired codes, sessions and rate-limit counters are dropped now and then (the file store only;
-// Redis forgets them by itself).
-const sweeper = host.store.sweep ? setInterval(() => host.store.sweep().catch(() => {}), 10 * 60 * 1000) : null;
-if (sweeper) sweeper.unref();
+// Now and then: expired codes, sessions and rate-limit counters are dropped (the file store only;
+// Redis forgets them by itself), and once a day the author's finished analytics files are made.
+async function tidy() {
+  try {
+    await host.store.sweep();
+    await host.analytics.tidy();
+  } catch (err) {
+    console.error('[host] tidying up:', err.message);
+  }
+}
+const sweeper = setInterval(tidy, 10 * 60 * 1000);
+sweeper.unref();
 
 server.listen(config.listen.port, config.listen.host, () => {
   const { port } = server.address();
@@ -80,7 +88,7 @@ let closing = false;
 async function shutdown() {
   if (closing) return;
   closing = true;
-  if (sweeper) clearInterval(sweeper);
+  clearInterval(sweeper);
   server.close();
   server.closeIdleConnections?.();
   await host.close();

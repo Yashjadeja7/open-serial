@@ -31,7 +31,7 @@ const CASES = [
   ['W_REVISION_NO_DATE', 'revision 2 without an updated date', (s) => delete s.novel.entries[0].updated],
   ['E_DUP_CURRENCY', 'price lists INR twice', (s) => entry(s.novel, 'drowned-bell').price.push({ amount: 5, currency: 'INR' })],
   ['E_MOOD_SCENE', 'mood for a scene that does not exist', (s) => (s.archive.entries[1].extras.moods[0].scene = 9)],
-  ['E_TEXT', 'chapter text breaks a writing rule', (s) => s.texts.set('https://saltlantern.example/chapters/003-what-ilse-kept.md', 'A\n\n***\n\nB')],
+  ['E_TEXT', 'chapter text breaks a writing rule', (s) => s.texts.set('https://saltlantern.example/chapters/003-what-ilse-kept.md', '![no such place](https://elsewhere.example/a.png)')],
   ['W_TEXT_TOO_BIG', 'chapter text over 1 MB', (s) => s.texts.set('https://saltlantern.example/chapters/003-what-ilse-kept.md', 'word '.repeat(220000))],
   ['W_NOTE_MARKUP', 'author note with an unmatched marker', (s) => (s.novel.entries[0].extras.notes[0].text = '**oops')],
   ['E_DUP_OFFER', 'two offers with one id', (s) => s.novel.offers.push(clone(s.novel.offers.find((o) => o.id === 'privilege')))],

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openserial.example/schema/1/provider.schema.json",
   "title": "Open Serial account provider info (v1.0)",
-  "description": "Published by a reader account provider at /.well-known/openserial.json. Tells apps where readers sign in, where the Library syncs, and where public reviews live. See spec/3-readers.md.",
+  "description": "Published by a reader account provider at /.well-known/openserial.json. Tells apps where people sign in, where the Library syncs, where public reviews live and, for authors, where a desk is kept and novels are published. See spec/3-readers.md and spec/9-publishing.md.",
   "type": "object",
   "required": [
     "spec",
@@ -45,6 +45,18 @@
       "format": "uri",
       "pattern": "^(https://|http://(localhost|127\\.0\\.0\\.1)([:/]|$))",
       "description": "Popularity totals per novel among this provider's readers (spec/4-community.md §4). MUST be on the same origin as issuer."
+    },
+    "desk": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^(https://|http://(localhost|127\\.0\\.0\\.1)([:/]|$))",
+      "description": "Where a writing tool keeps an author's desk (spec/9-publishing.md §3). MUST be on the same origin as issuer."
+    },
+    "publish": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^(https://|http://(localhost|127\\.0\\.0\\.1)([:/]|$))",
+      "description": "Where a writing tool puts an author's novels online (spec/9-publishing.md §4). MUST be on the same origin as issuer."
     },
     "wallet": {
       "type": "string",

@@ -2,7 +2,7 @@
 // Every monetization route, and combinations of them (spec/5-monetization.md).
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { unlockOptions, offerUnlocks, pickPrice, onSale } = require('../tools/lib/offers');
+const { unlockOptions, offerUnlocks, pickPrice, onSale, amountNow } = require('../tools/lib/offers');
 const rules = require('../tools/lib/rules');
 const { validate } = require('../tools/lib/schemas');
 const { readJson, clone, codes } = require('./helpers');
@@ -49,6 +49,14 @@ test('locked chapter with no price and no offer is caught', () => {
   const n = novelWith([{ id: 'tip', type: 'tip', title: 'Tip', price: INR(100) }], [locked()]);
   assert.deepEqual(validate(n), []);
   assert.ok(codes(rules.checkNovel(n).problems).includes('E_LOCKED_UNREACHABLE'));
+});
+
+test('a locked chapter can live on the author\'s own website: a page is enough (2.3)', () => {
+  const n = novelWith([], [locked({ page: 'https://saltlantern.example/read/12' })]);
+  delete n.connect;
+  assert.deepEqual(validate(n), []);
+  assert.deepEqual(codes(rules.checkNovel(n).problems).filter((c) => c.startsWith('E_')), []);
+  assert.notDeepEqual(validate(novelWith([], [locked({ page: 'javascript:alert(1)' })])), []);
 });
 
 test('tiers: a tier-1 subscription does not unlock a tier-2 chapter; tier 2 unlocks both', () => {
@@ -110,6 +118,8 @@ test('sale prices: shown while running; must be lower than the usual price', () 
   const p = { amount: 2400, currency: 'INR', was: 3000, until: '2026-12-31T00:00:00Z' };
   assert.equal(onSale(p, '2026-12-01T00:00:00Z'), true);
   assert.equal(onSale(p, '2027-01-01T00:00:00Z'), false);
+  assert.equal(amountNow(p, '2026-12-01T00:00:00Z'), p.amount);
+  assert.equal(amountNow(p, '2027-01-01T00:00:00Z'), p.was, 'after the sale the usual price is shown');
   const n = novelWith([], [locked({ price: [{ amount: 5000, currency: 'INR', was: 3000, until: '2026-12-31T00:00:00Z' }] })]);
   assert.ok(codes(rules.checkNovel(n).problems).includes('W_SALE_NOT_LOWER'));
 });
@@ -149,7 +159,7 @@ test('offers and prices come only from the public copy; the private copy just ad
   const unlocked = priv.entries.find((e) => e.id === 'drowned-bell');
   assert.ok(unlocked.content && unlocked.extras.narration.url, 'the reader gets the text and the paid narration');
   assert.equal(pub.entries.find((e) => e.id === 'drowned-bell').extras.narration.url, undefined, 'the public file has no narration link');
-  assert.deepEqual(clone(unlocked.price), pub.entries.find((e) => e.id === 'drowned-bell').price);
+  assert.deepEqual([unlocked.price, unlocked.title, unlocked.owned], [undefined, undefined, true], 'price and title are the public copy\'s; only the host knows what was bought');
 });
 
 test('author-wide offers: a membership covers every verified novel of that author', () => {

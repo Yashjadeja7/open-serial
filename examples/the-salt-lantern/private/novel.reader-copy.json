@@ -11,39 +11,17 @@
     "since": "2026-11-02T21:15:00+05:30",
     "subscription": {
       "offer": "privilege",
-      "until": "2026-12-22T18:00:00+05:30"
+      "until": "2026-12-22T18:00:00+05:30",
+      "renews": "2026-12-22T18:00:00+05:30"
     }
   },
   "updated": "2026-11-23T10:00:00+05:30",
   "entries": [
     {
       "id": "drowned-bell",
-      "number": 4,
-      "volume": "part-one",
-      "title": "The Drowned Bell",
-      "published": "2026-11-22T18:00:00+05:30",
       "access": "locked",
-      "price": [
-        {
-          "amount": 1000,
-          "currency": "INR"
-        },
-        {
-          "amount": 25,
-          "currency": "USD"
-        },
-        {
-          "amount": 10,
-          "currency": "coins",
-          "issuer": "https://wallet.example"
-        }
-      ],
-      "tier": 1,
-      "free_on": "2027-01-03T18:00:00+05:30",
-      "word_count": 370,
-      "comments": {
-        "api": "https://saltlantern.example/api/comments"
-      },
+      "owned": true,
+      "content": "004-the-drowned-bell.md",
       "extras": {
         "narration": {
           "url": "audio/004-the-drowned-bell.mp3",
@@ -52,8 +30,7 @@
           "duration_seconds": 190,
           "by": "Tamsin Vale"
         }
-      },
-      "content": "004-the-drowned-bell.md"
+      }
     }
   ]
 }
