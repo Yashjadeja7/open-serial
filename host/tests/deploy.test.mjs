@@ -141,9 +141,16 @@ test('Vercel: the packed function serves the novel, keeps private text private, 
     const opens = () => [...fake.data].filter(([k]) => k.startsWith(`os:an-${month}:`)).flatMap(([, r]) => [...r.v]).filter(([name]) => name.endsWith(':open:c1')).reduce((n, [, v]) => n + Number(v), 0);
     const atEnd = [];
     onEnd = () => atEnd.push(opens());
-    const first = await H.request(`${v.base}/chapters/c1.md`);
-    await H.request(`${v.base}/chapters/c1.md`, { headers: { 'If-None-Match': first.headers.etag } });
-    await H.request(`${v.base}/chapters/c1.md`);
+    // The visitor can have the whole text a moment before the function ends its answer: wait for the end.
+    const open = async (headers = {}) => {
+      const before = atEnd.length;
+      const r = await H.request(`${v.base}/chapters/c1.md`, { headers });
+      for (let i = 0; i < 1000 && atEnd.length === before; i++) await new Promise((next) => setTimeout(next, 5));
+      return r;
+    };
+    const first = await open();
+    await open({ 'If-None-Match': first.headers.etag });
+    await open();
     onEnd = null;
     assert.deepEqual(atEnd, [1, 2, 3]);
     const mine = await H.request(`${v.base}/analytics/?period=${month}`, { headers: { Authorization: `Bearer ${H.ADMIN_TOKEN}` } });
