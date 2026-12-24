@@ -110,7 +110,8 @@ A link that opens your story in a reading app straight away:
 ## Check it
 
 1. **[Check your address](https://yashjadeja7.github.io/open-serial/check/).** Paste the address of your page. It reads your files the way an app does and says in plain words what to fix.
-2. **Open it in [Serial Reader](https://serial-reader-woad.vercel.app/)** and press Follow.
+2. **Before you upload,** the same check works on a folder, without the internet: `node tools/validate.js <folder>`, from a copy of [this project](https://github.com/Yashjadeja7/open-serial). You can skip this.
+3. **Open it in [Serial Reader](https://serial-reader-woad.vercel.app/)** and press Follow.
 
 | If you see | It usually means |
 |---|---|
