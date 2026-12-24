@@ -55,7 +55,7 @@ test('a rule another part points at by number exists there', () => {
 
 test('the edge cases name rules that exist, and codes and tests that exist', () => {
   const wrong = [];
-  const rows = read(path.join(SPEC, 'edge-cases.md')).split('\n').filter((l) => /^\| /.test(l));
+  const rows = read(path.join(__dirname, 'edge-cases.md')).split('\n').filter((l) => /^\| /.test(l));
   const code = ['tools/validate.js', 'tools/check-address.js', ...fs.readdirSync(path.join(ROOT, 'tools/lib')).map((f) => `tools/lib/${f}`)].map((f) => read(path.join(ROOT, f))).join('\n');
   for (const row of rows) {
     const [, , , rule = '', tested = ''] = row.split(' | ').length >= 4 ? ['', ...row.replace(/^\| | \|$/g, '').split(' | ')] : [];

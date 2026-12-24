@@ -38,7 +38,7 @@ export async function build({ root = path.join(HERE, '..'), out = path.join(HERE
   // ---------- which file becomes which page ----------
   const md = (dir) => fs.readdirSync(path.join(root, dir)).filter((f) => f.endsWith('.md'));
   const numbered = md('spec').filter((f) => /^\d+-/.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
-  const around = ['README.md', 'scenarios.md', 'edge-cases.md', 'terms.md', 'CHANGES.md'];
+  const around = ['README.md', 'terms.md', 'drafts.md', 'CHANGES.md'];
   const others = md('spec').filter((f) => !numbered.includes(f) && !around.includes(f)).sort();
   const specUrl = (f) => `spec/${{ 'README.md': 'overview', 'CHANGES.md': 'changes' }[f] || f.replace(/^\d+-/, '').replace(/\.md$/, '').toLowerCase()}/`;
   // The terms first, so their words can be tapped on every other page.

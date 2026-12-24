@@ -2,7 +2,7 @@
 
 Chapter text is a `.md` file in **Serial Markdown**: a small, fixed part of Markdown (the simple formatting style many writing tools already use), plus underline.
 
-It is deliberately small, because every app must show every chapter the same way. Reference parser: [`tools/lib/serial-markdown.js`](../tools/lib/serial-markdown.js). Test cases any app can run, in any programming language: [`tests/vectors/serial-markdown.json`](../tests/vectors/serial-markdown.json).
+It is small on purpose, because every app must show every chapter the same way. Use the [reference parser](../tools/lib/serial-markdown.js) (one file, no dependencies), or write your own and run the [test cases](../tests/vectors/serial-markdown.json), which work in any programming language.
 
 ---
 
@@ -50,15 +50,15 @@ Everything else (HTML, links, lists, tables, code) shows as **plain text, exactl
 - **3.2** A heading, scene break, picture or `>` line ends the paragraph before it, even without a blank line.
 - **3.3** `####` or deeper, `#` with nothing after it, and `#word` are plain text.
 - **3.4 Set-apart blocks.** Lines starting with `>` (plus one optional space) form one block. A `>` line with nothing else starts a new paragraph inside it. The block ends at the first line without `>`. Inside: paragraphs and inline styles only.
-- **3.5** Writers MUST write scene breaks as exactly `* * *`. Apps accept all the forms in the table, because pasted text often uses them.
+- **3.5** Writing tools SHOULD write scene breaks as `* * *`. Apps MUST accept all the forms in the table (`***`, `---`), because pasted text uses them.
 - **3.6** A scene break at the very start or end, or straight after another, is ignored.
 
 ---
 
 ## 4. Scenes and paragraph numbers
 
-- **Scenes** are counted by scene breaks: two breaks make three scenes, and none makes one. Breaks ignored under 3.6 don't count. Moods use scene numbers.
-- **Paragraph numbers** count every block except scene breaks: paragraphs, headings, set-apart blocks (one each) and pictures, starting at 1. Paragraph comments use them.
+- **Scenes** are counted by scene breaks: two breaks make three scenes, and none makes one. Breaks ignored under 3.6 don't count.
+- **Paragraph numbers** count every block except scene breaks: paragraphs, headings, set-apart blocks (one each) and pictures, starting at 1. Comments, highlights and share links use them.
 
 ---
 
@@ -75,10 +75,8 @@ Everything else (HTML, links, lists, tables, code) shows as **plain text, exactl
 - **5.4** Formats: PNG, JPEG, WebP, GIF (including animated), AVIF, SVG. Keep each under 2 MB and 4096 px.
 - **5.5** Apps MUST show pictures in a way that can't run code (for example an HTML `<img>`, never by inserting SVG into the page). Apps SHOULD pause animations when the device asks for reduced motion, and SHOULD let readers turn pictures off.
 - **5.6** In a locked chapter, pictures load from the reader's private address, so only buyers get them.
-- **5.7 SVG files.** An SVG picture can contain a program. In a reader app that's harmless (5.5), but not when someone opens the picture's own address in a browser: there it would run as part of the author's site. So writing tools SHOULD refuse SVG files with scripts, event handlers (`onload="…"`) or links to other files, and hosts SHOULD send SVG files with `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox`.
-- **5.8 Photos.** Photos carry hidden details, such as the place they were taken. Removing them is a MUST for writing tools ([identity 2.5](7-identity-and-rights.md#2-pen-names-and-anonymity)). Two traps we met:
-  - Phones often save a photo lying on its side, with a hidden note that says "turn me". Remove the note and the photo lies down. Tools turn the picture first and remove the details after.
-  - AVIF keeps these details in a place that is hard to clean safely. A tool that can't do it SHOULD convert the picture to another format, or refuse it and say why.
+- **5.7 SVG files** can contain a program. That's harmless in an app that follows 5.5, but not when someone opens the picture's own address: there it runs as part of the author's site. So writing tools SHOULD refuse SVG files with scripts, event handlers (`onload="…"`) or links to other files, and hosts SHOULD send SVG with `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox`.
+- **5.8 Photos** carry hidden details, such as the place they were taken. Writing tools MUST remove them ([identity 2.5](7-identity-and-rights.md#2-pen-names-and-anonymity)). Two traps: turn the picture upright *before* removing the details, because "turn me" is one of them; and convert or refuse AVIF if you can't clean it safely.
 
 ---
 
@@ -106,10 +104,10 @@ Everything else (HTML, links, lists, tables, code) shows as **plain text, exactl
 
 ### 6.3 Limits
 
-- **6.3.1** Styles nest at most **5 levels** deep. Deeper pairs are plain text.
+- **6.3.1** Styles nest at most **5 levels** deep (`***` counts as two). Pairs are found from the inside out, so when a sixth pair is wrapped around five, that outermost pair is plain text.
 - **6.3.2** Only the first **1,000** markers in a paragraph count. Later ones are plain text.
 
-*Why:* without limits, a hostile chapter could freeze or crash reader apps. Real writing never comes close (tested).
+*Why:* without limits, a hostile chapter could freeze or crash an app. Real writing never comes close.
 
 ### 6.4 Escapes and line breaks
 
@@ -140,7 +138,6 @@ Thanks for reading! Join the [Saltmere reader community](https://community.examp
 - **8.2** Pictures only from same-host relative links (§5.3), shown so they can't run code (§5.5).
 - **8.3** Respect the limits in §6.3.
 - **8.4** Writing tools SHOULD warn before publishing about front-matter, non-standard scene breaks, HTML, links, lists, unpaired markers, pictures without descriptions, and invisible characters. The reference `lint()` does this.
-- **8.5** Test cases for this whole document, for apps in any language: [`tests/vectors/serial-markdown.json`](../tests/vectors/serial-markdown.json).
 
 ---
 

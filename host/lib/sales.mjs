@@ -1,4 +1,4 @@
-// Sales and what they give (monetization §2, §8, §11, §12).
+// Sales and what they give (monetization §2, §8, §11).
 //
 // A sale is created when a reader picks a way to pay, and becomes "paid" when the payment adapter
 // confirms it. Paying creates grants (what the reader may open) on the reader's personal link, or

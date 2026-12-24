@@ -1,6 +1,6 @@
 {
   "name": "open-serial",
-  "version": "1.0.0-rc.3",
+  "version": "1.0.0-rc.4",
   "private": true,
   "description": "An open standard for web novels: spec, JSON Schemas, reference tools and test suite.",
   "license": "Apache-2.0 AND CC-BY-4.0",
@@ -12,6 +12,7 @@
     "clubs": "node clubs/server.mjs",
     "provider": "node provider/server.mjs",
     "validate": "node tools/validate.js examples",
+    "examples": "node tools/serve-examples.js",
     "test:e2e": "cd interop && npm test"
   },
   "engines": {

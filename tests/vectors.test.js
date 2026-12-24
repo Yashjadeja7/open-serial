@@ -48,12 +48,12 @@ test('fingerprints of exact bytes', () => { for (const h of SIG.hashes) assert.e
 for (const c of SIG.files) {
   test(`seal: ${c.name}`, () => {
     const r = verifySignatureFile(Buffer.from(c.file, 'utf8'), c.signature, c.profile, { pinned: c.pinned });
-    assert.equal(r.ok ? 'ok' : r.unknown ? 'cannot-check' : 'refuse', c.expect, r.reason);
+    assert.equal(r.ok ? 'ok' : r.unknown ? 'cannot-check' : r.keyChanged ? 'new-key' : 'refuse', c.expect, r.reason);
   });
 }
 for (const c of SIG.new_keys) {
   test(`new keys: ${c.name}`, () => {
-    const r = newKeysAccepted(Buffer.from(c.profile, 'utf8'), c.signature, JSON.parse(c.profile), { pinned: c.pinned, recovery: c.recovery });
+    const r = newKeysAccepted(Buffer.from(c.profile, 'utf8'), c.signature, JSON.parse(c.profile), { pinned: c.pinned, recovery: c.recovery, newest: c.newest });
     assert.deepEqual(r.ok ? { ok: true, keys: r.keys, recovery: r.recovery } : { ok: false }, c.expect);
   });
 }

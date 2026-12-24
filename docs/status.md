@@ -2,7 +2,7 @@
 
 What you can use now, what is being built, and what nobody has started. If this page and an app disagree, the app is right and this page is late: [tell us](https://github.com/Yashjadeja7/open-serial/issues/new).
 
-*Last updated: 23 December 2026.*
+*Last updated: 24 December 2026.*
 
 ## At a glance
 
@@ -16,7 +16,7 @@ What you can use now, what is being built, and what nobody has started. If this 
 | Selling chapters | **Works with test cards only**. No real money can move yet |
 | One sign-in for readers across apps, with a synced Library | The programs are written and tested. No public service runs them yet |
 | Numbers for authors | **Work** on an author host<!-- accounts:on and in an account -->: sales, comments, how often each chapter is opened, at what hour, and what a link in a newsletter brought ([more](analytics.md)) |
-| Reading apps telling authors how far readers got | Written in the standard. No app does it yet |
+| Reading apps telling authors how far readers got | A [draft](../spec/drafts.md#d1-reading-signals). No app does it |
 | The standard itself | Version 1.0, release candidate. From here, changes only add things |
 
 ## What Serial Reader does
@@ -59,8 +59,8 @@ Anyone can run these. Each one is a working example of a part of the standard.
 ## Not there yet
 
 - **Real payments.** This needs an account with a payment service and a finished, tested connection to it.
-- **Coins that work with every author.** Prices in coins are part of the format. A shared wallet needs legal advice first. Until then, card fees swallow very small prices, and the desk warns about it.
-- **Three things the standard describes and no app has finished:** moods and music for a scene, hearing about new chapters within seconds, and lists that pass new novels on to each other.
+- **Coins that work with every author.** A shared wallet needs legal advice first. Until then, card fees swallow very small prices, and the desk warns about it.
+- **[Drafts](../spec/drafts.md):** ideas that are written down and that no two apps have tried together, such as moods for a scene or hearing about new chapters within seconds.
 - **Moving to a new address** is in the standard and Serial Reader follows a move. The desk has no button for it yet.
 
 ## Known problems

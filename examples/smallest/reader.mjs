@@ -1,16 +1,26 @@
 // The smallest reader app that "Opens" (spec/3-readers.md §1.1): give it any link to a novel and it lists
 // the chapters in order, then shows the first free one. No packages, no account.
-//   node examples/smallest/reader.mjs https://saltlantern.example/
+//   node examples/smallest/reader.mjs https://yashjadeja7.github.io/open-serial/demo/
+//   node examples/smallest/reader.mjs examples/the-salt-lantern/novel.json      (a file on this computer)
+import { readFileSync, statSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import md from '../../tools/lib/serial-markdown.js';
 
 async function get(address) {
-  const r = await fetch(address);
+  if (address.startsWith('file:')) return readFileSync(new URL(address), 'utf8');
+  const r = await fetch(address).catch(() => { throw new Error('No answer from this address.'); });
   if (!r.ok) throw new Error(r.status === 410 ? 'The author took this novel down.' : `This link isn't answering right now (${r.status}).`);
   return r.text();
 }
 
 export async function open(link) {
   let at = link.replace(/^web\+openserial:/, '').split('#')[0];
+  if (/^https?%3a/i.test(at)) at = decodeURIComponent(at); // some browsers pass Follow links on like this
+  if (!/^https?:/.test(at)) { // a file on this computer, or the folder it is in
+    const here = statSync(at, { throwIfNoEntry: false });
+    if (!here) throw new Error('There is no novel at this link.');
+    at = pathToFileURL(here.isDirectory() ? `${at}/novel.json` : at).href;
+  }
   let text = await get(at);
   if (!text.trimStart().startsWith('{')) { // a web page: it says where the novel file is
     const tag = (text.match(/<link\b[^>]*>/gi) || []).find((t) => t.includes('application/vnd.openserial+json'));
@@ -39,10 +49,12 @@ export async function read(entry) {
   return md.render(md.parse(await get(new URL(entry.content, entry.base).href)));
 }
 
-if (process.argv[2]) {
-  const novel = await open(process.argv[2]);
+async function main(link) {
+  const novel = await open(link);
   console.log(`${novel.title}\n`);
   for (const c of novel.chapters) console.log(`${c.label || `Chapter ${c.number}`}: ${c.title}${c.access === 'free' ? '' : ' (locked)'}`);
   const first = novel.chapters.find((c) => c.access === 'free');
   if (first) console.log(`\n${await read(first)}`);
 }
+
+if (process.argv[2]) await main(process.argv[2]).catch((e) => { console.log(e.message); process.exitCode = 1; });

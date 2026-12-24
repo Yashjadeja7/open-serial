@@ -44,7 +44,9 @@ test('an owned chapter the author deletes stays in its owners’ private copies,
     const novel = H.fixtureNovel();
     novel.entries.find((e) => e.id === 'c3').title = 'The Bell, revised';
     publish(site, novel);
-    assert.equal((await privateCopy(h, bundle.privateUrl)).entries.find((e) => e.id === 'c3').title, 'The Bell, revised');
+    // While a chapter is in the public copy, the private one adds only what that lacks (6.1).
+    assert.deepEqual((await privateCopy(h, bundle.privateUrl)).entries.find((e) => e.id === 'c3'), { id: 'c3', access: 'locked', owned: true, content: 'c3.md' });
+    assert.equal((await privateCopy(h, sub.privateUrl)).entries[0].owned, undefined, 'a subscription only borrows');
     novel.entries = novel.entries.filter((e) => e.id !== 'c2' && e.id !== 'c3');
     publish(site, novel);
 
@@ -81,7 +83,9 @@ test('an owned chapter the author deletes stays in its owners’ private copies,
     const sales = (await admin(h, 'GET', 'sales?status=paid')).json().items;
     const sale = sales.find((x) => x.what.entry === 'c2');
     assert.equal((await admin(h, 'POST', `sales/${sale.id}/refund`, { reason: 'asked' })).status, 200);
-    assert.deepEqual(ids(await privateCopy(h, single.privateUrl)), []);
+    const after = await privateCopy(h, single.privateUrl);
+    assert.deepEqual([ids(after), after.reader.refunded], [[], ['c2']], 'and says so, or apps would keep it for a reader who owns it');
+    assert.equal((await privateCopy(h, book.privateUrl)).reader.refunded, undefined);
     assert.equal((await chapter(h, single.privateUrl, 'c2')).status, 404);
 
     // A reader who buys the book now doesn't get the deleted chapters.
@@ -111,7 +115,6 @@ test('a volume bundle covers chapters added later, and keeps chapters the author
     publish(site, novel);
     const moved = await privateCopy(h, early.privateUrl);
     assert.deepEqual(ids(moved), ['c2', 'c3', 'c6'], 'moved chapters stay owned');
-    assert.equal(moved.entries.find((e) => e.id === 'c6').volume, 'v2');
     assert.equal((await chapter(h, early.privateUrl, 'c6')).status, 200);
 
     const later = await buy(h, new Browser(h), { offer: 'part-one' });
@@ -132,7 +135,7 @@ test('a chapter is kept when it is bought, even if its owner never opened it bef
     const copy = await privateCopy(h, owner.privateUrl);
     assert.deepEqual(ids(copy), ['c4']);
     assert.equal(copy.entries[0].removed, true);
-    assert.equal(copy.entries[0].extras.narration.url, undefined, 'the paid narration was not part of the purchase');
+    assert.equal(copy.entries[0].extras, undefined, 'the paid narration was not part of the purchase');
     const plain = (x) => x.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
     assert.equal(plain((await chapter(h, owner.privateUrl, 'c4')).text), H.CHAPTER_TEXT(4), 'the kept text, with this reader’s tracing marks');
   } finally {

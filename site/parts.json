@@ -9,18 +9,16 @@
     "7-identity-and-rights.md": "Pen names, what can give a writer away, licences, and what happens when someone copies a story.",
     "8-discovery.md": "How readers find stories: shared lists, search services, and rules that keep them fair.",
     "9-publishing.md": "How a writing app keeps an author's desk in an account and puts their novels online.",
-    "README.md": "The spec's own front page: roles, file kinds, and how to read the rules.",
-    "scenarios.md": "Everyday situations for readers and authors, and which rule handles each one.",
-    "edge-cases.md": "The unusual situations, what should happen, and the test that checks it.",
+    "README.md": "The front page: what to read first, the levels, every kind of file, and the promises.",
     "terms.md": "Every technical word in the spec, in plain words.",
-    "CHANGES.md": "What each version of the standard changed, and why."
+    "CHANGES.md": "What each version of the standard changed, and why.",
+    "drafts.md": "Ideas that are written down, and not part of 1.0."
   },
   "short": {
     "README.md": "Overview",
-    "scenarios.md": "Everyday situations",
-    "edge-cases.md": "Unusual situations",
     "terms.md": "Words",
-    "CHANGES.md": "What changed"
+    "CHANGES.md": "What changed",
+    "drafts.md": "Drafts"
   },
   "guides": [
     {
@@ -37,7 +35,7 @@
       "title": "Building",
       "guides": {
         "build-a-reader.md": "A working reading app in one page of code, then the next steps from there.",
-        "app-makers.md": "The full path for a reading app, from opening a novel to paid chapters.",
+        "app-makers.md": "Code and test cases to take, real addresses to try your app on, and what the rules don't tell you.",
         "connected-apps.md": "How the two apps, the account service, author hosts and clubs fit together."
       }
     },

@@ -38,7 +38,6 @@
   "ai": {
     "training": false,
     "answers": false,
-    "search": true,
     "translate": true,
     "summarize": false
   },
@@ -239,12 +238,9 @@
       ]
     }
   ],
-  "updated": "2026-11-23T10:00:00+05:30",
+  "updated": "2026-11-23T11:00:00+05:30",
   "schedule": {
-    "text": "Every Sunday, 6 pm India time",
-    "rule": "FREQ=WEEKLY;BYDAY=SU",
-    "start": "2026-11-01T18:00:00+05:30",
-    "time_zone": "Asia/Kolkata"
+    "text": "Every Sunday, 6 pm India time"
   },
   "upcoming": [
     {

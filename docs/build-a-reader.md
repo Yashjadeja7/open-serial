@@ -46,7 +46,8 @@ async function get(address) {
 
 // Any link leads to a file: directly, or through a web page that says where the file is.
 async function load(link) {
-  const address = link.trim().replace(/^web\+openserial:/, '').split('#')[0];
+  const given = link.trim().replace(/^web\+openserial:/, '').split('#')[0];
+  const address = /^https?%3a/i.test(given) ? decodeURIComponent(given) : given; // some browsers pass links on encoded
   if (new URL(address).searchParams.has('gift')) throw new Error('This is a gift: a chapter somebody bought for you. This small app can’t redeem it, so open the link in your browser.');
   let { at, text } = await get(address);
   if (!text.trimStart().startsWith('{')) {
@@ -147,7 +148,7 @@ The exact rules are in [readers §1](../spec/3-readers.md#1-what-every-reader-ap
 
 ## 6. Where to go next
 
-- **Follow novels, remember the place, work offline.** That is the second level, **Keeps**. The main piece is a Library file that readers can take to another app: [app makers, step 6](app-makers.md#step-6-follow-library-sharing).
-- **Sell chapters.** The third level, **Unlocks**: [app makers, step 8](app-makers.md#step-8-buying-and-signing-in-at-author-hosts).
+- **Follow novels, remember the place, work offline.** That is the second level, **Keeps**. The main piece is a Library file that readers can take to another app: [readers 1.3](../spec/3-readers.md#13-level-2-keeps).
+- **Sell chapters.** The third level, **Unlocks**: [buying, against a real host](app-makers.md#buying-and-signing-in-against-a-real-host).
 - **Not in a browser?** The same thing for the command line is [`examples/smallest/reader.mjs`](../examples/smallest/reader.mjs). A native app also doesn't need the hosts' permission headers that web apps do.
 - **Stuck, or a rule is unclear?** [Tell us](https://github.com/Yashjadeja7/open-serial/issues/new).

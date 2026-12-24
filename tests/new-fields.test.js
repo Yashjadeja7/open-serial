@@ -44,8 +44,6 @@ const SCHEMA = [
   ['schedule: words only', NOVEL, (n) => (n.schedule = { text: 'When the tide is out' }), true],
   ['schedule: a break', NOVEL, (n) => (n.schedule.pause_until = '2027-01-10T00:00:00Z'), true],
   ['schedule: no words', NOVEL, (n) => delete n.schedule.text, false],
-  ['schedule: a rule that isn\'t a calendar rule', NOVEL, (n) => (n.schedule.rule = 'every sunday'), false],
-  ['schedule: a rule with a prefix', NOVEL, (n) => (n.schedule.rule = 'RRULE:FREQ=WEEKLY'), false],
   ['proof: a receipt of a later kind', NOVEL, (n) => (kept(n).proof[0].type = 'notary'), true],
   ['proof: without the file\'s fingerprint', NOVEL, (n) => delete kept(n).proof[0].of, false],
   ['proof: on the whole novel', NOVEL, (n) => (n.proof = kept(n).proof), true],
@@ -90,7 +88,6 @@ const RULES = [
   ['E_DUP_ID', 'the same id promised twice', (n) => (n.upcoming[1].id = n.upcoming[0].id)],
   ['W_UNKNOWN_VALUE', 'a typo in made', (n) => (n.made.text = 'humam')],
   ['W_UNKNOWN_VALUE', 'a typo in an upcoming chapter\'s access', (n) => (n.upcoming[0].access = 'lokced')],
-  ['W_SCHEDULE_START', 'a rule without a first day', (n) => delete n.schedule.start],
   ['E_MANAGE_HOST', 'the "manage" page is on another site than the one that takes the money', (n) => (n.connect.manage = 'https://evil.example/account')],
   ['W_PROOF_OTHER_FILE', 'a dated receipt for some other text', (n) => (kept(n).proof[0].of = 'sha256-LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=')],
   ['W_P2P_FIXED', 'a magnet link to a bundle that would have to contain itself', (n) => (n.copies.p2p = ['magnet:?xt=urn:btih:abc'])],
@@ -117,10 +114,10 @@ test('glossary: a term from a chapter that isn\'t out yet is caught, by promise 
   assert.deepEqual(codes(rules.checkGlossary(g, ids, { novel })), ['W_GLOSSARY_RELATED']);
 });
 
-test('a private copy can\'t bring its own signals address', () => {
+test('a private copy can\'t bring its own tags', () => {
   const pub = readJson(NOVEL);
   const priv = readJson(PRIVATE);
-  priv.signals = { api: 'https://saltlantern.example/api/signals/reader-42' };
+  priv.campaigns = ['reader-42'];
   const ids = rules.checkNovel(pub, { archives: saltLantern().archives }).ids;
   assert.deepEqual(codes(rules.checkPrivateCopy(pub, ids, priv, priv.entries)), ['W_PRIVATE_IGNORED_FIELD']);
 });

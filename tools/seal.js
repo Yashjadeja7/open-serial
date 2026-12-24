@@ -8,13 +8,18 @@
 //
 //   node tools/seal.js path/to/novel.json --key my-secret-seed.txt [--key-id main] [--profile https://you.example/author.json]
 //        Seal and sign. --key-id must match the key's "id" in author.json (default "main").
-//        --profile defaults to the first author's profile in novel.json.
+//        --profile defaults to the first author's profile in novel.json. The novel must name a profile there,
+//        and the profile must list the key, or no app can check the seal.
+//
+//   node tools/seal.js path/to/author.json --key my-secret-seed.txt [--key-id main]
+//        Sign the author's page. Needed when you change keys: add the new key, set "revoked" on the old one,
+//        and sign with the OLD key, so apps that know it accept the new one (spec/6-permanence.md 4.3).
 //
 //   node tools/seal.js path/to/novel.json --example     (the public example key: for the examples only)
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { hash, sign, exampleKey, keyFromSeed, readSeed } = require('./lib/integrity');
+const { hash, sign, verify, exampleKey, keyFromSeed, readSeed } = require('./lib/integrity');
 
 const now = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z');
 const isLocal = (link) => link && !/^[a-z][a-z0-9+.-]*:/i.test(link) && !link.startsWith('//');
@@ -32,9 +37,33 @@ function hashEntries(entries, fileDir) {
   return changed;
 }
 
+// Sealed bytes that change need a later "updated", or apps can't tell the new file from an old one (permanence 4.4).
+function laterThan(data, before, key) {
+  const old = (() => { try { return JSON.parse(fs.readFileSync(`${before.path}.sig`, 'utf8')); } catch { return null; } })();
+  const same = old && verify(before.bytes, old.signature, key.publicKeyB64) && JSON.stringify(data) === JSON.stringify(JSON.parse(before.bytes));
+  if (data.updated && (!old || same)) return;
+  const t = Math.max(Date.now(), data.updated && Date.parse(data.updated) < Date.now() + 86400000 ? Date.parse(data.updated) + 1000 : 0);
+  data.updated = new Date(t).toISOString().replace(/\.\d+Z$/, 'Z');
+}
+
+function writeSealed(file, data, { key, signer, keyId }) {
+  const bytes = Buffer.from(JSON.stringify(data, null, 2) + '\n');
+  fs.writeFileSync(file, bytes);
+  const sig = { spec: '1.0', kind: 'signature', key: `${signer}#${keyId}`, algorithm: 'ed25519', signature: sign(bytes, key.privateKey), signed: now() };
+  fs.writeFileSync(file + '.sig', JSON.stringify(sig, null, 2) + '\n');
+  return sig;
+}
+
 function seal(novelPath, { key, keyId = 'main', profile }) {
   const dir = path.dirname(novelPath);
-  const novel = JSON.parse(fs.readFileSync(novelPath, 'utf8'));
+  const before = { path: novelPath, bytes: fs.readFileSync(novelPath) };
+  const novel = JSON.parse(before.bytes);
+  if (novel.kind === 'author') {
+    laterThan(novel, before, key);
+    return writeSealed(novelPath, novel, { key, signer: novel.self, keyId });
+  }
+  const signer = profile || (novel.authors && novel.authors[0] && novel.authors[0].profile);
+  if (!signer) throw new Error('This novel names no author profile, so nobody could check the seal. Put an author.json with your public key online, and name it in novel.json: "authors": [ { "name": "…", "profile": "https://you.example/author.json" } ]. (Or pass --profile.)');
   for (const a of novel.archives || []) {
     const p = path.join(dir, a.url);
     const arch = JSON.parse(fs.readFileSync(p, 'utf8'));
@@ -45,14 +74,8 @@ function seal(novelPath, { key, keyId = 'main', profile }) {
     a.hash = hash(bytes);
   }
   hashEntries(novel.entries, dir);
-  if (!novel.updated) novel.updated = now();
-  const bytes = Buffer.from(JSON.stringify(novel, null, 2) + '\n');
-  fs.writeFileSync(novelPath, bytes);
-  const signer = profile || (novel.authors && novel.authors[0] && novel.authors[0].profile);
-  if (!signer) throw new Error('No author profile: pass --profile');
-  const sig = { spec: '1.0', kind: 'signature', key: `${signer}#${keyId}`, algorithm: 'ed25519', signature: sign(bytes, key.privateKey), signed: now() };
-  fs.writeFileSync(novelPath + '.sig', JSON.stringify(sig, null, 2) + '\n');
-  return sig;
+  laterThan(novel, before, key);
+  return writeSealed(novelPath, novel, { key, signer, keyId });
 }
 
 if (require.main === module) {
@@ -82,7 +105,8 @@ if (require.main === module) {
     console.log('Usage: node tools/seal.js novel.json --key seed.txt [--key-id main] [--profile URL]   (or --new-key seed.txt)');
     process.exit(1);
   }
-  const sig = seal(path.resolve(file), { key, keyId: opt('--key-id') || 'main', profile: opt('--profile') });
+  let sig;
+  try { sig = seal(path.resolve(file), { key, keyId: opt('--key-id') || 'main', profile: opt('--profile') }); } catch (e) { console.log(e.message); process.exit(1); }
   console.log(`Sealed ${file}\nSigned as ${sig.key}\nPublic key (must be in author.json under that id): ${key.publicKeyB64}`);
 }
 

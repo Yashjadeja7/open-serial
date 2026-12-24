@@ -9,21 +9,20 @@ Thank you for helping. Open Serial is meant to belong to the whole web-novel com
 - **Propose a change** with an issue first, then a pull request.
 - **Translate** the guides or the website.
 
-## How the spec changes
+## How the spec changes, and who decides
 
-The spec follows its own [versioning rules](spec/README.md#built-to-last-versions-and-extensions):
-
-- Within 1.x, changes may only **add** things (new optional fields, new values in open lists). Nothing may break files or apps that follow 1.0.
-- New features that aren't ready for everyone can start life as an **extension** (named by a web address), outside the spec.
-- Every rule needs a reason, written in plain words ("Why: …").
+- **Today** the project owner decides, after talking in the open: every change starts as an issue that says what goes wrong today. Two weeks for objections, then a decision with its reason written down.
+- **After 1.0 is final**, the five parts of [the standard](spec/README.md#the-documents) only get additions ([versions](spec/README.md#versions-and-extensions)). A new field needs two programs by different people that already use it with each other. Until then it lives in [drafts](spec/drafts.md) or in an extension.
+- **As soon as two apps or services by other people follow the standard**, their makers decide together with the owner. If the project is ever abandoned, anyone may carry it on: the licenses allow it.
+- **Patents:** whoever contributes gives everyone the right to implement their contribution for free, for good. Please don't propose something you know somebody holds a patent on.
 
 ## Every change needs
 
-1. **Plain words.** Write for authors and readers, not only programmers. Explain any technical term, or add it to [terms](spec/terms.md).
-2. **A test.** New rules go into the [schemas](schema/), the [reference tools](tools/) and the [tests](tests/). If a rule can only be tested in a running app, mark its row "Spec only" in the [edge cases](spec/edge-cases.md).
-3. **An edge-case row** in [`spec/edge-cases.md`](spec/edge-cases.md): the situation, what should happen, the rule, and the test.
-4. **Examples kept valid:** `node tools/validate.js examples` must report no errors.
-5. **Neutral wording.** The standard doesn't name or favour any company, app or platform. Open standards (like OpenID Connect) may be named.
+1. **Plain words**, and a reason ("Why: …"). Explain technical terms, or add them to [terms](spec/terms.md).
+2. **A test**, in the [schemas](schema/), the [reference tools](tools/) or the [test cases for any language](tests/vectors/), and a row in the [edge cases](tests/edge-cases.md).
+3. **Something to take away.** Ask which existing rule the new one replaces. A standard that only grows stops being read.
+4. **Examples that stay valid:** `node tools/validate.js examples` reports no errors.
+5. **Neutral wording.** The standard doesn't favour any company, app or platform.
 
 ## Running the tests
 

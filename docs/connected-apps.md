@@ -13,7 +13,7 @@ Serial Reader (for readers) and the Writing desk (for authors) are two separate 
 ## The path of a chapter
 
 1. **Written.** The author types in the Writing desk. The work stays on the author's device.
-2. **Previewed (optional).** *Preview* opens Serial Reader in a new window and hands the novel over directly. Nothing is uploaded. ([permanence 5.6](../spec/6-permanence.md#56-previews-from-a-writing-tool-optional))
+2. **Previewed (optional).** *Preview* opens Serial Reader in a new window and hands the novel over directly. Nothing is uploaded. ([publishing §10](../spec/9-publishing.md#10-previews-a-novel-in-a-reader-app-before-its-online))
 3. **Published.** *Publish* makes a folder of files: `novel.json`, the chapters, the author's profile, the seal and a download copy.
 4. **Uploaded.** The author puts the folder on their website, or points their own [author host](../host/README.md) at it. <!-- accounts:off -->This is the only step the desk does not do by itself.<!-- accounts:on With an account, the desk does this step by itself ([publishing](../spec/9-publishing.md)). -->
 5. **Read.** Anyone with the link can follow the novel in Serial Reader. Followers see the next chapter by themselves: the app looks at `novel.json` again.
@@ -26,7 +26,7 @@ Serial Reader (for readers) and the Writing desk (for authors) are two separate 
 | What | From → to | How | Rules |
 |---|---|---|---|
 | Published novels | desk → any reader app | Files on the author's site | [core](../spec/1-core.md) |
-| A private preview | desk → reader | `open-serial/preview-*` window messages carrying the download copy | [permanence 5.6](../spec/6-permanence.md#56-previews-from-a-writing-tool-optional) |
+| A private preview | desk → reader | `open-serial/preview-*` window messages carrying the download copy | [publishing §10](../spec/9-publishing.md#10-previews-a-novel-in-a-reader-app-before-its-online) |
 | "Open in Serial Reader" | desk → reader | A link: `<reader app>#/open?link=<novel address>` | The reader opens it like any pasted link |
 | Clubs | desk → club service → reader | The desk sends the novel's address, nothing else; the service reads the novel from the author's site; the reader fetches the club's catalog | [discovery §10](../spec/8-discovery.md#10-clubs-lists-anyone-can-start-and-join) |
 | "Start writing" | reader → desk | A link to `authorApp` | Only a link; nothing about the reader is sent |

@@ -84,8 +84,9 @@ export class Files {
     if (node.properties || (node.allOf || []).some((x) => x.$ref)) {
       const props = { ...node.properties };
       const need = [...(node.required || [])];
-      for (const part of node.allOf || []) if (part.$ref) { const t = this.find(part.$ref, file); Object.assign(props, t.node?.properties, node.properties); need.push(...(t.node?.required || [])); }
-      if (Object.keys(props).length) return { type: 'group of fields', notes, desc: node.description, sub: props, need, file };
+      let home = file; // links inside a part count from the file it is written in
+      for (const part of node.allOf || []) if (part.$ref) { const t = this.find(part.$ref, file); if (!node.properties) home = t.name; Object.assign(props, t.node?.properties, node.properties); need.push(...(t.node?.required || [])); }
+      if (Object.keys(props).length) return { type: 'group of fields', notes, desc: node.description, sub: props, need, file: home };
     }
     if (node.format === 'uri') return { type: 'web address', notes, desc: node.description };
     if (node.format === 'uri-reference') return { type: 'link, may be relative', notes, desc: node.description };

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openserial.example/schema/1/author.schema.json",
   "title": "Open Serial author profile (v1.0)",
-  "description": "A public profile for one author (or translator, narrator...), listing all their novels and series. A novel and a profile that point at each other prove the author really owns the novel. See spec/1-core.md.",
+  "description": "A public profile for one author (or translator, narrator...), listing all their novels and series. A novel and a profile that point at each other belong together. See spec/1-core.md §8.",
   "type": "object",
   "required": [
     "spec",
@@ -20,6 +20,11 @@
     },
     "self": {
       "$ref": "#/$defs/url"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When anything in the file last changed. Needed if the profile is signed, so nobody can send readers an old one (spec/6-permanence.md 4.4)."
     },
     "moved_to": {
       "$ref": "#/$defs/url"
@@ -135,12 +140,12 @@
           },
           "use": {
             "$ref": "novel.schema.json#/$defs/word",
-            "description": "Known: sign (default), recovery (kept offline; its only job is to say which key comes next, and it never signs novels). Unknown: don't use the key. See spec/6-permanence.md 4.3."
+            "description": "Known: sign (default). recovery is a draft (spec/drafts.md D2). Unknown: don't trust the key for novels."
           },
           "revoked": {
             "type": "string",
             "format": "date-time",
-            "description": "Once set, no signature by this key is trusted again, whatever its date (spec/6-permanence.md 4.3)."
+            "description": "Since when the author no longer uses this key. Apps that meet the novel for the first time don't trust it (spec/6-permanence.md 4.3)."
           }
         },
         "if": {

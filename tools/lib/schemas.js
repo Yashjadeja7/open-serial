@@ -49,12 +49,42 @@ function validators() {
 const SERIAL_KINDS = ['novel', 'book', 'articles', 'documents'];
 const isSerialKind = (kind) => SERIAL_KINDS.includes(kind);
 
+// "/entries/6" says little to a person. The entry's own id says where to look.
+function placeOf(data, pointer) {
+  const m = /^\/entries\/(\d+)(\/.*)?$/.exec(pointer);
+  const e = m && data.entries && data.entries[Number(m[1])];
+  if (e && typeof e.id === 'string') return `Entry "${e.id}"${m[2] ? ' ' + m[2].slice(1).replace(/\//g, '.') : ''}`;
+  return pointer ? pointer.slice(1).replace(/\//g, '.') : 'The file';
+}
+
+// The mistakes people make most, in plain words. Everything else keeps the schema's own message.
+function plainWords(data) {
+  const out = [];
+  const isPrivate = data.private === true;
+  for (const [i, e] of (Array.isArray(data.entries) ? data.entries : []).entries()) {
+    if (!e || typeof e !== 'object') continue;
+    const where = typeof e.id === 'string' ? `Entry "${e.id}"` : `Entry number ${i + 1} in the list`;
+    if (e.id === undefined) out.push(`${where} has no "id": a short name that never changes, like "one"`);
+    if (isPrivate) continue;
+    for (const [k, what] of [['title', 'its name'], ['published', 'when it came out, like 2026-11-01T18:00:00Z'], ['access', '"free" or "locked"']]) if (e[k] === undefined) out.push(`${where} has no "${k}": ${what}`);
+    if (typeof e.published === 'string' && !/T.*(Z|[+-]\d\d:\d\d)$/.test(e.published)) out.push(`${where}: "published" needs a time and a time zone, like 2026-11-01T18:00:00Z (found "${e.published}")`);
+    if (e.type !== 'notice' && e.number === undefined) out.push(`${where} has no "number": its place in the story, like 1`);
+    if (e.access === 'free' && e.content === undefined) out.push(`${where} is free but has no "content": the link to its text`);
+    if (e.access === 'locked' && e.content !== undefined) out.push(`${where} is locked, so this public file must not link to its text: remove "content"`);
+  }
+  return out;
+}
+
 // Returns [] if valid, or a list of readable error strings.
 function validate(data, kind = data && data.kind) {
   const v = validators()[isSerialKind(kind) ? 'novel' : kind];
   if (!v) return [`Unknown kind "${kind}"`];
   if (v(data)) return [];
-  return v.errors.map((e) => `${e.instancePath || '/'} ${e.message}${e.params && e.params.allowedValues ? ' ' + JSON.stringify(e.params.allowedValues) : ''}`);
+  const raw = v.errors.map((e) => `${placeOf(data, e.instancePath)} ${e.message}${e.params && e.params.allowedValues ? ' ' + JSON.stringify(e.params.allowedValues) : ''}`);
+  const plain = isSerialKind(kind) || kind === 'archive' ? plainWords(data) : [];
+  if (!plain.length) return raw;
+  // The plain sentences already cover what the schema says about the same entries, only better.
+  return [...plain, ...raw.filter((m) => !/^Entry "|^entries\.\d+|must match "(then|else|if)" schema/.test(m) || /must (match (pattern|format)|be |NOT have (more|fewer))/.test(m))];
 }
 
 module.exports = { validate, isSerialKind, SERIAL_KINDS, KINDS: Object.keys(KIND_TO_FILE), KIND_TO_FILE, SCHEMA_DIR };

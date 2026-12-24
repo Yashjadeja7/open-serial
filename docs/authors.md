@@ -90,7 +90,7 @@ Past about 500 chapters, move the oldest into `archive-001.json` and so on, list
 
 ## 9. Drafts, beta readers, editors
 
-Keep drafts **out** of your published folder, and use any writing tool for drafting and editorial feedback. To let beta readers read inside their reader app, a host can give each one a private copy containing draft chapters, plus a private feedback channel ([core 3.6](../spec/1-core.md#36-drafts-beta-readers-and-editors)).
+Keep drafts **out** of your published folder, and use any writing tool for drafting and editorial feedback. To let beta readers read inside their reader app, a host can give each one a private copy containing draft chapters, plus a private feedback channel ([core 3.6](../spec/1-core.md#36-drafts-and-beta-readers)).
 
 ## 10. Your author profile
 
@@ -105,7 +105,7 @@ One `author.json` listing all your novels, series, links (website, newsletter, c
 
 Free chapters need nothing more. **Today this works with test cards only:** no real payment service is connected yet ([how money works](earning.md)). To sell anything ([monetization](../spec/5-monetization.md)), you need a **host that handles payments**: it runs the connect page, takes payment through a split-payment service, and gives each buyer a private copy. In `novel.json` you then:
 
-- mark chapters `"access": "locked"`, with a `price` (money and/or coins) and optionally `free_on` and `tier`;
+- mark chapters `"access": "locked"`, with a `price` and optionally `free_on` and `tier`;
 - add `connect` (your host gives you the two addresses) and your `offers`: subscriptions with tiers, day passes, free-after-waiting, bundles, the whole book, tips, sales, gifts, paid narration.
 
 Every locked chapter needs at least one way to buy it; the checker makes sure. Add `support` and `shop` links for membership pages, merchandise or print books.
@@ -115,9 +115,7 @@ Every locked chapter needs at least one way to buy it; the checker makes sure. A
 1. `node tools/seal.js --new-key ~/my-secret-seed.txt`. Keep this file **secret, backed up, and outside your novel folder**.
 2. Add the printed public key to `author.json` under `keys` (id `main`).
 3. Before every upload: `node tools/seal.js my-novel/novel.json --key ~/my-secret-seed.txt`. It fills in all fingerprints and signs.
-4. **Changing keys:** make a new key, add it to `author.json`, sign `author.json` with the old key, then mark the old key `revoked` and seal with `--key-id <new id>` ([permanence 4.3](../spec/6-permanence.md#4-signatures-and-key-pinning)).
-
-5. **A recovery key**, kept on paper or on a stick in a drawer, can name your next key when the main one is lost or stolen ([permanence 4.3](../spec/6-permanence.md#4-signatures-and-key-pinning)).
+4. **Changing keys:** make a new key. In `author.json`, add it and set `revoked` on the old one, and seal `author.json` **with the old key**. Then seal your novels with the new one (`--key-id <new id>`). The order matters: the old seal is what tells apps that the new one is yours ([permanence 4.3](../spec/6-permanence.md#4-signatures-and-key-pinning)).
 
 What the seal is good for, and what it can't show, is in [your seal](copyright.md#your-seal).
 
@@ -130,12 +128,12 @@ What the seal is good for, and what it can't show, is in [your seal](copyright.m
 - **Say what readers may do** with `license` (all rights reserved, or a Creative Commons license) and give a `rights_contact` for copyright questions.
 - **If someone copies your story,** the steps are in [copyright](copyright.md#someone-copied-my-story).
 - **Say what AI may do with it** in `ai`, and how the text was made in `made`, if you like ([identity §6](../spec/7-identity-and-rights.md#6-ai-what-the-author-allows-and-how-it-was-made)). It states your wish. It can't block anyone.
-- **If your paid chapters leak,** a host can trace the leak to one personal link and revoke it ([identity §5](../spec/7-identity-and-rights.md#5-piracy)).
+- **If your paid chapters leak,** a host can trace the leak to one personal link and revoke it ([monetization §9](../spec/5-monetization.md#9-leaks-and-tracing)).
 - **Chapter summaries** (`summary`) help readers returning after a break.
 
 ## 15. Moving or leaving
 
-- **Moving hosts:** upload everything to the new host (new `self`, old address in `moved_from`), update your author profile, set `moved_to` in the old file, and ask the old host to redirect permanently. Readers follow you ([core 13.2](../spec/1-core.md#132-moving)).
+- **Moving hosts:** upload everything to the new host (new `self`), update your author profile, set `moved_to` in the old file, seal both, and ask the old host to redirect permanently. Readers follow you ([core 13.2](../spec/1-core.md#132-moving)).
 - **Taking a novel down:** replace `novel.json` with one marked `"gone": true` and no entries. Readers keep what they bought.
 
 ## 16. Being found

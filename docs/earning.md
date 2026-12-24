@@ -10,7 +10,7 @@ How authors earn with Open Serial, where readers pay, who does what, and what's 
 - **The author sets the prices** (in their novel's file, using their author tool).
 - **Readers pay on the author's own checkout page** (run by the author's host). They never pay inside a reader app, and reader apps never hold money.
 - **After paying, the chapter simply unlocks in whatever app the reader uses**, and stays theirs if they switch apps.
-- Authors can combine **every popular way of earning**: early access, subscriptions with tiers, single chapters, coins, passes, free-after-waiting, bundles, whole books, tips, paid audio, gifts and sales.
+- Authors can combine **every popular way of earning**: early access, subscriptions with tiers, single chapters, passes, free-after-waiting, bundles, whole books, tips, paid audio, gifts and sales.
 
 ---
 
@@ -32,7 +32,7 @@ A **host with payments** is a service that does the selling for an author: like 
 
 Asha is reading *The Salt Lantern* in her reader app. Chapter 4 is early access.
 
-1. She taps chapter 4. The app shows: **"₹10 · or 10 coins · included in Privilege (₹99/month) · day pass ₹19 · free in 23 hours · in All of Part One (₹24, on sale) · free for everyone on 3 January."**
+1. She taps chapter 4. The app shows: **"₹10 · included in Privilege (₹99/month) · day pass ₹19 · free in 23 hours · in All of Part One (₹24, on sale) · free for everyone on 3 January."**
 2. She taps **Privilege**. Her phone's browser opens the **author's checkout page**, which shows the price, the fee, and how much reaches the author.
 3. She pays with a card or bank transfer and is sent back to her app.
 4. Chapter 4 opens. Next Sunday, chapter 5 is already unlocked for her, because her subscription covers it.
@@ -49,7 +49,7 @@ She never typed card details into a reader app, and she can switch apps tomorrow
 |---|---|---|
 | **Early access** | Pay to read new chapters before they become free | The main income for most web novels |
 | **Subscription** (with tiers) | Pay monthly to read all early chapters; a higher tier reads further ahead and gets audio | Steady monthly income |
-| **Single chapter** | Pay for one chapter, in money or coins | Readers who want just the next chapter |
+| **Single chapter** | Pay for one chapter | Readers who want just the next chapter |
 | **Day pass** | Pay once to read everything early for a day | Binge readers |
 | **Free after waiting** | Unlock one early chapter free every 23 hours | Bringing in readers who can't pay |
 | **Bundle** | Buy a whole arc or volume at a discount | Fans who want a lot at once |
@@ -113,13 +113,13 @@ None of these needs rights to anyone's novel.
 
 ## Questions people ask about money
 
-- **What are coins?** A prepaid balance readers top up and spend across authors. The format supports coin prices today, but running a coin wallet means holding readers' money, which may need financial approval (in India, rules for prepaid payment instruments). It waits for legal advice; real-money prices work without it.
-- **Why not charge ₹2 per chapter?** Card and bank fees make tiny payments expensive or impossible. Bundles, day passes, subscriptions or coins solve it.
+- **What about coins?** A prepaid balance that readers spend across authors would make very small prices possible. But whoever runs it holds readers' money, which may need a licence (in India, the rules for prepaid payment instruments). So it's only a [draft](../spec/drafts.md#d5-coins), and waits for legal advice.
+- **Why not charge ₹2 per chapter?** Card and bank fees make tiny payments expensive or impossible. Bundles, day passes, or subscriptions solve it.
 - **How do readers cancel?** On the author's own page, in no more steps than it took to subscribe, and without giving a reason. Apps show a button that opens it, and say when the next payment is due ([monetization §13](../spec/5-monetization.md#13-seeing-changing-and-cancelling-what-you-pay-for)).
-- **Refunds and chargebacks?** The host handles them under its own policy and the law. A refunded purchase is removed from the reader's access; nothing else changes.
+- **Refunds and chargebacks?** The host handles them under its own policy and the law. A refunded chapter goes from the reader's app; nothing else changes.
 - **Taxes and payouts?** The host and payment service handle payouts, and tax rules depend on the country (prices are tax-inclusive). Check with an accountant.
-- **What if a host shuts down?** Readers keep the chapters they bought (they're saved in their app), and the author moves to another host and takes their readers along.
-- **Can someone just copy paid chapters?** Paid text is only ever sent to buyers, each copy can be traced to its buyer, and leaked access can be revoked ([identity §5](../spec/7-identity-and-rights.md#5-piracy)).
+- **What if a host shuts down?** Readers keep the chapters they bought, because apps save them right after buying. The author moves to another host and takes their readers along.
+- **Can someone just copy paid chapters?** Paid text is only ever sent to buyers, each copy can carry marks that lead back to one purchase (buyers are told before they pay), and leaked access can be switched off ([monetization §9](../spec/5-monetization.md#9-leaks-and-tracing)).
 
 ---
 

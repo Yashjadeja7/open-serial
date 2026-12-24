@@ -34,8 +34,8 @@ test('stats: scenes, paragraphs and words', () => {
 const lintCodes = (s) => md.lint(s).map((p) => `${p.level}:${p.message.split(' ').slice(0, 3).join(' ')}`);
 const LINT = [
   ['front-matter is an error', '---\ntitle: x\n---\nText', 'error'],
-  ['*** scene break is an error for writers', 'A\n\n***\n\nB', 'error'],
-  ['--- scene break is an error for writers', 'A\n\n---\n\nB', 'error'],
+  ['*** as a scene break is untidy, not wrong', 'A\n\n***\n\nB', 'warning'],
+  ['--- as a scene break is untidy, not wrong', 'A\n\n---\n\nB', 'warning'],
   ['image with full address is an error', '![x](https://e.example/a.png)', 'error'],
   ['image without alt is an error', '![](a.png)', 'error'],
   ['HTML is a warning', 'a <i>b</i>', 'warning'],

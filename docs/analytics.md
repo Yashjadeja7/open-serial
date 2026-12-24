@@ -23,8 +23,6 @@ The four are never added together, because the same person can be in all of them
 | What earns the most? | "Memberships earned ₹6,519.10 of ₹9,248.14 this month, after fees" | Sales |
 | Did my ad work? | "The November ad brought 1,690 visits" | Links with a tag |
 | What do people react to? | "Paragraph 20 of chapter 1 got 31 comments" | Comments |
-| Where exactly do people stop reading? | "More readers leave chapter 1 in its first quarter than anywhere else" | Readers who agreed |
-| Do they come back? | "4 in 10 came back the week after chapter 2" | Readers who agreed |
 
 The numbers in this table come from the [example files](../examples/) of the standard, not from a real novel.
 
@@ -39,7 +37,7 @@ Add `?from=newsletter` to the address of your novel before you put it in a newsl
 | Money, sales and comments, on [an author host](../host/README.md) | Works, in *Readers & money* on the writing desk. Payments are test payments |
 | Opens for each chapter, when people read, links with a tag, on an author host or in an author's account | Works, in *Numbers* on the writing desk. <!-- accounts:off -->You need your own author host for now, because no public account service runs yet<!-- accounts:on With an account there is nothing to set up --> |
 | Novels on a plain website | Your website's own visitor numbers. The standard adds nothing there, because nobody is counting |
-| Reading apps telling you how far readers got | Written down in the standard, [marked as new](../spec/4-community.md#6-reading-signals-from-apps-to-the-author). No app does it yet |
+| Reading apps telling you how far readers got | A [draft](../spec/drafts.md#d1-reading-signals). No app does it yet |
 
 ## What is never collected
 
@@ -59,4 +57,4 @@ Add `?from=newsletter` to the address of your novel before you put it in a newsl
 
 ## The rules behind this
 
-The exact rules are in [community §6 and §7](../spec/4-community.md#7-author-analytics), and what an author's file of numbers holds is listed [field by field](../schema/analytics.schema.json). Your file belongs to you: it has the same shape at every host, so you can take it along.
+The exact rules are in [community §7](../spec/4-community.md#7-author-analytics), and what an author's file of numbers holds is listed [field by field](../schema/analytics.schema.json). Your file belongs to you: it has the same shape at every host, so you can take it along.

@@ -60,6 +60,16 @@
             },
             "description": "Old public addresses, if the novel moved. Lets synced apps match up the same follow."
           },
+          "keys": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "description": "The public keys this app remembers for the novel (spec/6-permanence.md 4.2), so the next app knows the author's seal too."
+          },
           "title": {
             "type": "string"
           },

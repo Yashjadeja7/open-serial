@@ -572,7 +572,8 @@ test('refunds take the purchase out of the private copy (§8)', async () => {
     const r = await admin(h, 'POST', `sales/${sale.id}/refund`, { reason: 'asked for a refund' });
     assert.equal(r.status, 200);
     assert.equal(r.json().status, 'refunded');
-    assert.deepEqual((await privateCopy(h, bought.privateUrl)).entries, []);
+    const after = await privateCopy(h, bought.privateUrl);
+    assert.deepEqual([after.entries, after.reader.refunded], [[], ['c2', 'c3', 'c4', 'c5']]);
     assert.equal((await admin(h, 'POST', `sales/${sale.id}/refund`)).status, 409, 'once');
     const totals = (await admin(h, 'GET', 'sales/totals')).json();
     assert.equal(totals.overall[0].refunded, 1);

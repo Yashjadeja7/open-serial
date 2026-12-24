@@ -264,7 +264,7 @@ test('admin: supporters, links with leak warnings, tracing a leaked chapter, aut
     const links = (await admin(h, 'GET', 'links')).json().items;
     assert.ok(links.some((l) => l.suspected_leak), JSON.stringify(links));
 
-    // Which link leaked this text? (identity 5.3)
+    // Which link leaked this text? (monetization 9.2)
     const leaked = (await request(h.url(two.privateUrl.replace('novel.json', 'c2.md')))).text;
     const mine = (await request(h.url(one.privateUrl.replace('novel.json', 'c2.md')))).text;
     assert.notEqual(leaked, mine, 'each reader gets their own marks');

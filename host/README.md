@@ -14,10 +14,10 @@ you finish and test a real payment adapter (see [Real money](#real-money)).
 | The author's public files: content types, CORS, ETag/304, HEAD, ranges, gone/moved, no dotfiles, nothing outside the folder | [core §13](../spec/1-core.md) | `lib/static.mjs` |
 | The connect flow: unlock, gift, restore, sign in; client info, exact `return_to`, PKCE S256, single-use 10-minute codes, the token address | [monetization §7](../spec/5-monetization.md) | `lib/connect.mjs` |
 | Every way to pay: single entries, bundles, whole book, subscription tiers, passes, free after waiting, tips, gifts, sale prices, author-wide memberships | [monetization §2–§4](../spec/5-monetization.md) | `lib/access.mjs`, `lib/sales.mjs` |
-| Fees shown before paying; gross, fee and net recorded per sale; revenue splits | [monetization §11–§12](../spec/5-monetization.md) | `lib/money.mjs` |
+| Fees shown before paying; gross, fee and net recorded per sale; revenue splits | [monetization §11](../spec/5-monetization.md) | `lib/money.mjs` |
 | Personal links and private copies; owned vs borrowed; refunds; `free_on`; owned chapters kept when the author deletes or moves them | [monetization §6, §8, 2.1.3a, 6.9](../spec/5-monetization.md) | `lib/links.mjs` |
 | Stopping a leaked link, Restore, recovery codes, tracing marks, leak warnings | [monetization §9](../spec/5-monetization.md), [identity §5](../spec/7-identity-and-rights.md) | `lib/links.mjs`, `lib/admin.mjs` |
-| Comments: paging, paragraph comments, two-level threads, spoilers, likes, reports, supporter levels, moderation | [community §2, §5](../spec/4-community.md) | `lib/comments.mjs` |
+| Comments: paging, paragraph comments, two-level threads, spoilers, likes, reports, supporter levels, moderation | [community §2](../spec/4-community.md) | `lib/comments.mjs` |
 | Author-reported numbers | [community §4.3](../spec/4-community.md) | `lib/admin.mjs` |
 | Analytics for the author, without identifying readers ([below](#analytics-for-authors)) | [community §7](../spec/4-community.md), [schema](../schema/analytics.schema.json) | `lib/analytics.mjs` (the counting rules), `lib/author-analytics.mjs` |
 | Payment adapters: test (default), Stripe (untested skeleton) | | `lib/payments/` |
@@ -474,7 +474,7 @@ before its owner's app fetched the private copy isn't remembered for that owner.
 ## Not done yet
 
 - **Real payments**: the Stripe adapter is an untested sketch (see above). No coin wallet.
-- **Beta readers and private feedback** (community §2.6): drafts in beta readers' private copies,
+- **Beta readers and private feedback** ([drafts D4](../spec/drafts.md)): drafts in beta readers' private copies,
   and a comments API only the author sees.
 - **Email**: no password reset or email checks yet (an account is an email and a password); a reader
   who forgets their password can still use a recovery code for purchases made without signing in.

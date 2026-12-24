@@ -174,7 +174,7 @@ export class Links {
     return merged;
   }
 
-  // A fresh link for a revoked one (Restore after a leak, identity 5.3): same purchases, new secret.
+  // A fresh link for a revoked one (Restore after a leak, monetization 9.1): same purchases, new secret.
   // The old link keeps answering 410.
   async replace(site, old) {
     const { link } = await this.create(site, { self: old.novel }, {
@@ -246,17 +246,14 @@ export class Links {
     await this.recordCovered(link, access);
     await this.keepOwned(novel, [...access].filter(([, a]) => a.owned).map(([id]) => id), catalog);
     const entries = [];
-    const add = (e, a, extra = {}) => {
-      const out = structuredClone(e);
-      Object.assign(out, extra);
+    // Everything else about a chapter is in the public copy (6.1), so a book of 3,000 chapters stays small.
+    const add = (e, a, removed) => {
+      const { extras, content_hash: _, content: __, ...rest } = structuredClone(e); // each reader's text differs (tracing marks), so there is no shared fingerprint
+      const out = removed ? { ...rest, removed: true } : { id: e.id, access: e.access };
+      if (a.owned) out.owned = true;
       out.content = `${e.id}.md`;
-      delete out.content_hash; // each reader's copy differs (tracing marks), so there is no shared fingerprint
-      const narration = out.extras && out.extras.narration;
-      if (narration && narration.access === 'locked') {
-        delete narration.url;
-        const audio = a.includes.has('audio') && catalog.lockedAudio(novel, e.id);
-        if (audio) narration.url = `audio/${audio.name}`;
-      }
+      const audio = extras && extras.narration && extras.narration.access === 'locked' && a.includes.has('audio') && catalog.lockedAudio(novel, e.id);
+      if (audio) out.extras = { narration: { ...extras.narration, url: `audio/${audio.name}` } };
       entries.push(out);
     };
     for (const e of novel.entries) {
@@ -266,12 +263,17 @@ export class Links {
     const removed = [...(await this.removedOwned(novel, grants, now))].sort(([, x], [, y]) => (x.entry.number ?? Infinity) - (y.entry.number ?? Infinity));
     for (const [id, a] of removed) {
       access.set(id, a);
-      add(a.entry, a, { removed: true });
+      add(a.entry, a, true);
     }
     const copy = { spec: '1.0', kind: novel.data.kind };
     if (novel.data.id) copy.id = novel.data.id;
     Object.assign(copy, { self: `${site.origin}/r/${secret}/novel.json`, public: novel.self, private: true });
     const info = this.readerInfo(site, novel, link, reader, catalog);
+    // Paid back, and not open to them in another way: apps take these off the device, and nothing else they own.
+    const undone = grants.filter((g) => g.status === 'refunded' && ownsEntries(g));
+    const owned = [...accessibleEntries(novel, undone.map((g) => ({ ...g, status: 'active' })), now)].filter(([, a]) => a.owned).map(([id]) => id);
+    const refunded = [...new Set([...owned, ...undone.flatMap(recordedEntries)])].filter((id) => !access.has(id));
+    if (refunded.length) info.refunded = refunded;
     if (Object.keys(info).length) copy.reader = info;
     const updated = Math.max(Date.parse(novel.data.updated || 0) || 0, Date.parse(link.updated) || 0);
     if (updated) copy.updated = iso(updated);
@@ -374,7 +376,7 @@ export class Links {
     return a && a.removed ? this.keptText(novel, entryId) : catalog.lockedText(novel, entryId);
   }
 
-  // The locked text for this reader, with their tracing marks (identity 5.2). The marks come from
+  // The locked text for this reader, with their tracing marks (monetization 9.2). The marks come from
   // the host's secret and the link (its secret's hash), so nobody else can predict or forge them.
   async chapterText(novel, link, entryId, catalog, a = null) {
     const text = await this.textFor(novel, entryId, a, catalog);
@@ -387,7 +389,7 @@ export class Links {
     return hmac(this.hostSecret, `tracing:${novel.self}`);
   }
 
-  // Which personal link did a leaked text come from? (identity 5.3, step 1)
+  // Which personal link did a leaked text come from? (monetization 9.1, step 1)
   async trace(novel, entryId, leaked, catalog) {
     const original = catalog.lockedText(novel, entryId) ?? (await this.keptText(novel, entryId));
     if (original === null) return null;

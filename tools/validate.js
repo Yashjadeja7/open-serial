@@ -99,7 +99,7 @@ function validateFolder(root, { now } = {}) {
           if (!fs.existsSync(ip)) missingFiles.push(`${m[1]} (image in ${e.content})`);
         }
       }
-      const res = rules.checkNovel(data, { archives, texts, now, requireArchives: false });
+      const res = rules.checkNovel(data, { archives, texts, now, requireArchives: false, signed: fs.existsSync(file + '.sig') });
       problems.push(...res.problems);
       for (const f of missingFiles) problems.push({ level: 'error', code: 'E_MISSING_FILE', message: `Linked file not found: ${f}` });
       if (data.glossary) {
@@ -158,6 +158,10 @@ function validateFolder(root, { now } = {}) {
 
 if (require.main === module) {
   const root = path.resolve(process.argv[2] || '.');
+  if (process.argv.includes('--help') || !fs.existsSync(root) || !fs.statSync(root).isDirectory()) {
+    console.log('Usage: node tools/validate.js <folder>   checks every Open Serial file in it (add --json for programs)\nFor a novel that is online: node tools/check-address.js https://…');
+    process.exit(process.argv.includes('--help') ? 0 : 1);
+  }
   const { results, verified, signed } = validateFolder(root, { now: new Date().toISOString() });
   if (process.argv.includes('--json')) {
     console.log(JSON.stringify({ results, verified, signed }, null, 2));

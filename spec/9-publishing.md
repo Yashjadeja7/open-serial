@@ -1,6 +1,6 @@
 # 9. Publishing: from the writing desk to readers
 
-How a writing tool saves an author's work to an account, and puts a finished novel online with one press. For makers of writing tools and account services. Authors never see any of this, and **reader apps don't need it**.
+A companion to the standard, for makers of writing tools and account services: how a tool saves an author's work to an account, and puts a finished novel online with one press. Reader apps don't need it, and neither does an author who has a web host.
 
 Schemas: [desk](../schema/desk.schema.json), [site](../schema/site.schema.json), [publishing status](../schema/publish-status.schema.json), [locked key](../schema/locked-key.schema.json). Examples: [`examples/author-account/`](../examples/author-account/). Working code: the reference account service ([`provider/`](../provider/README.md)).
 
@@ -8,27 +8,22 @@ Schemas: [desk](../schema/desk.schema.json), [site](../schema/site.schema.json),
 
 ## 1. What this is for
 
-Without this part, an author has to find a web host, download a ZIP and upload it in the right order, for every chapter, at the hour it should come out. Most people stop there.
+Sign in, write, press Publish. The drafts open on any device, and Sunday's chapter comes out on Sunday, even if the author's laptop is off. Three promises hold it together:
 
-With it: sign in, write, press Publish. The drafts open on any device, and Sunday's chapter comes out on Sunday, even if the author's laptop is off.
-
-Three promises hold it together:
-
-- **1.1 The seal stays with the author.** The secret key that signs the novel MUST NOT be sent to the service. Everything is built and signed on the author's device. The service only keeps finished files and hands them out.
+- **1.1 The seal stays with the author.** The secret key MUST NOT be sent to the service. Everything is built and sealed on the author's device; the service only keeps finished files and hands them out.
   *Why:* then nobody who runs the service, or breaks into it, can publish as the author without readers' apps noticing.
-- **1.2 No lock-in.** What the service hands out is an ordinary novel folder. It works the same on any other web host.
-- **1.3 It's optional.** Two files on any web host are still a real novel ([core](1-core.md#start-here-the-smallest-novel)).
+- **1.2 No lock-in.** What the service hands out is an ordinary novel folder that works on any other web host.
+- **1.5** The service MUST NOT use what authors keep there for anything else: not for advertising or training AI, and not for "improving the service".
 
-**Signing in** works like in a reader app ([readers §6](3-readers.md#6-accounts-one-login-across-apps-optional)), with the same client info file. For somebody new it adds `prompt=create` ([readers 6.1.3](3-readers.md#6-accounts-one-login-across-apps-optional)), so "Make a free account" really starts there. The tool asks for `openserial:desk` to save drafts and `openserial:publish` to put novels online. A service offers one or both by naming their addresses in `/.well-known/openserial.json`:
+**Signing in** works like in a reader app ([readers §6](3-readers.md#6-accounts-one-login-across-apps-optional)). The tool asks for `openserial:desk` to save drafts and `openserial:publish` to put novels online. A service offers one or both by naming their addresses in `/.well-known/openserial.json`:
 
 ```json
 "desk": "https://accounts.readers.example/api/desk",
 "publish": "https://accounts.readers.example/api/publish"
 ```
 
-- **1.4** All requests below carry `Authorization: Bearer …`. Answers to them are `Cache-Control: no-store` and `Vary: Authorization`, allow web apps in (`Access-Control-Allow-Origin: *`, with `If-Match` allowed and `ETag` exposed), and report problems as `{ "error": "<short word>", "error_description": "<a sentence for people>" }`.
+- **1.4** All requests below carry `Authorization: Bearer …`. Answers to them are `Cache-Control: no-store` and `Vary: Authorization`, let web apps in ([core 13.1.1](1-core.md#131-hosting)), and report problems as `{ "error": "<short word>", "error_description": "<a sentence for people>" }`.
 - **1.4.1** Where an `etag` stands inside JSON it has no quotes. In `If-Match`, services accept it with quotes, without, or with `W/` in front.
-- **1.5** The service MUST NOT use what authors keep there for anything else: not for reading, advertising or training AI, and not even for "improving the service".
 
 ### The whole thing in six requests
 
@@ -65,7 +60,7 @@ Both the desk and the site are **lists of files**: which path holds which file, 
 - **2.4** The desk and the site share one store, so a chapter that is already on the desk isn't sent again to be published.
 - **2.5** A file that no list names any more MAY be deleted, but not within a day of being sent, or of being named in a list the service has just answered.
 - **2.6 Paths** are plain: parts joined with `/`, at most 300 characters. No empty parts, no `.` or `..`, no `/` at the start, no backslashes or control characters. At most 20,000 files in one list.
-- **2.7** Services say their limits (3.1, 4.1). They SHOULD take files of at least 4 MB and give each author at least 50 MB.
+- **2.7** Services say their limits, and SHOULD take files of at least 4 MB and give each author at least 50 MB.
 
 ---
 
@@ -80,10 +75,10 @@ A desk is everything the writing tool keeps: drafts, notes, pictures, settings (
 | `PUT {desk}/<name>` with `If-Match: <ETag>` | `204` and the new `ETag` · `409` with `"missing": [ … ]`: send these files first, then try again · `412` another device saved since · `422` something in the list is wrong (`"problems": [ … ]`) · `428` the `If-Match` is missing |
 | `DELETE {desk}/<name>` | `204` |
 
-- **3.1** Desk names use small letters, digits and `-`, up to 40. Tools SHOULD use one name for their one desk (the reference tool uses `writing-desk`).
+- **3.1** Desk names use small letters, digits and `-`, up to 40. Tools SHOULD use one name for their one desk.
 - **3.2 Two devices.** After a `412`, the tool gets the desk again, **merges**, and saves the merged list. It MUST NOT simply overwrite. If both devices changed the same chapter, it keeps both texts and lets the author choose.
   *Why:* a lost evening of writing is the worst thing this software can do.
-- **3.2.1** To merge well, a tool remembers what it last saved, and compares both sides with that. If it has no such memory (a new device), **something filled in wins over something empty**: a planned date or a note must never be lost to a blank field.
+- **3.2.1** To merge well, a tool remembers what it last saved and compares both sides with that. Without such a memory (a new device), something filled in wins over something empty.
 - **3.3** The service MUST encrypt desks when stored, MUST NOT read them, and MUST NOT show them to anyone else.
 - **3.4** Tools MUST NOT put secret keys on a desk, except locked as in §8. Sign-in tokens never go there.
 - **3.5 What's inside is up to the tool.** So that another tool can at least find the texts, tools SHOULD keep one folder per novel, `novels/<folder>/`, with each chapter as a Serial Markdown file, `novels/<folder>/texts/<entry id>.md`, named by the id it will have when published.
@@ -104,7 +99,6 @@ Every author gets one folder: `https://host.example/@rhea/`. It's theirs alone, 
 - **4.2** Names are 3 to 30 small letters, digits and `-`, starting and ending with a letter or digit. Services SHOULD keep back names that could pass for the service itself (`admin`, `support`…).
 - **4.3** A name can change until something is published there. After that it MUST stay, and it MUST NEVER be given to another person, even after the author takes everything down or deletes the account.
   *Why:* readers' apps keep following that address. A stranger who got it could send them anything.
-- **4.4** An author who has their own domain can use it instead: the files are the same.
 
 ---
 
@@ -127,13 +121,13 @@ A **site** is the complete list of an author's public files: the profile, every 
 
 - **5.1 Versions.** The first version is what readers see now, and has no `from`. Each later one replaces **all** files at its `from`. They're in order, each later than the one before, and in the future when sent (the service allows 5 minutes of clock difference and refuses anything older). At most 60.
   - So before a tool sends again, it drops the versions whose time has come, and makes the newest of them the first one.
-- **5.2 Chapters come out by themselves.** At each request the service looks at the clock and answers from the version that's live. The author's tool made and signed every version in advance, so nothing has to run, and nobody needs the secret key.
+- **5.2 Chapters come out by themselves.** At each request the service looks at the clock and answers from the version that's live. The author's tool made and sealed every version in advance.
 - **5.3 All or nothing.** A new site MUST replace the old one in one step. No reader ever sees half of each.
 - **5.4 Nothing leaks early.** A file that only a later version has MUST answer exactly like a file that doesn't exist. No list, error or header may hint at it.
 - **5.5** The first version MUST NOT contain drafts, locked text, or text that comes out later. Tools check that before sending, as `tools/validate.js` does. (Selling chapters needs a host: [monetization §6](5-monetization.md#6-private-copies).)
 - **5.6** When an author changes anything, the tool builds and signs **all** versions again, also the waiting ones, and sends the whole list.
   *Why:* otherwise Sunday's version would bring back the typo the author fixed on Friday.
-- **5.7** Tools SHOULD tell authors how far ahead they have published ("The next three chapters come out by themselves. After 20 December, open the desk again."), and MUST say so before closing if a planned chapter is **not** on the list.
+- **5.7** Tools SHOULD tell authors how far ahead they have published ("The next three chapters come out by themselves. After 20 December, open the desk again.").
 - **5.8 Which files.** Services take the kinds of files a novel needs (JSON, `.sig`, `.md`, web pages, pictures, audio, fonts, e-books, ZIP, torrent files) and refuse others, programs above all. File names starting with a dot are refused.
 - **5.9 Numbers.** A service that counts gives the author their [analytics](4-community.md#7-author-analytics) at `GET {publish}/analytics/<novel folder>?period=…`, with the same sign-in. `GET {publish}` names that address for each novel, and the day counting began.
 
@@ -150,21 +144,17 @@ A **site** is the complete list of an author's public files: the profile, every 
 
 ## 7. When something is wrong with a story
 
-People will put up stories that aren't theirs. A service MUST be ready for that before its first author.
+People will put up stories that aren't theirs. A service MUST be ready for that before its first author. [Identity §7](7-identity-and-rights.md#7-when-somebody-copies-a-story) applies, and:
 
-- **7.1** Anyone can report a story, without an account, on a page that is easy to find: which story, what's wrong (copied, illegal, something else), and how to reach the person who reports. They get a reference number.
-- **7.2** The report goes to a **person**. The page says who answers, and by when.
-- **7.3 Nothing is taken down only because of a number of reports**, or by a program alone, except where the law asks for it at once.
-  *Why:* copyright reports are also used to silence people.
+- **7.1** The page to report a story is easy to find. The person who reports gets a reference number, and reads who answers and by when.
+- **7.3 Nothing is taken down only because of a number of reports**, or by a program alone, except where the law asks for it at once. *Why:* copyright reports are also used to silence people.
 - **7.4** When a service stops an address, it answers `451` and says why. The author sees the reason (`stopped`), keeps their desk and their files, and can object. The objection goes to a person too.
-- **7.5** For a copyright report, the page asks for what the law wants in a notice, and says that a false one can have consequences. [Part 7](7-identity-and-rights.md#7-when-somebody-copies-a-story) explains this side for authors.
-- **7.6** A seal or a date is a hint in such a case, not a verdict ([identity 4.6](7-identity-and-rights.md#4-copyright-and-licensing)).
 
 ---
 
 ## 8. A locked copy of the seal
 
-The seal is a secret key on the author's device. If the only laptop breaks, the seal is gone, and readers' apps will ask questions when the next chapter has a new one. So a tool MAY keep a **locked copy** in the account, which only the author's own words can open ([example](../examples/author-account/locked-key.json)):
+If the only laptop breaks, the secret key is gone, and readers' apps ask questions when the next chapter has a new seal. So a tool MAY keep a **locked copy** in the account, which only the author's own words can open ([example](../examples/author-account/locked-key.json)):
 
 ```json
 { "spec": "1.0", "kind": "locked-key", "public_key": "icNHRSKhmU7MgP3YxnVxJjsWdh3zPnJIc0_YKMdDDO8",
@@ -178,8 +168,6 @@ The seal is a secret key on the author's device. If the only laptop breaks, the 
 - **8.4** Tools SHOULD make up the phrase themselves (six random words or more, from a list of at least 1,000), and check that the author wrote it down.
   *Why:* whoever steals the locked copy can try phrases as fast as their computers go. People's own phrases are easy to guess.
 - **8.5** After opening, the tool checks that the key really belongs to `public_key`. A tool that doesn't know the `kdf` or `cipher` says that a newer version is needed. It SHOULD refuse absurdly many rounds (above 5 million), which would only freeze the device.
-- **8.6** A locked copy is for convenience. A [recovery seal](6-permanence.md#4-signatures-and-key-pinning), kept on paper or on a stick in a drawer, still helps when the account is gone too.
-
 *Tested:* the locked key in the examples opens with "seven salted lanterns on the marsh".
 
 ---
@@ -187,7 +175,22 @@ The seal is a secret key on the author's device. If the only laptop breaks, the 
 ## 9. Leaving
 
 - **9.1 Take everything.** The service MUST let the author download everything at any time, as one file: every desk, everything that's online, the versions still waiting, and their numbers. In ordinary folders, so another tool or host can use them.
-- **9.2 Say where you went.** An author who moves publishes one last version at the old address: each `novel.json` with `moved_to` ([core 13.2](1-core.md#132-moving)), and the profile with its own `moved_to`. Tools SHOULD do this for them.
+- **9.2 Say where you went.** An author who moves publishes one last version at the old address: each novel and the profile with `moved_to` ([core 13.2](1-core.md#132-moving)). Tools SHOULD do this for them.
 - **9.3** Services SHOULD keep that last version online for at least 6 months after the author stops using the account, also if they delete it, unless the author asks to have it removed.
   *Why:* a reader who opens the app after a long holiday should still find the way.
-- **9.4** Readers' apps follow by themselves only if the new files have the **same seal**, or the author's profile on another host says so ([core 13.2.1](1-core.md#132-moving)). On a shared host the profile usually lives at the old address too, so there it's the seal that counts. Tools say this to an author who is about to move without one.
+- **9.4** Readers' apps follow by themselves only if the new files have the **same seal**, or the author's profile on another host says so ([core 13.2.1](1-core.md#132-moving)). Tools say this to an author who is about to move without one.
+
+---
+
+## 10. Previews: a novel in a reader app before it's online
+
+A writing tool can show an author their novel in a real reader app, by handing it a bundle ([permanence 5.3](6-permanence.md#53-bundles)) from one browser window to another. Nothing is uploaded, so no server learns about it.
+
+1. The writing tool opens the reader app's preview page in a new window (`window.open`). Serial Reader's is `#/preview`.
+2. The reader app sends `{ "type": "open-serial/preview-ready", "version": 1 }` to its `window.opener`, every half second or so until the bundle arrives, for up to about 15 seconds.
+3. The writing tool answers once: `{ "type": "open-serial/preview-bundle", "version": 1, "name": "<file name>.zip", "bytes": <the bundle as an ArrayBuffer> }`.
+4. The reader app answers `{ "type": "open-serial/preview-opened", "version": 1 }`, or `preview-failed` with a `reason` in plain words (also for a `version` it doesn't know).
+
+- **10.1 Only the two windows.** The reader app MUST accept messages only from its `opener`, and answer only to that message's origin, never to `*`. The writing tool MUST accept answers only from the window and origin it opened.
+- **10.2** The reader app checks the bundle like any other, labels it as a preview, and never follows or syncs it on its own. It SHOULD ask the reader before opening one from a tool it wasn't set up to trust.
+- **10.3** Neither page may send `Cross-Origin-Opener-Policy: same-origin`, which cuts the link between the windows (`same-origin-allow-popups` on the writing tool is fine).

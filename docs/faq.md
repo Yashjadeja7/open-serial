@@ -70,7 +70,7 @@ Yes, yes (narration or your phone's voices), and yes where a translation exists.
 ## Money
 
 **How do authors earn?**
-Early access, subscriptions with tiers, single chapters (money or coins), day passes, free-after-waiting, bundles, whole books, tips, paid audio, gifts and sales, in any mix ([how money works](earning.md)).
+Early access, subscriptions with tiers, single chapters, day passes, free-after-waiting, bundles, whole books, tips, paid audio, gifts and sales, in any mix ([how money works](earning.md)).
 
 **Where do I pay?**
 On the author's checkout page, which your app opens. Never inside the app itself.
@@ -78,14 +78,14 @@ On the author's checkout page, which your app opens. Never inside the app itself
 **What does a subscription do?**
 While it's active, every early chapter it covers is unlocked for you, including new ones as they come out. You can cancel at any time on the author's page. When it ends, chapters you bought stay; the rest lock again until they turn free.
 
-**If I buy a chapter, is it mine forever?**
-Yes, even if the author moves, edits it, or the host shuts down.
+**If I buy a chapter, do I keep it?**
+Yes. Your app saves it on your device when you buy it, so it stays if the author moves, takes the story down or closes the shop. Two things to know: if you get your money back, the chapter goes. And after the shop has closed there is nobody left to give you another copy, so keep an export of your Library with the saved chapters.
 
 **How much does the platform take?**
 Whatever the author's host charges, which the checkout page must show you before you pay. Authors can compare hosts and move.
 
 **Are coins supported?**
-In the format, yes. A shared coin wallet needs legal approval first ([how money works](earning.md#questions-people-ask-about-money)).
+Not yet. A coin wallet shared by all authors needs legal advice first, so it is a [draft](../spec/drafts.md#d5-coins).
 
 **Can reader apps sell chapters or take a cut?**
 Not of other people's sales. An app company can also be a host, if authors choose it ([how money works](earning.md#can-a-reader-app-sell-chapters)).
@@ -113,7 +113,7 @@ Yes: *Keep it out of clubs and Discover* in the Writing desk, or `"unlisted": tr
 ## Privacy, safety and piracy
 
 **What stops piracy?**
-Nothing stops it completely, anywhere. Open Serial makes early access the income, sends paid text only to buyers, can trace a leaked copy to its buyer, and can switch that access off. There's no DRM, so honest readers aren't punished ([identity §5](../spec/7-identity-and-rights.md#5-piracy)).
+Nothing stops it completely, anywhere. Open Serial makes early access the income, sends paid text only to buyers, can trace a leaked copy to the purchase it came from, and can switch that access off. There's no DRM, so honest readers aren't punished ([no copy protection](../spec/7-identity-and-rights.md#5-no-copy-protection)).
 
 **What about adult content?**
 Novels carry age ratings and content warnings. Apps hide adult novels unless the reader chooses to see them.
@@ -124,7 +124,10 @@ If the author allows permanent copies, anyone can keep exact, checkable copies, 
 ## Builders (slightly technical)
 
 **What do I need to build a reader app?**
-For one that opens any free novel, [one page of code](build-a-reader.md). A Library and buying are the next two levels, in the [app-maker guide](app-makers.md).
+For one that opens any free novel, [one page of code](build-a-reader.md). A Library and buying are the next two levels ([app makers](app-makers.md)).
+
+**Why not RSS, EPUB or ActivityPub?**
+A feed doesn't know chapter 1 from chapter 300. An e-book is finished, a serial isn't. ActivityPub needs a running server for every author. [The longer answer](../spec/README.md#questions-this-standard-gets).
 
 **How does unlocking work technically?**
 The app opens the host's `connect.page` with an OAuth-style request (PKCE plus the app's client info). It gets a one-time code back and swaps it at `connect.token` for the reader's personal link: a small file listing their unlocked chapters ([monetization §7](../spec/5-monetization.md#7-the-connect-flow)).
@@ -139,7 +142,7 @@ In Serial Reader: Discover, Clubs, *Start one*, and type a name. You get a six-d
 `toCatalog()` in the same file, then sign it with your key ([discovery §2](../spec/8-discovery.md#2-catalogs)).
 
 **Is it stable?**
-1.0 release candidate: complete and tested; within 1.x, changes only add things ([versions](../spec/README.md#built-to-last-versions-and-extensions)).
+1.0 release candidate: complete and tested; within 1.x, changes only add things ([versions](../spec/README.md#versions-and-extensions)).
 
 **How do I check my files?**
 A folder on your computer: `node tools/validate.js <folder>`. A novel that is online: [paste its address](https://yashjadeja7.github.io/open-serial/check/), or `node tools/check-address.js <address>`.

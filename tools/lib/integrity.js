@@ -43,34 +43,41 @@ function verify(bytes, signatureB64, publicKeyB64) {
   }
 }
 
-// Check a signature file against an author profile. Returns { ok, reason, publicKey, unknown }.
-// pinned: the public keys (raw base64url strings) this app already trusts for this novel's id, if any.
-// When pinned is given, the signing key's BYTES must be one of them: a mirror can't swap in its own
-// profile and key, and someone who takes over the author's domain can't sign forged copies.
+// Check a novel's seal, in the order of spec/6-permanence.md 4.2. Returns { ok, reason, publicKey, unknown, keyChanged }.
+// pinned: the public keys (raw base64url strings) this app already remembers for this novel, if any.
+// 1. A remembered key fits: done. The author's page isn't needed, so this works when the site is gone, and
+//    nobody who takes over the author's address can spoil it by editing the page.
+// 2. Otherwise the author's profile says whose key it is. No profile: can't be checked, which isn't "wrong".
+// 3. It fits, but the app remembers another key: keyChanged. The reader decides, or newKeysAccepted() below.
 function verifySignatureFile(bytes, sig, author, { pinned } = {}) {
   if (sig.algorithm !== 'ed25519') return { ok: false, unknown: true, reason: `Signature algorithm "${sig.algorithm}" can't be checked by this app` };
+  const known = (pinned || []).find((k) => verify(bytes, sig.signature, k));
+  if (known) return { ok: true, publicKey: known };
+  if (!author) return { ok: false, unknown: true, reason: 'The author profile that names the key could not be loaded' };
   const [profileUrl, keyId] = sig.key.split('#');
-  if (!author || author.self !== profileUrl) return { ok: false, reason: 'Signed with a key from a different author profile' };
+  if (author.self !== profileUrl) return { ok: false, reason: 'Signed with a key from a different author profile' };
   const key = (author.keys || []).find((k) => k.id === keyId);
   if (!key) return { ok: false, reason: `Key "${keyId}" is not in the author profile` };
   if (key.type !== 'ed25519') return { ok: false, unknown: true, reason: `Key type "${key.type}" can't be checked by this app` };
-  // A revoked key is never trusted again: a thief could fake the "signed" date. Authors re-sign with a new key.
-  if (key.revoked) return { ok: false, reason: `Key "${keyId}" has been revoked` };
-  // A recovery key only says which key comes next; it never signs novels (permanence 4.3).
-  if (key.use && key.use !== 'sign') return { ok: false, reason: `Key "${keyId}" is not a key for signing novels` };
-  if (pinned && !pinned.includes(key.public_key)) return { ok: false, keyChanged: true, reason: 'Signed with a key this app has not seen for this novel before' };
   if (!verify(bytes, sig.signature, key.public_key)) return { ok: false, reason: 'Signature does not match the file' };
+  // A retired key is never trusted for the first time, whatever the date: a thief could fake the date.
+  if (key.revoked) return { ok: false, reason: `Key "${keyId}" has been revoked` };
+  // A key made for something else (a recovery seal, spec/drafts.md D2) never signs novels.
+  if (key.use && key.use !== 'sign') return { ok: false, reason: `Key "${keyId}" is not a key for signing novels` };
+  if (pinned && pinned.length) return { ok: false, keyChanged: true, publicKey: key.public_key, reason: 'Signed with a key this app has not seen for this novel before' };
   return { ok: true, publicKey: key.public_key };
 }
 
 // The author changed keys. May an app take the new ones without asking the reader (permanence 4.3)?
 // Only if the profile's own signature (author.json.sig) was made with a key the app already trusts for this
-// author: one it pinned, or a recovery key it remembered from before. Whether that key is still in the new
+// author: one it remembers, or a recovery key it remembered from before. Whether that key is still in the new
 // profile doesn't matter: leaving, or being revoked, is often the point of the change.
-// Returns { ok, by, keys, recovery }: the keys to pin from now on, and the recovery keys to remember.
-function newKeysAccepted(bytes, sig, author, { pinned = [], recovery = [] } = {}) {
+// newest: the latest "updated" of a sealed profile this app has seen; an older one is refused (4.4).
+// Returns { ok, by, keys, recovery }: the keys to remember from now on, and the recovery keys.
+function newKeysAccepted(bytes, sig, author, { pinned = [], recovery = [], newest } = {}) {
   if (sig.algorithm !== 'ed25519') return { ok: false, unknown: true, reason: `Signature algorithm "${sig.algorithm}" can't be checked by this app` };
   if (!author || author.self !== sig.key.split('#')[0]) return { ok: false, reason: 'Signed with a key from a different author profile' };
+  if (newest && !(Date.parse(author.updated) >= Date.parse(newest))) return { ok: false, reason: 'An older profile than one this app has already seen' };
   const signedBy = (keys) => keys.some((k) => verify(bytes, sig.signature, k));
   const by = signedBy(recovery) ? 'recovery' : signedBy(pinned) ? 'pinned' : null;
   if (!by) return { ok: false, reason: 'Not signed with a key this app already trusts for this author' };

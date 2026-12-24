@@ -1,6 +1,6 @@
 # What we learned
 
-A standard looks finished until somebody builds with it. Two apps, a shop, an account service and a club service were built on this one, and each of them ran into something the rules had wrong or had left out. These are the lessons that changed the standard in [release candidate 3](../spec/CHANGES.md), written down so the next builder doesn't have to find them again. The first fourteen come from the apps. [Eight more](#eight-more-from-accounts-and-numbers) came from adding accounts and numbers for authors.
+A standard looks finished until somebody builds with it. Two apps, a shop, an account service and a club service were built on this one, and each of them ran into something the rules had wrong or had left out. These are the lessons, written down so the next builder doesn't have to find them again. The first fourteen come from the apps, [eight more](#eight-more-from-accounts-and-numbers) from adding accounts and numbers for authors, and [the last ones](#what-fresh-eyes-found) from asking people to read the whole thing for the first time.
 
 The full list of problems found while testing, with every fix, is in the [findings](../interop/FINDINGS.md).
 
@@ -86,7 +86,7 @@ Readers share a line of a story as a picture. The picture went around, and nobod
 
 A permanent copy of a novel is a file that holds the novel. We wanted the novel's file to name that copy by its exact fingerprint. But the novel's file is inside the copy, so writing the fingerprint in changes the copy, and the fingerprint is wrong again.
 
-**What changed:** the example that showed this impossible link is gone, and the rule says which kind of address works ([permanence 5.1.5](../spec/6-permanence.md#51-permission-and-places)).
+**What changed:** the example that showed this impossible link is gone, and the rule says which kind of address works ([drafts D7](../spec/drafts.md#d7-peer-to-peer-links)).
 
 ### 14. Some names can never change again
 
@@ -103,12 +103,25 @@ A permanent copy of a novel is a file that holds the novel. We wanted the novel'
 | A planned date could vanish when a second device joined, because its empty field counted as the author's wish | Without a shared past, something filled in wins over a blank ([publishing 3.2.1](../spec/9-publishing.md#3-the-desk-writing-that-travels)) |
 | Exact small numbers point at people: asking every hour shows each paying reader arrive | Numbers for locked chapters are rounded, and left out until the month is over ([community 7.1.3](../spec/4-community.md#71-rules)) |
 | A refund would have changed the numbers of a month that was already closed | It counts on the day the money goes back ([community 7.1.6](../spec/4-community.md#71-rules)) |
-| Apps that reported once a day never told an author about readers who gave up. In a trial with 2,400 pretend readers, their last day never arrived | An app reports when the reader stops for now ([community 6.4.1](../spec/4-community.md#64-when-and-how)) |
-| A cover saved as SVG doesn't show when a link is shared in a chat | Every novel should have a cover as JPEG or PNG ([discovery 7.2](../spec/8-discovery.md#7-web-search-engines)) |
+| Apps that reported once a day never told an author about readers who gave up. In a trial with 2,400 pretend readers, their last day never arrived | An app reports when the reader stops for now ([drafts D1](../spec/drafts.md#d1-reading-signals)) |
+| A cover saved as SVG doesn't show when a link is shared in a chat | Every novel should have a cover as JPEG or PNG ([discovery 7.2](../spec/8-discovery.md#7-the-novels-web-page)) |
 | A changed seal made a novel disappear from a list without a word | It waits for a person, who sees both seals ([identity 4.6.1](../spec/7-identity-and-rights.md#4-copyright-and-licensing)) |
+
+## What fresh eyes found
+
+For release candidate 4 we asked for two readings from the start: somebody who tries to build an app from the text alone, and somebody who only looks for holes.
+
+| What they found | What changed |
+|---|---|
+| **We had written a lot, and read it too little.** 32,000 words for something that fits in two files. The steps for the simplest app were in three places, and the three didn't agree. | A third of the text is gone. The steps are in one place. What nobody has tried is in [drafts](../spec/drafts.md) |
+| **A lock is only as good as the way around it.** We checked seals with care. But a thief who bought the author's old address didn't have to break the seal: leaving it out was enough | An app that has seen a seal once expects it ([permanence 4.10](../spec/6-permanence.md#4-signatures-and-key-pinning)) |
+| **The recipe for changing a key had never been cooked.** Its steps were in an order that couldn't work | Every recipe in the standard now has a test case that follows it word for word |
+| **"What you buy, you keep" was a promise without a mechanism.** The file never said which chapters were bought, and the app might not have saved them | The file says it, the app saves them, and we no longer say "forever" ([monetization §8](../spec/5-monetization.md#8-what-happens-when)) |
+| **"Ignore what you don't know" is right for a novel, and wrong for a Library.** Each app that ignored a field also deleted it for all the others | Apps keep what they don't know ([readers 8.14](../spec/3-readers.md#8-merging-two-libraries)) |
 
 ## What we do differently now
 
-- Every lesson becomes a rule with a number, and a test or a line in the [edge cases](../spec/edge-cases.md).
+- Before we add something, we ask what it replaces.
+- Every lesson becomes a rule with a number, and a test or a line in the [edge cases](../tests/edge-cases.md).
 - The standard says [which parts nobody has used yet](../spec/README.md#what-is-proven-and-what-isnt), so nobody mistakes a plan for something that works.
 - We check novels at their real address, the way an app sees them, not only as files in a folder. Most first failures were there: [check yours](https://yashjadeja7.github.io/open-serial/check/).

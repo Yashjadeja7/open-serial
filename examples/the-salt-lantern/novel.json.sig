@@ -3,6 +3,6 @@
   "kind": "signature",
   "key": "https://tamsinvale.example/author.json#main",
   "algorithm": "ed25519",
-  "signature": "QFCx6ZeQvUEL028LwwZupSmyAAOU0TT61qvThUb3D-HNfTti5t9zreSOMuewul54o-TI6YrIF9FwZwvTHsxaAg",
-  "signed": "2026-12-23T22:01:25Z"
+  "signature": "9FvW2WhvRLj-fZsLE1S3CrMN7SwohyN4bGMz2VNbyhC4iBwZnT3CT3ff03-CywswgJJGqUGwLTXCocMXDWHDAg",
+  "signed": "2026-12-24T00:40:32Z"
 }

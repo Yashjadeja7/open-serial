@@ -2,7 +2,7 @@
 
 Things worth building that **work because Open Serial is open**, where one closed app can't follow. This is a brainstorm: nothing on this page is promised, and nothing on it works today. What does work is in [status](status.md).
 
-*Last updated: 23 December 2026.*
+*Last updated: 24 December 2026.*
 
 ## What open files make possible
 
@@ -16,13 +16,12 @@ Things worth building that **work because Open Serial is open**, where one close
 
 ## Already taken from this list
 
-These were ideas here and are now rules in the standard. The apps still have to follow.
+These were ideas here and are now part of the standard.
 
 - **What AI may do with a story**, said by the author and carried in the file ([identity §6](../spec/7-identity-and-rights.md#6-ai-what-the-author-allows-and-how-it-was-made)).
-- **How a story was made**, in the author's own words ([identity 6.2](../spec/7-identity-and-rights.md#6-ai-what-the-author-allows-and-how-it-was-made)).
+- **How a story was made**, in the author's own words ([identity §6](../spec/7-identity-and-rights.md#6-ai-what-the-author-allows-and-how-it-was-made)).
 - **Numbers that don't watch readers**, and links that show whether an ad was worth it ([community §7](../spec/4-community.md#7-author-analytics), [what you can learn](analytics.md)).
 - **"Next chapter on Sunday"** ([core 3.7](../spec/1-core.md#37-whats-coming-upcoming-and-schedule)).
-- **A place for dated receipts** from an outside service ([identity 4.8](../spec/7-identity-and-rights.md#4-copyright-and-licensing)).
 
 ## For readers
 
@@ -59,7 +58,7 @@ Lend a chapter or a book you bought to a friend for two weeks, like a paper one.
 
 ### Dated receipts without thinking about it
 
-A receipt from outside says "this exact text existed on this day". That is worth much more in a dispute than a date you typed yourself. The standard has a place for receipts now. The idea is that every *Publish* collects one by itself, from [OpenTimestamps](https://opentimestamps.org/), which is free and needs no account. Only a fingerprint of the chapter is sent, never the text.
+A receipt from outside says "this exact text existed on this day". That is worth much more in a dispute than a date you typed yourself. There is a [draft](../spec/drafts.md#d3-dated-receipts) for where they go. The idea is that every *Publish* collects one by itself, from [OpenTimestamps](https://opentimestamps.org/), which is free and needs no account. Only a fingerprint of the chapter is sent, never the text.
 
 ### Rights for sale
 
@@ -106,7 +105,7 @@ Coins bought once and spent with any author, so a chapter can cost very little w
 ## Left out on purpose
 
 - **Ownership on a blockchain.** Copyright already belongs to the author, and a token doesn't change that.
-- **Locks against copying.** They punish the readers who paid ([identity 5.4](../spec/7-identity-and-rights.md#54-no-drm)).
+- **Locks against copying.** They punish the readers who paid ([identity §5](../spec/7-identity-and-rights.md#5-no-copy-protection)).
 - **"This was written by AI" scores.** Such detectors are often wrong, and a wrong label can ruin an honest writer.
 
 **Have a better idea?** [Tell us](https://github.com/Yashjadeja7/open-serial/issues/new). What helps most is who it is for, and what an older app would do with it.
