@@ -13,7 +13,7 @@ name: Website
 on:
   push:
     branches: [main]
-    paths: &made-from ['spec/**', 'docs/**', 'schema/**', 'examples/**', 'tools/**', 'tests/**', 'site/**', 'package.json', 'package-lock.json', '.github/workflows/pages.yml']
+    paths: &made-from ['spec/**', 'docs/**', 'schema/**', 'examples/**', 'tools/**', 'tests/**', 'site/**', 'wordpress/**', 'package.json', 'package-lock.json', '.github/workflows/pages.yml']
   pull_request:
     paths: *made-from
   schedule:

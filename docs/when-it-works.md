@@ -65,4 +65,4 @@ Web novels are biggest there. [One Japanese site](https://en.wikipedia.org/wiki/
 
 ## The strongest next step
 
-**A plugin for WordPress.** Many authors already have a site there. One button that turns it into a novel every app can follow would bring more stories than any new app. Nobody has built it yet: [what it has to do](publish-from-your-site.md) fits on one page.
+**The WordPress plugin, where people look for plugins.** Many authors already have a site there. [The plugin](wordpress.md) turns it into a novel every app can follow, and that can bring more stories than any new app. It works, but people have to know about it: it isn't listed on wordpress.org yet, because the name has to be decided first.

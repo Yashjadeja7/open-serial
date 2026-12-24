@@ -8,7 +8,7 @@ What to do next, in this order. When a step is done, it leaves this page and [wh
 |---|---|---|
 | 1. [A lasting name and web address](#1-a-lasting-name-and-web-address) | Everything after it carries the address | The owner's decision |
 | 2. [Accounts](#2-accounts) | Sign in, save online, publish with one button | Step 1, and somebody who answers for the service |
-| 3. [A WordPress plugin](#3-a-wordpress-plugin) | Brings more stories than any new app | Nothing |
+| 3. [The WordPress plugin on wordpress.org](#3-the-wordpress-plugin-on-wordpressorg) | It works, and that is where people look for plugins | Step 1: the name can't be changed there |
 | 4. [Real payments](#4-real-payments) | Selling only works with test cards | An account with a payment service |
 | 5. [The apps in more languages](#5-the-apps-in-more-languages) | Stories in any language open, the buttons are English | Nothing |
 | 6. [Version 1.0](#6-version-10) | People build on a promise, not on a candidate | Steps 1 and 3 |
@@ -43,13 +43,13 @@ The program is written and tested. Someone has to run it, and whoever does is th
 
 The free database holds about half a gigabyte. That's enough to start, not for many authors with pictures.
 
-## 3. A WordPress plugin
+## 3. The WordPress plugin on wordpress.org
 
-One button that turns a WordPress site into a novel every app can follow. [What it has to do](publish-from-your-site.md) fits on one page, and [the checker](https://yashjadeja7.github.io/open-serial/check/) says whether it works.
+[The plugin](wordpress.md) turns a category of posts into a novel every app can follow. People have to download it from this website, and update it by hand.
 
-- [ ] Posts in one category become chapters, and `novel.json` is made from them
-- [ ] A scheduled post stays out of the file until its time
-- [ ] Listed on wordpress.org
+- [ ] A try on a real website or two, by authors who write there. Nothing about it waits for the name
+- [ ] An account on wordpress.org, and the plugin sent in under its final name. A person there reads it first, which takes days or weeks
+- [ ] The line `Update URI` out of `open-serial.php`, so it updates itself from there
 
 ## 4. Real payments
 

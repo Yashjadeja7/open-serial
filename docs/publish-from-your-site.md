@@ -2,6 +2,8 @@
 
 You already have a website. Add two files, and your story opens in any reading app that follows the standard. Your site keeps looking the way it does, and you don't sign up for anything.
 
+**On WordPress?** [A plugin does all of this](wordpress.md) with one button.
+
 If you would rather not touch files, [the writing desk](https://writing-desk-iota.vercel.app/) makes them for you. Come back here when you want to know where they go.
 
 ## The two files
@@ -49,7 +51,7 @@ Put both files in one folder, next to the page about your story.
 | **Netlify or Cloudflare Pages** | Add the folder, and a file called `_headers` ([below](#let-apps-in)) |
 | **Vercel** | Add the folder, and a `vercel.json` ([below](#let-apps-in)) |
 | **Your own server, or a web host with a file manager** | Upload the folder to where your web pages are. Then [let apps in](#let-apps-in) |
-| **WordPress you host yourself** | Use your web host's file manager, not WordPress's own uploads, which often refuse these files. Put the folder next to `wp-content` |
+| **WordPress** where you can add plugins | You don't need these files: [the plugin](wordpress.md) makes a novel from your posts. To add the files by hand, use your web host's file manager and put the folder next to `wp-content` |
 | **A blog that takes no files** (many hosted blogs and newsletters) | Keep the blog. Put the two files on a free static host, such as GitHub Pages, and link to them from your blog |
 
 Always upload the chapter first and `novel.json` last. Someone who checks in between then never finds a chapter that isn't there yet.

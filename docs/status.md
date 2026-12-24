@@ -11,6 +11,7 @@ What you can use now, and what isn't there yet. What comes next is in [next step
 | Reading in [Serial Reader](https://serial-reader-woad.vercel.app/) | **Works**, in any browser, offline too, with no account |
 | Writing at the [writing desk](https://writing-desk-iota.vercel.app/) | **Works**, in any browser, with no account |
 | Publishing | **Works**: <!-- accounts:off -->the desk makes a folder of files, and you put it on a website of your own<!-- accounts:on with one button from the desk, or as files on a website of your own --> |
+| Publishing from WordPress | **Works**, and is new: [a plugin](wordpress.md) makes a novel from your posts. You download it here; it isn't on wordpress.org yet |
 | Accounts for authors: your desk saved, publishing with one button | <!-- accounts:off -->Written and tested. No public service runs it yet<!-- accounts:on **Works** --> |
 | Being found: clubs, and the public list behind Discover | **Works**. The public list is new, so it is still short |
 | Selling chapters | **Works with test cards only**. No real money can move yet |
@@ -47,6 +48,7 @@ Anyone can run these. Each one is a working example of a part of the standard.
 |---|---|---|
 | [Club service](../clubs/README.md) | Lists of stories that anyone starts and shares with a code | Running, and used by both apps |
 | [Author host](../host/README.md) | An author's own website that sells chapters and takes comments | Works, with a pretend payment service. A real one has to be connected and tested |
+| [WordPress plugin](../wordpress/README.md) | A category of posts becomes a novel | Works, tested with WordPress 6.2 and 6.5. No author has used it on a real website yet |
 | [Account service](../provider/README.md) | One sign-in for reading apps, a synced Library, reviews | Works. Not running in public yet |
 
 ## Not there yet
@@ -74,7 +76,7 @@ open-serial-author/       the writing desk
 
 | Repository | Check everything |
 |---|---|
-| open-serial | `npm ci && npm test`, then `cd interop && npm ci && npm test` |
+| open-serial | `npm ci && npm test`, then `cd interop && npm ci && npm test`. The plugin in a real WordPress: [how](../wordpress/README.md#tests) |
 | open-serial-reader | `npm test`. Run it with `npm start` |
 | open-serial-author | `npm test`. Run it with `npm start` |
 

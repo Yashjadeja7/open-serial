@@ -53,9 +53,10 @@ It all comes from a place of love, and nothing else.
 |---|---|---|
 | [Publishing a novel](docs/authors.md) | [Build a reader in one page of code](docs/build-a-reader.md) | [What works today](docs/status.md) |
 | [Publish from your own website](docs/publish-from-your-site.md) | [Building a reader app, the whole path](docs/app-makers.md) | [Questions](docs/faq.md) |
-| [Copyright and your seal](docs/copyright.md) | [How the two apps work together](docs/connected-apps.md) | [What we learned](docs/learnings.md) |
-| [How money works](docs/earning.md) | | [**Next steps**](docs/next-steps.md) · [Ideas for later](docs/ideas.md) |
-| [What you can learn about your readers](docs/analytics.md) | | [What if it succeeds?](docs/when-it-works.md) |
+| [Publish from WordPress](docs/wordpress.md) | [How the two apps work together](docs/connected-apps.md) | [What we learned](docs/learnings.md) |
+| [Copyright and your seal](docs/copyright.md) | | [**Next steps**](docs/next-steps.md) · [Ideas for later](docs/ideas.md) |
+| [How money works](docs/earning.md) | | [What if it succeeds?](docs/when-it-works.md) |
+| [What you can learn about your readers](docs/analytics.md) | | |
 
 ## What's in this repository
 
@@ -69,6 +70,7 @@ It all comes from a place of love, and nothing else.
 | **Servers you can run** | [`host/`](host/README.md) | An author's own website that sells chapters and takes comments |
 | | [`provider/`](provider/README.md) | An account service: one sign-in for apps, a synced Library, a saved desk, publishing, reviews |
 | | [`clubs/`](clubs/README.md) | Lists of stories that anyone starts and shares with a code. The main one is behind Discover |
+| **For WordPress** | [`wordpress/`](wordpress/README.md) | A plugin that makes a novel from an author's posts |
 | **The website** | [`docs/`](docs/), [`site/`](site/) | The guides, and what turns them and the spec into pages |
 | **Everything together** | [`interop/`](interop/README.md) | Both apps and all the servers, clicked through by a script |
 

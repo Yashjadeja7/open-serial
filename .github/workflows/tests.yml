@@ -11,3 +11,31 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: node tools/validate.js examples
+  # The plugin in a real WordPress: the oldest it promises to work with, and the newest.
+  wordpress:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        wordpress: ['latest', 'wordpress-6.2']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Get WordPress, and the plugin that lets it run without a database server
+        run: |
+          curl -sSf -o wp.zip https://wordpress.org/${{ matrix.wordpress }}.zip
+          curl -sSf -o sqlite.zip https://downloads.wordpress.org/plugin/sqlite-database-integration.zip
+          unzip -q wp.zip && unzip -q sqlite.zip
+        working-directory: ${{ runner.temp }}
+      - run: npm run test:wordpress
+        env:
+          WP_DIR: ${{ runner.temp }}/wordpress
+          WP_SQLITE: ${{ runner.temp }}/sqlite-database-integration
+      - name: WordPress's coding standards
+        run: |
+          composer global config --no-plugins allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+          composer global require --no-interaction --quiet wp-coding-standards/wpcs:^3 phpcompatibility/phpcompatibility-wp:^2
+          "$(composer global config bin-dir --absolute --quiet)/phpcs" --standard=wordpress/phpcs.xml.dist

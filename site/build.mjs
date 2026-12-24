@@ -19,6 +19,7 @@ import { shell, menu, docBody } from './lib/layout.mjs';
 import { checkLinks } from './lib/check-links.mjs';
 import { searchIndex } from './lib/search-index.mjs';
 import { checkBundle } from './lib/check-bundle.mjs';
+import { pack } from '../wordpress/pack.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -138,6 +139,7 @@ export async function build({ root = path.join(HERE, '..'), out = path.join(HERE
   const smallest = publishSmallest({ root, config, write, book });
   publishMiniReader({ root, config, write, book });
   write('check/checker.js', checkBundle(root));
+  write('wordpress/open-serial.zip', pack());
 
   // ---------- pages with their own design: site/pages/*.html ----------
   const novels = fs.existsSync(path.join(site, 'demo-novels.json')) ? json('demo-novels.json') : [];

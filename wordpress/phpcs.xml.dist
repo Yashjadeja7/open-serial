@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<ruleset name="Open Serial for WordPress">
+	<description>WordPress's own coding standards. Needs wp-coding-standards/wpcs and phpcompatibility/phpcompatibility-wp.</description>
+	<file>open-serial</file>
+	<arg name="extensions" value="php"/>
+	<arg name="report" value="emacs"/>
+	<config name="minimum_wp_version" value="6.2"/>
+	<config name="testVersion" value="7.4-"/>
+	<rule ref="WordPress"/>
+	<rule ref="PHPCompatibilityWP"/>
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="open-serial"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>
