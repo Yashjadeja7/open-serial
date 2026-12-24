@@ -60,8 +60,6 @@ Anyone can run these. Each one is a working example of a part of the standard.
 
 ## Known problems
 
-- Quote pictures run two paragraphs together.
-- After signing in to an account service, the Back button returns to its question page.
 - The apps are tested on Vercel. The set-ups for Netlify, Cloudflare Pages and Docker were only tried on one computer.
 
 ## For contributors

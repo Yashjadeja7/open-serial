@@ -209,6 +209,17 @@ async function isSaved(p) {
   await p.getByText(/^Saved to your account/).first().waitFor({ timeout: 20000 });
 }
 
+// The other site's pages don't stay behind the Back button. Looks, and goes forward again.
+async function backLeadsTo(p, hash) {
+  await p.goBack();
+  await p.waitForFunction(() => document.documentElement.dataset.ready === '1');
+  const at = new URL(p.url());
+  assert.equal(at.origin, new URL(READER).origin);
+  assert.ok(!at.pathname.startsWith('/sites/'), at.href);
+  assert.match(at.hash, hash);
+  await p.goForward();
+}
+
 // Bought chapters are kept on the device until the reader asks the account to keep them too.
 async function keepBoughtChapters(p) {
   await p.getByText('Chapters you bought').click();
@@ -331,6 +342,8 @@ test('the whole loop: write and publish with a paid chapter, buy it on the host,
     assert.match(f.private, new RegExp(`^https://${NOVEL_HOST.replace(/\./g, '\\.')}/r/[A-Za-z0-9_-]+/novel\\.json$`), 'the personal link is kept in the Library');
   });
 
+  await step(reader, '2. Back leads to the novel, not to paying again', () => backLeadsTo(reader, /^#\/novel\?/));
+
   // ---------- 3. the reader comments ----------
   const comments = reader.getByRole('region', { name: 'Comments' });
   await step(reader, '3. write, then sign in on the author’s site', async () => {
@@ -372,6 +385,7 @@ test('the whole loop: write and publish with a paid chapter, buy it on the host,
     await allow(reader);
   });
   await step(reader, '4. keep the bought chapter in the account', () => keepBoughtChapters(reader));
+  await step(reader, '4. Back leads to the chapter, not to the account service', () => backLeadsTo(reader, /^#\/read\?/));
 
   // ---------- 5. a second device signs in and sees the same Library ----------
   await step(secondDevice, '5. empty to start with', async () => {

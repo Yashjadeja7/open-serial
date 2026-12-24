@@ -73,8 +73,6 @@ Coins that work with every author need legal advice first, so they aren't in thi
 ## Smaller things
 
 - [ ] A button in the writing desk for moving a novel to a new address. The standard and Serial Reader can do it already
-- [ ] Quote pictures keep paragraphs apart
-- [ ] The Back button after signing in to an account service
 - [ ] Try the set-ups for Netlify, Cloudflare Pages and Docker on the real services
 - [ ] Run the W3C's e-book checker on every change
 

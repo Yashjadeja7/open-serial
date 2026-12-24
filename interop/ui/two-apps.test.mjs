@@ -330,7 +330,8 @@ test('deleting a chapter: it disappears for readers', async () => {
   await step(reader, 'gone in reader', async () => {
     await readerNovelPage();
     await reader.getByRole('link', { name: /The Locked Door/ }).first().waitFor({ timeout: 15000 });
-    assert.equal(await reader.getByRole('link', { name: /The Ferry/ }).count(), 0);
+    // (The list the app already had may show for a moment first.)
+    await reader.getByRole('link', { name: /The Ferry/ }).first().waitFor({ state: 'detached', timeout: 15000 });
   });
 });
 
