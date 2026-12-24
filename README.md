@@ -70,13 +70,12 @@ It all comes from a place of love, and nothing else.
 | **Servers you can run** | [`host/`](host/README.md) | An author's own website that sells chapters and takes comments |
 | | [`provider/`](provider/README.md) | An account service: one sign-in for apps, a synced Library, a saved desk, publishing, reviews |
 | | [`clubs/`](clubs/README.md) | Lists of stories that anyone starts and shares with a code. The main one is behind Discover |
-| **For WordPress** | [`wordpress/`](wordpress/README.md) | A plugin that makes a novel from an author's posts |
 | **The website** | [`docs/`](docs/), [`site/`](site/) | The guides, and what turns them and the spec into pages |
 | **Everything together** | [`interop/`](interop/README.md) | Both apps and all the servers, clicked through by a script |
 
 **Building your own app? You only need the first group,** and mostly just `spec/`.
 
-**How it fits together.** Everything depends on the standard, and the standard depends on nothing: no server, no app, no company. Novels are plain files, so an app needs none of these servers to read one. Each server does one optional job and can be swapped for another that follows the same rules. The apps have their own repositories, [Serial Reader](https://github.com/Yashjadeja7/open-serial-reader) and the [writing desk](https://github.com/Yashjadeja7/open-serial-author), and carry copies of `tools/lib/`; their tests fail when a copy is out of date. More in [how the apps work together](docs/connected-apps.md).
+**How it fits together.** Everything depends on the standard, and the standard depends on nothing: no server, no app, no company. Novels are plain files, so an app needs none of these servers to read one. Each server does one optional job and can be swapped for another that follows the same rules. The apps have their own repositories, [Serial Reader](https://github.com/Yashjadeja7/open-serial-reader) and the [writing desk](https://github.com/Yashjadeja7/open-serial-author), and carry copies of `tools/lib/`; their tests fail when a copy is out of date. The [WordPress plugin](https://github.com/Yashjadeja7/open-serial-wordpress) has a repository too. More in [how the apps work together](docs/connected-apps.md).
 
 ## Run it
 

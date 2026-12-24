@@ -48,7 +48,7 @@ Anyone can run these. Each one is a working example of a part of the standard.
 |---|---|---|
 | [Club service](../clubs/README.md) | Lists of stories that anyone starts and shares with a code | Running, and used by both apps |
 | [Author host](../host/README.md) | An author's own website that sells chapters and takes comments | Works, with a pretend payment service. A real one has to be connected and tested |
-| [WordPress plugin](../wordpress/README.md) | A category of posts becomes a novel | Works, tested with WordPress 6.2 and 6.5. No author has used it on a real website yet |
+| [WordPress plugin](https://github.com/Yashjadeja7/open-serial-wordpress) | A category of posts becomes a novel | Works, tested with WordPress 6.2 and 6.5. No author has used it on a real website yet |
 | [Account service](../provider/README.md) | One sign-in for reading apps, a synced Library, reviews | Works. Not running in public yet |
 
 ## Not there yet
@@ -64,18 +64,20 @@ Anyone can run these. Each one is a working example of a part of the standard.
 
 ## For contributors
 
-Three repositories, next to each other in one folder:
+Four repositories, next to each other in one folder:
 
 ```text
 open-serial/              the standard, the servers, this website
 open-serial-reader/       Serial Reader
 open-serial-author/       the writing desk
+open-serial-wordpress/    the WordPress plugin
 ```
 
 | Repository | Check everything |
 |---|---|
-| open-serial | `npm ci && npm test`, then `cd interop && npm ci && npm test`. The plugin in a real WordPress: [how](../wordpress/README.md#tests) |
+| open-serial | `npm ci && npm test`, then `cd interop && npm ci && npm test` |
 | open-serial-reader | `npm test`. Run it with `npm start` |
 | open-serial-author | `npm test`. Run it with `npm start` |
+| open-serial-wordpress | `npm test`. With a real WordPress: [how](https://github.com/Yashjadeja7/open-serial-wordpress#tests) |
 
 What to do next is in [next steps](next-steps.md), what building the apps taught us in [what we learned](learnings.md), what could come after in [ideas](ideas.md), and what success would break in [what if it succeeds](when-it-works.md).

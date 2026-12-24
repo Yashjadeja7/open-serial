@@ -32,6 +32,15 @@ test('the real website builds, and every link in it works', async (t) => {
   for (const f of ['index.html', 'spec/index.html', 'spec/core/index.html', 'spec/changes/index.html', 'guides/copyright/index.html', 'check/index.html', 'mini-reader/index.html', 'smallest/novel.json', 'search.json', '.nojekyll']) assert.ok(fs.existsSync(path.join(r.out, f)), f);
 });
 
+test('the WordPress plugin can be downloaded where its guide says', async (t) => {
+  const r = await build({ out: path.join(temp(t), 'out'), ...quiet });
+  const at = /href="https:\/\/yashjadeja7\.github\.io\/open-serial\/([^"]+\.zip)"|href="(?:\.\.\/)+([^"]+\.zip)"/.exec(read(r, 'guides/wordpress/index.html'));
+  assert.ok(at, 'the guide links to it');
+  const zip = fs.readFileSync(path.join(r.out, at[1] || at[2]));
+  assert.equal(zip.toString('latin1', 0, 4), 'PK\x03\x04');
+  for (const f of ['open-serial/open-serial.php', 'open-serial/readme.txt', 'open-serial/LICENSE']) assert.ok(zip.includes(f), f);
+});
+
 test('every numbered rule can be linked to by its number', async (t) => {
   const r = await build({ out: path.join(temp(t), 'out'), ...quiet });
   const text = fs.readFileSync(path.join(ROOT, 'spec/1-core.md'), 'utf8').replace(/```[\s\S]*?```/g, '');

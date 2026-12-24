@@ -19,7 +19,6 @@ import { shell, menu, docBody } from './lib/layout.mjs';
 import { checkLinks } from './lib/check-links.mjs';
 import { searchIndex } from './lib/search-index.mjs';
 import { checkBundle } from './lib/check-bundle.mjs';
-import { pack } from '../wordpress/pack.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -139,7 +138,6 @@ export async function build({ root = path.join(HERE, '..'), out = path.join(HERE
   const smallest = publishSmallest({ root, config, write, book });
   publishMiniReader({ root, config, write, book });
   write('check/checker.js', checkBundle(root));
-  write('wordpress/open-serial.zip', pack());
 
   // ---------- pages with their own design: site/pages/*.html ----------
   const novels = fs.existsSync(path.join(site, 'demo-novels.json')) ? json('demo-novels.json') : [];
@@ -157,6 +155,8 @@ export async function build({ root = path.join(HERE, '..'), out = path.join(HERE
 
   // ---------- files copied as they are ----------
   fs.cpSync(path.join(site, 'assets'), path.join(out, 'assets'), { recursive: true });
+  // The WordPress plugin: put there by its own repository (pack.mjs), one version at a time.
+  fs.cpSync(path.join(site, 'downloads'), out, { recursive: true });
   if (fs.existsSync(path.join(site, 'demo'))) fs.cpSync(path.join(site, 'demo'), path.join(out, 'demo'), { recursive: true });
   if (novels.length) write('demo-novels.json', JSON.stringify(novels, null, 2) + '\n');
   write('.nojekyll', '');
