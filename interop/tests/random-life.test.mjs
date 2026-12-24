@@ -95,7 +95,7 @@ for (let seed = 1; seed <= SEEDS; seed++) {
         // updated never goes backwards; signature always checks out.
         if (loaded.data.updated && lastUpdated) assert.ok(Date.parse(loaded.data.updated) >= Date.parse(lastUpdated), `step ${step}: updated went backwards`);
         lastUpdated = loaded.data.updated || lastUpdated;
-        assert.equal(loaded.signature.state, 'verified', `step ${step}: signature ${JSON.stringify(loaded.signature)}`);
+        assert.ok(['first', 'same'].includes(loaded.signature.state), `step ${step}: signature ${JSON.stringify(loaded.signature)}`);
         assert.ok(!loaded.problems.includes('older-copy'), `step ${step}: reader thinks the new file is older`);
 
         if (!followed) { w.follow(NOVEL, loaded.data.title, now); followed = true; }

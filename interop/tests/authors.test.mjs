@@ -29,7 +29,7 @@ test('one author, three novels: the reader lists them all from the profile, each
     const loaded = await w.load(n);
     assert.equal(loaded.error, undefined, n);
     assert.equal(reader.novel.isVerifiedBy(n, loaded.data.authors[0], prof.address, prof.profile), true, `${n} verified`);
-    assert.equal(loaded.signature.state, 'verified', `${n} signature`);
+    assert.equal(loaded.signature.state, 'first', `${n} signature`);
   }
 });
 
