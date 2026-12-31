@@ -2,7 +2,7 @@
 
 Two bigger things we want to do next to the [next steps](next-steps.md), without holding them up: **comics** (manga, webtoons, web comics) and **following novels from Mastodon** and the other apps it talks to. This page is the plan, written so that anyone can pick it up later without asking.
 
-**None of this is part of the standard yet.** The format for comics that scroll is written down as a [draft](../spec/drafts.md#d10-comics), and Serial Reader shows them. The desk can't make one yet. The other field names are suggestions.
+**None of this is part of the standard yet.** The format for comics that scroll is written down as a [draft](../spec/drafts.md#d10-comics), Serial Reader shows them, and the writing desk makes them. The other field names are suggestions.
 
 *Last updated: 31 December 2026.*
 
@@ -26,7 +26,7 @@ Chapters, volumes, release dates, following, clubs, prices and personal links do
 
 ### What was missing
 
-The first two, the seal and the last one are solved for comics that scroll.
+All but the one about `direction` are solved for comics that scroll.
 
 | Before | Why it hurts a comic |
 |---|---|
@@ -70,8 +70,8 @@ The first two, the seal and the last one are solved for comics that scroll.
 - [x] **Reader:** pictures edge to edge without gaps, space kept from the known sizes, the next few loaded early, the saved place right after coming back
 - [x] **Reader:** saved for offline as real picture files, with the size shown before saving a whole comic
 - [x] **Reader:** hide what is meant for text (letters, line spacing) in a comic
-- [ ] **Desk:** "Start a comic". Drop many pictures at once, sort them by file name, move them by dragging
-- [ ] **Desk:** cut long pictures into slices of at most 4096 px and 2 MB, and write sizes, fingerprints and the transcript file
+- [x] **Desk:** "Start a comic". Drop many pictures at once, sort them by file name, move them by dragging
+- [x] **Desk:** cut long pictures into slices of at most 4096 px and 2 MB, and write sizes, fingerprints and the transcript file
 - [ ] **Host and account service:** the picture list of a locked chapter goes only to its buyers, like its text
 - [ ] An end-to-end test: made in the desk, read in the reader, one locked chapter included
 
@@ -91,6 +91,7 @@ The first two, the seal and the last one are solved for comics that scroll.
 A novel's texts are tiny. A comic isn't. WEBTOON lets authors upload [up to 20 MB at a time](https://webtoons-static.pstatic.net/creator101/en/pdf/Creators-Resource-Handbook-Updated.pdf). At that size, the 200 MB an account has today would hold 10 chapters.
 
 - [ ] Pictures in file storage instead of the account service's database. [Cloudflare R2](https://developers.cloudflare.com/r2/pricing/) is one choice: about $0.015 for each GB a month, and nothing for downloads. 100 chapters of 20 MB are 2 GB, about 3 cents a month
+- [ ] **Desk:** take out pictures that no chapter uses any more, and don't keep every picture in the browser's memory
 - [ ] More room for comic authors, and a decision on who pays for it
 - [ ] Someone who answers reports about pictures. Stolen and forbidden pictures are a bigger risk than texts
 
@@ -151,7 +152,7 @@ Mastodon and the apps it talks to (together: the fediverse) use a language calle
 
 ## Where to start when you pick this up
 
-Next is the **desk** in [step 1](#step-1-comics-that-scroll). What it writes can be tried in the reader at once, and compared with the [example comic](../examples/tamsin-vale/star-that-slipped/). These are the places in the code:
+Next are **locked chapters** in [step 1](#step-1-comics-that-scroll). The desk already puts the picture list of a locked chapter with its text, in the private files, as `texts/<chapter>.pictures.json`. The host and the account service don't hand it out yet, so a buyer still gets the pictures without their sizes. After that comes the end-to-end test. These are the places in the code:
 
 | What | Where |
 |---|---|
@@ -160,7 +161,8 @@ Next is the **desk** in [step 1](#step-1-comics-that-scroll). What it writes can
 | Which pictures a chapter has, with their sizes and words | `tools/lib/pictures.js`, and its test cases in `tests/vectors/pictures.json` |
 | Turning pages, right to left too | `app/js/pager.js` (reader) |
 | Pictures kept for offline | `keepPictures` in `app/js/service.js` (reader) |
-| Adding a picture to a chapter | `pickPicture` in `public/editor.js` (desk) |
+| A comic's chapter in the desk: adding, cutting, arranging, words | `public/comic.js` and `lib/strip.js` (desk) |
+| Writing the picture lists | `pictureList` in `lib/build.js` (desk) |
 | Removing hidden details from pictures | `lib/images.js` (desk) |
 | Pictures of locked chapters | `host/lib/novels.mjs`, `host/lib/host.mjs` |
 | Room for each account | `space` in `provider/lib/config.js` |
