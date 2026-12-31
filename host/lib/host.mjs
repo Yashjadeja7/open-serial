@@ -163,7 +163,7 @@ async function publicFile(host, ctx) {
   if (/(?:\/|\.html|\.md)$/.test(ctx.path)) await host.analytics.served(ctx, novelForPath(ctx.catalog, ctx.path));
 }
 
-// Personal links: /r/<secret>/novel.json, /r/<secret>/<entry>.md, …/audio/<file>, …/images/<file>.
+// Personal links: /r/<secret>/novel.json, /r/<secret>/<entry>.md, …/<entry>.pictures.json, …/audio/<file>, …/images/<file>.
 async function personalLink(host, ctx) {
   const { res, site } = ctx;
   const parsed = Links.parsePath(ctx.path);
@@ -176,7 +176,9 @@ async function personalLink(host, ctx) {
     return res.end();
   }
   if (!parsed) return notFound(res);
-  await host.limiter.check('plink', ctx.ip, 600, 60 * 1000);
+  // A comic's chapter is 20 to 100 pictures, so an app that saves a whole comic asks for thousands of them.
+  if (parsed.rest.startsWith('images/')) await host.limiter.check('plinkpic', ctx.ip, 6000, 60 * 1000);
+  else await host.limiter.check('plink', ctx.ip, 600, 60 * 1000);
   const link = await host.links.bySecret(site, parsed.secret);
   if (!link) return notFound(res);
   if (link.status === 'merged') {
@@ -210,6 +212,12 @@ async function personalLink(host, ctx) {
     sendText(ctx, body, priv);
     return await host.analytics.opened(ctx, novel, a.removed ? a.entry : novel.byId.get(id), { locked: true });
   }
+  const list = /^([A-Za-z0-9._-]{1,64})\.pictures\.json$/.exec(parsed.rest);
+  if (list) {
+    const a = access.get(list[1]);
+    const body = a && a.includes.has('text') ? await host.links.listFor(novel, list[1], a, ctx.catalog) : null;
+    return body ? sendJsonCached(ctx.req, res, body, priv) : notFound(res);
+  }
   const audio = /^audio\/([A-Za-z0-9._-]{1,64})\.(mp3|m4a|ogg|opus)$/.exec(parsed.rest);
   if (audio) {
     const a = access.get(audio[1]);
@@ -222,8 +230,9 @@ async function personalLink(host, ctx) {
     const want = parsed.rest;
     let allowed = false;
     for (const [id, a] of access) {
-      if (allowed || !a.includes.has('text')) continue;
-      allowed = Catalog.picturesIn(await host.links.textFor(novel, id, a, ctx.catalog)).has(want);
+      if (allowed) break;
+      if (!a.includes.has('text')) continue;
+      allowed = (a.removed ? Catalog.picturesIn(await host.links.textFor(novel, id, a, ctx.catalog)) : ctx.catalog.lockedPictures(novel, id)).has(want);
     }
     const found = allowed && resolveInside(novel.settings.pictures, '/' + want);
     if (!found || found.missing) return notFound(res);

@@ -72,7 +72,7 @@ All but the one about `direction` are solved for comics that scroll.
 - [x] **Reader:** hide what is meant for text (letters, line spacing) in a comic
 - [x] **Desk:** "Start a comic". Drop many pictures at once, sort them by file name, move them by dragging
 - [x] **Desk:** cut long pictures into slices of at most 4096 px and 2 MB, and write sizes, fingerprints and the transcript file
-- [ ] **Host and account service:** the picture list of a locked chapter goes only to its buyers, like its text
+- [x] **Host:** the picture list of a locked chapter goes only to its buyers, like its text. The account service has no part in this: it only keeps public files and doesn't sell chapters
 - [ ] An end-to-end test: made in the desk, read in the reader, one locked chapter included
 
 **Done when** a chapter with 60 slices, made in the desk, scrolls on an ordinary phone without a gap or a jump, and an older app still opens it.
@@ -92,6 +92,7 @@ A novel's texts are tiny. A comic isn't. WEBTOON lets authors upload [up to 20 M
 
 - [ ] Pictures in file storage instead of the account service's database. [Cloudflare R2](https://developers.cloudflare.com/r2/pricing/) is one choice: about $0.015 for each GB a month, and nothing for downloads. 100 chapters of 20 MB are 2 GB, about 3 cents a month
 - [ ] **Desk:** take out pictures that no chapter uses any more, and don't keep every picture in the browser's memory
+- [ ] **Host:** keep the pictures of a deleted chapter for those who bought it. Today it keeps the text and the picture list, so the drawings are only on the devices that saved them
 - [ ] More room for comic authors, and a decision on who pays for it
 - [ ] Someone who answers reports about pictures. Stolen and forbidden pictures are a bigger risk than texts
 
@@ -152,7 +153,7 @@ Mastodon and the apps it talks to (together: the fediverse) use a language calle
 
 ## Where to start when you pick this up
 
-Next are **locked chapters** in [step 1](#step-1-comics-that-scroll). The desk already puts the picture list of a locked chapter with its text, in the private files, as `texts/<chapter>.pictures.json`. The host and the account service don't hand it out yet, so a buyer still gets the pictures without their sizes. After that comes the end-to-end test. These are the places in the code:
+Next is the **end-to-end test** in [step 1](#step-1-comics-that-scroll), the last box there besides the issue. `interop/tests/host.test.mjs` already publishes, sells and opens a locked chapter of text, so a comic can follow the same way. For the scrolling itself, `interop/ui/` drives real browsers. These are the places in the code:
 
 | What | Where |
 |---|---|
@@ -164,7 +165,7 @@ Next are **locked chapters** in [step 1](#step-1-comics-that-scroll). The desk a
 | A comic's chapter in the desk: adding, cutting, arranging, words | `public/comic.js` and `lib/strip.js` (desk) |
 | Writing the picture lists | `pictureList` in `lib/build.js` (desk) |
 | Removing hidden details from pictures | `lib/images.js` (desk) |
-| Pictures of locked chapters | `host/lib/novels.mjs`, `host/lib/host.mjs` |
+| Pictures of locked chapters, and their list | `lockedList` in `host/lib/novels.mjs`, `personalLink` in `host/lib/host.mjs`, tests in `host/tests/comics.test.mjs` |
 | Room for each account | `space` in `provider/lib/config.js` |
 | A shared service to copy the bridge's shape from | `clubs/` |
 

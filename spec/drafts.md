@@ -169,7 +169,7 @@ A chapter can already be nothing but pictures ([text §5](2-text.md#5-pictures))
 - Space is kept from `width` and `height` before a picture loads. If the real picture has another shape, the real one counts, and is never stretched.
 - With pictures turned off ([text 5.5](2-text.md#5-pictures)), the transcript stands in their place.
 
-**Locked chapters.** A transcript tells the story. So a public file MUST NOT have `pictures` on a locked entry, and never on an `upcoming` one. The reader's private copy has it, and the list and its pictures load from the private address like the text. No `hash` is needed there ([permanence 3.2](6-permanence.md#3-fingerprints-hashes)).
+**Locked chapters.** A transcript tells the story. So a public file MUST NOT have `pictures` on a locked entry, and never on an `upcoming` one. The reader's private copy has it, and the list and its pictures load from the private address like the text. A host that keeps a removed chapter for its owners ([monetization 6.9](5-monetization.md#6-private-copies)) keeps the list with it. No `hash` is needed there ([permanence 3.2](6-permanence.md#3-fingerprints-hashes)).
 
 **Seals.** The sealed novel file holds the list's fingerprint, and the list holds those of the pictures. A novel that is sealed and has picture lists needs all of them. A picture that doesn't fit counts as changed ([permanence 4.9](6-permanence.md#4-signatures-and-key-pinning) first), and the app says so in its place instead of showing it. Mirrors and bundles include the lists.
 
