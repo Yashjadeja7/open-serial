@@ -2,7 +2,7 @@
 
 Two bigger things we want to do next to the [next steps](next-steps.md), without holding them up: **comics** (manga, webtoons, web comics) and **following novels from Mastodon** and the other apps it talks to. This page is the plan, written so that anyone can pick it up later without asking.
 
-**No app shows a comic as one yet, and none of this is part of the standard.** The format for comics that scroll is written down as a [draft](../spec/drafts.md#d10-comics). The other field names are suggestions.
+**None of this is part of the standard yet.** The format for comics that scroll is written down as a [draft](../spec/drafts.md#d10-comics), and Serial Reader shows them. The desk can't make one yet. The other field names are suggestions.
 
 *Last updated: 31 December 2026.*
 
@@ -24,9 +24,11 @@ Two bigger things we want to do next to the [next steps](next-steps.md), without
 
 Chapters, volumes, release dates, following, clubs, prices and personal links don't care what is inside a chapter. A chapter can already be nothing but pictures ([text §5](../spec/2-text.md#5-pictures)). Pictures count as paragraphs, so readers can comment on a single one, and in a locked chapter only buyers get them.
 
-### What is missing
+### What was missing
 
-| Today | Why it hurts a comic |
+The first two, the seal and the last one are solved for comics that scroll.
+
+| Before | Why it hurts a comic |
 |---|---|
 | Serial Reader leaves a gap between pictures, and makes tall ones smaller (at most 70% of the screen, and never above 36rem) | A webtoon is one long drawing cut into slices. It must fill the width, with no gap |
 | A picture's size is known only once it has loaded | The page jumps while reading |
@@ -65,9 +67,9 @@ Chapters, volumes, release dates, following, clubs, prices and personal links do
 
 - [ ] An issue that says what goes wrong today, as [contributing](../CONTRIBUTING.md) asks
 - [x] A draft in [`spec/drafts.md`](../spec/drafts.md#d10-comics): `layout`, `pictures`, the transcript. Schemas, test cases and [one small example comic](../examples/tamsin-vale/star-that-slipped/) that we have the rights to
-- [ ] **Reader:** pictures edge to edge without gaps, space kept from the known sizes, the next few loaded early, the saved place right after coming back
-- [ ] **Reader:** saved for offline as real picture files, with the size shown before saving a whole comic
-- [ ] **Reader:** hide what is meant for text (letters, line spacing) in a comic
+- [x] **Reader:** pictures edge to edge without gaps, space kept from the known sizes, the next few loaded early, the saved place right after coming back
+- [x] **Reader:** saved for offline as real picture files, with the size shown before saving a whole comic
+- [x] **Reader:** hide what is meant for text (letters, line spacing) in a comic
 - [ ] **Desk:** "Start a comic". Drop many pictures at once, sort them by file name, move them by dragging
 - [ ] **Desk:** cut long pictures into slices of at most 4096 px and 2 MB, and write sizes, fingerprints and the transcript file
 - [ ] **Host and account service:** the picture list of a locked chapter goes only to its buyers, like its text
@@ -149,15 +151,15 @@ Mastodon and the apps it talks to (together: the fediverse) use a language calle
 
 ## Where to start when you pick this up
 
-Next is the **reader** in [step 1](#step-1-comics-that-scroll), with the [example comic](../examples/tamsin-vale/star-that-slipped/), without the desk. These are the places in the code:
+Next is the **desk** in [step 1](#step-1-comics-that-scroll). What it writes can be tried in the reader at once, and compared with the [example comic](../examples/tamsin-vale/star-that-slipped/). These are the places in the code:
 
 | What | Where |
 |---|---|
 | How the reader draws a picture | `buildBlocks` in `app/js/text-view.js` (reader) |
-| Gaps and the height limit | `.chapter-text img` in `app/styles.css`, in two places (reader) |
+| A comic's pictures: loading, checking, no gaps | `app/js/picture-loader.js`, and `.strip` in `app/styles.css` (reader) |
 | Which pictures a chapter has, with their sizes and words | `tools/lib/pictures.js`, and its test cases in `tests/vectors/pictures.json` |
 | Turning pages, right to left too | `app/js/pager.js` (reader) |
-| Pictures kept for offline | `app/js/pictures.js` (reader) |
+| Pictures kept for offline | `keepPictures` in `app/js/service.js` (reader) |
 | Adding a picture to a chapter | `pickPicture` in `public/editor.js` (desk) |
 | Removing hidden details from pictures | `lib/images.js` (desk) |
 | Pictures of locked chapters | `host/lib/novels.mjs`, `host/lib/host.mjs` |
