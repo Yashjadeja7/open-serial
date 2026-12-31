@@ -5,6 +5,8 @@
 //   3. Two tabs see each other's pictures.
 //   4. With an account (the reference provider, with its big files in pretend file storage), another device gets them all, and one that is taken out as unused goes
 //      there too.
+//   5. Switching Mastodon on is a change that has to go online: the Publish page says so.
+//   6. When the browser's room runs out, the desk says so and goes on. A copy of the desk comes back through the page.
 //
 // Needs Microsoft Edge (or E2E_BROWSER=chrome, or E2E_BROWSER_PATH=/path/to/chromium). Run: npm run test:ui
 import test from 'node:test';
@@ -27,7 +29,7 @@ const DESK = `http://localhost:${deskPort}/`;
 const ACCOUNTS = `http://localhost:${accountPort}/`;
 const bucket = await startFakeBucket();
 const env = {
-  ...process.env, APP_URL: DESK, ACCOUNTS_URL: ACCOUNTS,
+  ...process.env, APP_URL: DESK, ACCOUNTS_URL: ACCOUNTS, BRIDGE_URL: 'https://bridge.example.net/',
   OPENSERIAL_BUCKET_URL: bucket.settings.url, OPENSERIAL_BUCKET_KEY_ID: bucket.settings.key_id, OPENSERIAL_BUCKET_SECRET: bucket.settings.secret,
 };
 execFileSync(process.execPath, ['bin/build-web.js', '--out', path.join(root, 'web')], { cwd: AUTHOR_APP, env, stdio: 'ignore' });
@@ -232,5 +234,57 @@ test('with an account: another device gets every picture, and unused ones go the
     assert.equal(crypto.createHash('sha256').update(Buffer.from(await r.arrayBuffer())).digest('hex'), hashes.get(n), n);
   }
   assert.ok((await held(page)) < 10);
+
+  // Mastodon on, and off again: each time there is something to publish. (The switch itself needs a public address: bridge.test.mjs.)
+  await page.goto(`${DESK}#/publish`);
+  await page.getByText('Your page, with everything').waitFor();
+  const update = page.getByRole('button', { name: 'Update' });
+  assert.equal(await update.count(), 0);
+  const change = (bridge) => page.evaluate(async ([slug, bridge]) => { const n = ws.novels.find((x) => x.slug === slug); await saveBridge(n, bridge); await afterSwitch(n); }, [slug, bridge]); // eslint-disable-line no-undef
+  await change({ service: 'https://bridge.example.net/', name: 'many-pictures', state: 'waiting' });
+  await update.click();
+  await page.getByText('You’re online!').waitFor();
+  assert.deepEqual(Object.values((await (await fetch(`${at}novel.json`)).json()).extensions), [{ service: 'https://bridge.example.net/', name: 'many-pictures' }]);
+  await change({ service: 'https://bridge.example.net/', name: 'many-pictures', state: 'waiting', off: true });
+  await update.click();
+  await page.getByText('You’re online!').waitFor();
+  assert.equal((await (await fetch(`${at}novel.json`)).json()).extensions, undefined);
+  assert.deepEqual(errors, []);
+});
+
+test('the browser’s room runs out: the desk says so, keeps the words, and goes on. Its copy comes back', { timeout: 60000 }, async () => {
+  const p = await openDesk(await browser.newContext());
+  const cdp = await p.context().newCDPSession(p);
+  const again = async () => { await p.reload(); await p.waitForSelector('.help'); };
+  const room = async (quotaSize) => { await cdp.send('Storage.overrideQuotaForOrigin', { origin: new URL(DESK).origin, quotaSize }); await again(); }; // the browser looks when the page opens
+  await room(5e6);
+  const { slug: small } = await ask(p, 'POST', 'api/novels', { title: 'No Room', layout: 'pages', address: 'https://room.example/' });
+  const { id } = await ask(p, 'POST', `api/novels/${small}/entries`, { type: 'chapter' });
+  const added = [];
+  let r;
+  while (!(r = await ask(p, 'POST', `api/novels/${small}/files`, { name: 'page.png', data: picture().toString('base64') })).error && added.length < 20) added.push(r.name);
+  assert.match(r.error, /no more room in this browser’s storage, so this wasn’t saved/);
+  assert.ok(added.length > 1 && added.length < 12, `${added.length} fitted`);
+  assert.deepEqual((await ask(p, 'GET', `api/novels/${small}`)).images.sort(), added.sort());
+
+  // By now the browser may refuse the smallest thing. The words wait in the desk, and go along when a picture is taken out.
+  const text = async () => (await ask(p, 'GET', `api/novels/${small}/texts/${id}`)).text.trim();
+  const said = await ask(p, 'PUT', `api/novels/${small}/texts/${id}`, { text: `![One](${added[0]})\n\nStill writing.` });
+  if (said.error) assert.match(said.error, /aren’t saved yet/);
+  assert.match(await text(), /Still writing/);
+  const taken = await ask(p, 'DELETE', `api/novels/${small}/unused-pictures`);
+  assert.equal(taken.count, added.length - 1, taken.error);
+  await again();
+  assert.match(await text(), /Still writing/);
+  assert.deepEqual((await ask(p, 'GET', `api/novels/${small}`)).images, [added[0]]);
+  await room(undefined);
+
+  // The desk with 40 pictures, saved and brought back here through the page.
+  await page.goto(`${DESK}#/profile`);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download a copy' }).click()]);
+  await p.goto(`${DESK}#/profile`);
+  await p.setInputFiles('#desk-copy', await download.path());
+  await p.getByText(/Brought back .*Many Pictures/).waitFor();
+  await wantAll(p);
   assert.deepEqual(errors, []);
 });

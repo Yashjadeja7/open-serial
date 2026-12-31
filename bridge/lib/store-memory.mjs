@@ -20,6 +20,14 @@ export function memoryStore({ file = null } = {}) {
     // A novel: { id, name, address, state: 'on' | 'ended', next, … }. False if the name or the novel is already here.
     async add(record) { if (on((n) => n.name === record.name || n.address === record.address)) return false; db.novels[record.id] = copy(record); save(); return true; },
     async save(record) { db.novels[record.id] = copy(record); save(); },
+    // One goes and another comes, or neither: false if the new one's name or address is somebody else's.
+    async swap(old, record) {
+      if ((db.novels[old.id] || {}).state !== 'on' || on((n) => n.id !== old.id && (n.name === record.name || n.address === record.address))) return false;
+      db.novels[old.id] = copy(old);
+      db.novels[record.id] = copy(record);
+      save();
+      return true;
+    },
     async novel(id) { return copy(db.novels[id]); },
     async named(name) { return on((n) => n.name === name); },
     async at(address) { return on((n) => n.address === address); },

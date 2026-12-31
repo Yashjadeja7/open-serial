@@ -26,5 +26,5 @@ export function fromEnv(env = process.env, { background, log, port } = {}) {
   const agent = `OpenSerial-Bridge/1.0 (+${config.url})`;
   const send = (address, options) => guardedGet(address, { timeoutMs: 10000, agent, allowLoopback, ...options });
   const store = databaseUrl ? sqlStore(neonQuery(databaseUrl)) : memoryStore({ file: env.BRIDGE_FILE || null });
-  return { ...createApp({ config, background, log, store, send, reader: novelReader({ allowLoopback, agent }) }), config };
+  return { ...createApp({ config, background, log, store, send, reader: novelReader({ allowLoopback, agent, every: true }) }), config };
 }

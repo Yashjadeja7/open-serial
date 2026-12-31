@@ -19,7 +19,7 @@ const require = createRequire(import.meta.url);
 const { PGlite } = require('@electric-sql/pglite');
 const { novelReader } = require('../../clubs/lib/read-novel.js');
 const { guardedGet } = require('../../provider/lib/net-guard.js');
-const { newKey, sign: seal } = require('../../tools/lib/integrity');
+const { hash, newKey, sign: seal } = require('../../tools/lib/integrity');
 const { validate } = require('../../tools/lib/schemas');
 
 const DAY = 24 * 3600e3;
@@ -33,7 +33,7 @@ const listen = async (t, handler) => {
 };
 const bodyOf = async (req) => { const parts = []; for await (const p of req) parts.push(p); return Buffer.concat(parts); };
 
-async function world(t, store) {
+async function world(t, store, { patience } = {}) {
   let time = START;
   const now = () => time;
   const errors = [];
@@ -41,7 +41,9 @@ async function world(t, store) {
   // The authors' websites.
   const files = new Map();
   let asked = 0;
+  const loads = [];
   const web = await listen(t, (req, res) => {
+    loads.push(req.url);
     const f = files.get(req.url);
     if (f === undefined || f === 410) { res.statusCode = f || 404; return res.end(); }
     const etag = `"${require('crypto').createHash('sha1').update(f).digest('hex')}"`;
@@ -54,9 +56,10 @@ async function world(t, store) {
   const chapter = (n, more = {}) => ({ id: `c${n}`, number: n, title: `Night ${n === 1 ? 'one' : n}`, published: new Date(Math.min(time, START) - 40 * DAY + n * DAY).toISOString(), access: 'free', content: `c${n}.md`, ...more });
   const put = (folder, novel = {}, { by = 'ana' } = {}) => {
     const self = `${web}${folder}novel.json`;
-    const full = { spec: '1.0', kind: 'novel', id: 'urn:uuid:00000000-0000-4000-8000-000000000001', self, page: `${web}${folder}`, title: 'The Salt Lantern', summary: 'A lamp that <must> burn.', cover: `${web}${folder}cover.jpg`, cover_alt: 'A lantern', language: 'en', rating: 'teen', authors: [{ name: 'Ana', profile: `${web}/${by}/author.json` }], entries: [chapter(1), chapter(2)], extensions: { [EXTENSION]: { service: 'BRIDGE', name: 'salt-lantern' } }, ...novel };
+    const full = { spec: '1.0', kind: 'novel', id: 'urn:uuid:00000000-0000-4000-8000-000000000001', self, page: `${web}${folder}`, title: 'The Salt Lantern', summary: 'A lamp that <must> burn.', cover: `${web}${folder}cover.jpg`, cover_alt: 'A lantern', language: 'en', rating: 'teen', authors: [{ name: 'Ana', profile: `${web}/${by || 'ana'}/author.json` }], entries: [chapter(1), chapter(2)], extensions: { [EXTENSION]: { service: 'BRIDGE', name: 'salt-lantern' } }, ...novel };
     const text = JSON.stringify(full).replaceAll('BRIDGE', base);
     files.set(`${folder}novel.json`, text);
+    if (!by) { files.delete(`${folder}novel.json.sig`); return self; }
     files.set(`${folder}novel.json.sig`, JSON.stringify({ spec: '1.0', kind: 'signature', key: `${web}/${by}/author.json#main`, algorithm: 'ed25519', signature: seal(Buffer.from(text), keys[by].privateKey) }));
     return self;
   };
@@ -65,7 +68,7 @@ async function world(t, store) {
   let app;
   const base = `${await listen(t, (req, res) => app.handle(req, res))}/`;
   const send = (address, o) => guardedGet(address, { allowLoopback: true, timeoutMs: 2000, ...o });
-  app = createApp({ config: { url: base, reader: 'https://reader.example/', contact: 'mailto:help@bridge.example', ownerKey: 'owner-key', cronSecret: 'cron-key' }, store, reader: novelReader({ allowLoopback: true }), send, now, log: (e) => errors.push(e), background: (p) => p.catch((e) => errors.push(e)) });
+  app = createApp({ config: { url: base, reader: 'https://reader.example/', contact: 'mailto:help@bridge.example', ownerKey: 'owner-key', cronSecret: 'cron-key' }, store, reader: novelReader({ allowLoopback: true, every: true }), send, now, patience, log: (e) => errors.push(e), background: (p) => p.catch((e) => errors.push(e)) });
   const call = async (method, at, { body, key, accept = 'application/json', redirect = 'manual' } = {}) => {
     const res = await fetch(new URL(at, base), { method, redirect, headers: { Accept: accept, ...(body ? { 'Content-Type': 'application/json' } : {}), ...(key ? { Authorization: `Bearer ${key}` } : {}) }, body: body && JSON.stringify(body) });
     const text = await res.text();
@@ -76,7 +79,7 @@ async function world(t, store) {
 
   // A pretend Mastodon server. It has people, one shared inbox, and keeps what it accepted.
   async function mastodon({ shared = true } = {}) {
-    const m = { got: [], people: new Map(), answer: 202, asked: 0, refused: [], wait: null };
+    const m = { got: [], people: new Map(), answer: 202, asked: 0, refused: [], wait: null, slow: 0 };
     m.url = await listen(t, async (req, res) => {
       const body = await bodyOf(req);
       if (req.method === 'GET') {
@@ -85,6 +88,7 @@ async function world(t, store) {
         return res.end(p && !p.gone ? JSON.stringify(p.doc) : '');
       }
       m.asked++;
+      if (m.slow) await new Promise((ok) => setTimeout(ok, m.slow));
       if (m.answer !== 202) { res.statusCode = m.answer; if (m.wait) res.setHeader('Retry-After', m.wait); return res.end(); }
       const a = JSON.parse(body);
       const s = readSignature(req.headers.signature);
@@ -129,7 +133,7 @@ async function world(t, store) {
 
   // Time goes by, and the clock of the service ticks.
   const later = async (ms = 16 * 60e3) => { time += ms; await app.bridge.refreshDue(); await app.bridge.deliverDue(); };
-  return { web, files, put, chapter, call, base, mastodon, later, app, store, errors, keys, asked: () => asked, now };
+  return { web, files, put, chapter, call, base, mastodon, later, app, store, errors, keys, asked: () => asked, loads, now };
 }
 
 const stores = {
@@ -366,6 +370,106 @@ for (const [where, make] of Object.entries(stores)) {
     assert.match(profile.text, /A lamp that &lt;must&gt; burn\./);
     assert.deepEqual(w.errors, []);
   });
+
+  test(`kept ${where}: a post that couldn't be queued is told later, and so is its deletion`, async (t) => {
+    const w = await world(t, make(t));
+    const { json } = await w.call('POST', '/novels', { body: { novel: w.put('/lantern/') } });
+    const big = await w.mastodon();
+    await (await big.person('mia')).follow(json.handle);
+    const { push } = w.store;
+    const failOnce = () => { w.store.push = async () => { w.store.push = push; throw new Error('the database is away'); }; };
+    const three = { entries: [w.chapter(1), w.chapter(2), w.chapter(3, { published: new Date(w.now()).toISOString() })] };
+    for (const [file, type] of [[three, 'Create'], [{ entries: three.entries.map((e) => (e.id === 'c3' ? { ...e, title: 'Rain' } : e)) }, 'Update'], [{}, 'Delete']]) {
+      const before = big.got.length;
+      w.put('/lantern/', file);
+      failOnce();
+      await w.later();
+      assert.equal(big.got.length, before);
+      assert.equal(w.errors.splice(0).length, 1);
+      await w.later();
+      assert.deepEqual(big.types().slice(before), [type]);
+      await w.later();
+      assert.equal(big.got.length, before + 1, 'and only once');
+    }
+    assert.equal(await w.store.postCount((await w.store.named('salt-lantern')).id), 0);
+  });
+
+  test(`kept ${where}: a chapter that is taken down loses its post, however old it is, and leaves a shared one`, async (t) => {
+    const w = await world(t, make(t));
+    const { json } = await w.call('POST', '/novels', { body: { novel: w.put('/lantern/') } });
+    const big = await w.mastodon();
+    await (await big.person('mia')).follow(json.handle);
+    let entries = [w.chapter(1), w.chapter(2)];
+    const add = (n) => entries.push(w.chapter(n, { published: new Date(w.now()).toISOString() }));
+    for (const n of [3, 4, 5, 6]) add(n);
+    w.put('/lantern/', { entries });
+    await w.later();
+    const [shared] = big.notes();
+    assert.match(shared.content, /4 new chapters/);
+    for (let n = 7; n < 30; n++) { add(n); w.put('/lantern/', { entries }); await w.later(); }
+    assert.equal(big.notes().length, 24);
+    const without = async (...ids) => { const n = big.got.length; entries = entries.filter((e) => !ids.includes(e.id)); w.put('/lantern/', { entries }); await w.later(); return big.got.slice(n); };
+    const [gone, ...more] = await without('c7');
+    assert.deepEqual([gone.type, gone.object.id, more.length], ['Delete', big.notes()[1].id, 0]);
+    const [fewer] = await without('c4');
+    assert.deepEqual([fewer.type, fewer.object.id], ['Update', shared.id]);
+    assert.match(fewer.object.content, /3 new chapters, from “Night 3” to “Night 6”/);
+    const [one] = await without('c3', 'c5');
+    assert.match(one.object.content, /<p>Night 6<\/p>/);
+    assert.deepEqual((await without('c6')).map((a) => [a.type, a.object.id]), [['Delete', shared.id]]);
+    assert.deepEqual(w.errors, []);
+  });
+
+  test(`kept ${where}: a new name: both accounts change, or neither`, async (t) => {
+    const w = await world(t, make(t));
+    const at = w.put('/lantern/');
+    const { json } = await w.call('POST', '/novels', { body: { novel: at } });
+    const big = await w.mastodon();
+    const mia = await big.person('mia');
+    const { account } = await mia.follow(json.handle);
+    const named = (name, more = {}) => w.put('/lantern/', { extensions: { [EXTENSION]: { service: 'BRIDGE', name } }, ...more });
+    const kept = async () => { await w.later(); assert.equal((await w.call('GET', account.followers)).json.totalItems, 1); assert.equal(big.types().includes('Delete'), false); };
+    // Without a rating a new account can't start, so the old one stays.
+    named('lamp', { rating: undefined });
+    await kept();
+    // Somebody else takes the name just before.
+    const other = w.put('/other/', { id: 'urn:uuid:00000000-0000-4000-8000-000000000002', extensions: { [EXTENSION]: { service: 'BRIDGE', name: 'lamp' } } });
+    assert.equal((await w.call('POST', '/novels', { body: { novel: other } })).status, 200);
+    named('lamp');
+    await kept();
+    // Cut off half way: the followers of the old account are told at the next look.
+    const { push } = w.store;
+    w.store.push = async () => { w.store.push = push; throw new Error('the database is away'); };
+    named('lantern-two');
+    await w.later();
+    assert.equal(w.errors.splice(0).length, 1);
+    await w.later();
+    assert.deepEqual([big.got.at(-1).type, big.got.at(-1).object], ['Delete', account.id]);
+    assert.equal((await w.call('GET', account.id, { accept: 'application/activity+json' })).status, 410);
+    const again = await w.call('POST', '/novels', { body: { novel: at } });
+    assert.deepEqual([again.json.name, again.json.followers], ['lantern-two', 0]);
+    assert.equal(big.types().filter((x) => x === 'Delete').length, 1);
+    assert.equal(await w.store.followers(account.id.split('/').at(-1)), 0);
+    assert.deepEqual(w.errors, []);
+  });
+
+  test(`kept ${where}: one slow server doesn't hold up the others, and gets the rest later`, async (t) => {
+    const w = await world(t, make(t), { patience: 150 });
+    const { json } = await w.call('POST', '/novels', { body: { novel: w.put('/lantern/') } });
+    const [slow, quick] = [await w.mastodon({ shared: false }), await w.mastodon()];
+    for (let i = 0; i < 8; i++) await (await slow.person(`p${i}`)).follow(json.handle);
+    await (await quick.person('mia')).follow(json.handle);
+    slow.slow = 100;
+    w.put('/lantern/', { entries: [w.chapter(1), w.chapter(2), w.chapter(3, { published: new Date(w.now()).toISOString() })] });
+    await w.later();
+    assert.equal(quick.notes().length, 1);
+    assert.ok(slow.notes().length < 5, `${slow.notes().length} in the first round`);
+    for (let i = 0; i < 8; i++) await w.later(61e3);
+    assert.equal(slow.notes().length, 8);
+    assert.equal(new Set(slow.got.filter((g) => g.type === 'Create').map((g) => g.inbox)).size, 8);
+    assert.equal(await w.store.waiting(), 0);
+    assert.deepEqual(w.errors, []);
+  });
 }
 
 test('what is posted: never locked text, adults and warnings behind a warning, many at once as one, dates kept', async (t) => {
@@ -433,6 +537,136 @@ test('another author’s seal posts nothing, a move is followed, and trouble is 
   assert.deepEqual(w.errors, []);
 });
 
+test('a novel that had a seal ends only with a file that has it', async (t) => {
+  const w = await world(t, memoryStore());
+  const at = w.put('/lantern/');
+  const { json } = await w.call('POST', '/novels', { body: { novel: at } });
+  const big = await w.mastodon();
+  const { account } = await (await big.person('mia')).follow(json.handle);
+  const ask = async () => (await w.call('POST', '/novels', { body: { novel: at } })).json;
+  const steal = [
+    () => w.put('/lantern/', { unlisted: true }, { by: null }), () => w.put('/lantern/', { gone: true, entries: [] }, { by: 'eve' }),
+    () => w.put('/lantern/', { private: true }, { by: null }), () => w.put('/lantern/', { extensions: undefined }, { by: 'eve' }),
+    () => w.files.set('/lantern/novel.json', 410),
+  ];
+  for (const take of steal) {
+    take();
+    assert.equal((await ask()).error, 'other-seal');
+    await w.app.bridge.deliverDue();
+    assert.equal((await w.call('GET', account.followers)).json.totalItems, 1);
+  }
+  assert.deepEqual(big.types(), ['Accept']);
+  // The author is back, and then takes it down with the seal on it.
+  w.put('/lantern/');
+  assert.equal((await ask()).state, 'on');
+  w.put('/lantern/', { gone: true, entries: [] });
+  await ask();
+  await w.app.bridge.deliverDue();
+  assert.equal(big.got.at(-1).object, account.id);
+  // Without a seal there is nothing to compare: the answer 410 is enough.
+  const plain = w.put('/plain/', { id: 'urn:uuid:00000000-0000-4000-8000-000000000003' }, { by: null });
+  assert.equal((await w.call('POST', '/novels', { body: { novel: plain } })).json.state, 'on');
+  w.files.set('/plain/novel.json', 410);
+  await w.call('POST', '/novels', { body: { novel: plain } });
+  assert.equal(await w.store.at(plain), null);
+  assert.deepEqual(w.errors, []);
+});
+
+test('the pace: an unchanged file is no trouble, and a late chapter isn’t asked for every minute', async (t) => {
+  const w = await world(t, memoryStore());
+  const due = new Date(w.now() + 5 * 3600e3 + 30 * 60e3).toISOString();
+  w.put('/lantern/', { upcoming: [{ id: 'c3', number: 3, published: due }] });
+  await w.call('POST', '/novels', { body: { novel: `${w.web}/lantern/novel.json` } });
+  const looks = () => w.loads.filter((u) => u === '/lantern/novel.json').length;
+  const minutes = async (n) => { const before = looks(); for (let i = 0; i < n; i++) await w.later(60e3); return looks() - before; };
+  await minutes(5 * 60 + 30);
+  assert.equal((await w.store.named('salt-lantern')).fails, 0);
+  assert.ok(await minutes(2) === 1, 'at the promised moment');
+  const late = await minutes(120);
+  assert.ok(late >= 6 && late <= 8, `${late} looks in two hours`);
+  assert.deepEqual(w.errors, []);
+});
+
+test('a long novel: every archive is read, none twice, and its old chapters can go too', async (t) => {
+  const w = await world(t, memoryStore());
+  const archive = (i, entries) => { const text = JSON.stringify({ spec: '1.0', kind: 'archive', entries }); w.files.set(`/lantern/a${i}.json`, text); return { url: `a${i}.json`, from: i * 10, to: i * 10 + 1, count: entries.length, updated: '2026-01-01T00:00:00Z', hash: hash(Buffer.from(text)) }; };
+  const old = Array.from({ length: 15 }, (_, i) => [w.chapter(100 + i * 2), w.chapter(101 + i * 2)].map((e) => ({ ...e, published: '2026-01-01T00:00:00Z' })));
+  const archives = old.map((entries, i) => archive(i, entries));
+  const away = { url: 'https://elsewhere.example/a.json', from: 1, to: 2, count: 2, updated: '2026-01-01T00:00:00Z' };
+  const fresh = w.chapter(300, { published: new Date(w.now() + 60e3).toISOString() });
+  w.put('/lantern/', { archives: [...archives, away] });
+  const { json } = await w.call('POST', '/novels', { body: { novel: `${w.web}/lantern/novel.json` } });
+  const big = await w.mastodon();
+  await (await big.person('mia')).follow(json.handle);
+  const loaded = () => w.loads.filter((u) => /\/a\d+\.json/.test(u)).length;
+  assert.equal(loaded(), 15);
+  await w.later();
+  assert.equal(w.asked(), 1, 'nothing new: the novel file isn’t sent again');
+  w.put('/lantern/', { archives: [...archives, away], entries: [w.chapter(1), w.chapter(2), fresh] });
+  await w.later();
+  assert.equal(big.notes().length, 1);
+  assert.equal(loaded(), 15);
+  // It moves into an archive, and later it is taken out there.
+  const last = archive(14, [...old[14], fresh]);
+  w.put('/lantern/', { archives: [...archives.slice(0, 14), last, away] });
+  await w.later();
+  assert.equal(big.types().includes('Delete'), false);
+  assert.equal(loaded(), 16);
+  // While an archive can't be read, nothing is deleted.
+  const { hash: _, ...bare } = archive(14, old[14]);
+  w.put('/lantern/', { archives: [...archives.slice(0, 14), { ...bare, url: 'missing.json' }, away] });
+  await w.later();
+  assert.equal(big.types().includes('Delete'), false);
+  // Into one that is never read here: nobody can say that it's gone.
+  const moved = { ...away, to: 3, count: 3 };
+  w.put('/lantern/', { archives: [...archives, away] });
+  await w.later();
+  assert.equal(big.got.at(-1).type, 'Delete');
+  w.put('/lantern/', { archives: [...archives, away], entries: [w.chapter(1), w.chapter(2), { ...fresh, id: 'c301' }] });
+  await w.later();
+  const n = big.got.length;
+  w.put('/lantern/', { archives: [...archives, moved] });
+  await w.later();
+  await w.later();
+  assert.equal(big.got.length, n);
+  assert.deepEqual(w.errors, []);
+});
+
+test('a novel that loses its rating posts nothing new until it has one again', async (t) => {
+  const w = await world(t, memoryStore());
+  const entries = [w.chapter(1), w.chapter(2)];
+  const at = w.put('/lantern/', { rating: 'mature', entries });
+  const { json } = await w.call('POST', '/novels', { body: { novel: at } });
+  const big = await w.mastodon();
+  await (await big.person('mia')).follow(json.handle);
+  const add = (n) => entries.push(w.chapter(n, { published: new Date(w.now()).toISOString() }));
+  add(3);
+  w.put('/lantern/', { rating: 'mature', entries });
+  await w.later();
+  assert.equal(big.notes().at(-1).summary, 'For adults');
+  add(4);
+  w.put('/lantern/', { rating: undefined, entries });
+  await w.later();
+  await w.later();
+  assert.deepEqual(big.types(), ['Accept', 'Create']);
+  assert.equal((await w.call('POST', '/novels', { body: { novel: at } })).json.error, 'no-rating');
+  w.put('/lantern/', { rating: 'mature', entries });
+  await w.later();
+  assert.deepEqual([big.notes().length, big.notes().at(-1).url.slice(-2), big.notes().at(-1).summary], [2, 'c4', 'For adults']);
+  assert.deepEqual(w.errors, []);
+});
+
+test('somebody who follows and deletes their account a minute later is forgotten', async (t) => {
+  const w = await world(t, memoryStore());
+  const { json } = await w.call('POST', '/novels', { body: { novel: w.put('/lantern/') } });
+  const sam = await (await w.mastodon()).person('sam');
+  const { account } = await sam.follow(json.handle);
+  assert.equal((await w.call('GET', account.followers)).json.totalItems, 1);
+  sam.gone = true;
+  await sam.say({ type: 'Delete', object: sam.actor });
+  assert.equal((await w.call('GET', account.followers)).json.totalItems, 0);
+});
+
 test('chapter names aren’t said twice', () => {
   assert.equal(nameOf({ number: 12, title: 'The Bell' }), 'Chapter 12: The Bell');
   assert.equal(nameOf({ number: 12, title: 'Chapter 12: The Bell' }), 'Chapter 12: The Bell');
@@ -440,6 +674,9 @@ test('chapter names aren’t said twice', () => {
   assert.equal(nameOf({ number: 4.5, label: 'Interlude', title: 'Rain' }), 'Interlude: Rain');
   assert.equal(nameOf({ type: 'extra', title: 'A map' }), 'A map');
   assert.equal(nameOf({ number: 3 }), 'Chapter 3');
+  assert.equal(nameOf({ number: 4.5, title: 'The 435 Bells' }), 'Chapter 4.5: The 435 Bells');
+  // Anybody can write anything into their file. It's never run as a pattern.
+  for (const number of ['(a+)+x', '(', {}, null, NaN]) assert.equal(nameOf({ number, title: 'a'.repeat(200) }), 'a'.repeat(200));
 });
 
 test('settings: an address is needed, at the top of a domain', () => {

@@ -47,9 +47,11 @@ export function actorOf(base, record) {
 // "Chapter 12: The Drowned Bell", without saying anything twice.
 export function nameOf(e) {
   const title = cut(e.title, 200);
-  const label = e.label ? cut(e.label, 50) : e.number !== undefined && (e.type || 'chapter') === 'chapter' ? `Chapter ${e.number}` : null;
+  const label = e.label ? cut(e.label, 50) : Number.isFinite(e.number) && (e.type || 'chapter') === 'chapter' ? `Chapter ${e.number}` : null;
   if (!label || !title) return title || label || 'A new chapter';
-  return new RegExp(`(^|\\D)${String(e.number ?? '').replace('.', '\\.')}(\\D|$)`).test(title) || title.toLowerCase().startsWith(label.toLowerCase()) ? title : `${label}: ${title}`;
+  // Only a real number: anybody's file is read here, and a text would be run as a pattern.
+  const said = Number.isFinite(e.number) && new RegExp(`(^|\\D)${String(e.number).replace(/[.+]/g, '\\$&')}(\\D|$)`).test(title);
+  return said || title.toLowerCase().startsWith(label.toLowerCase()) ? title : `${label}: ${title}`;
 }
 
 // The author's own page, at that chapter (readers 10.1). A novel without a page opens in the reader app.

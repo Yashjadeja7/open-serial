@@ -146,6 +146,12 @@ test('the desk makes both comics, and publishes nothing of the locked chapters',
     chapters: [{ files: await cbz('f'), pictures: 6, words: 'Pim: Hello' }, { files: await cbz('p'), pictures: 6, words: `Pim: ${SECRET}` }],
   });
 
+  // A copy of this desk goes out and comes back through the page.
+  await desk.goto(`${DESK}#/profile`);
+  const [copy] = await Promise.all([desk.waitForEvent('download'), desk.getByRole('button', { name: 'Download a copy' }).click()]);
+  await desk.setInputFiles('#desk-copy', await copy.path());
+  await desk.getByText('Everything in that copy is already here.').waitFor();
+
   const { ok, problems } = await api('POST', 'api/export', {});
   assert.deepEqual([ok, problems.filter((p) => p.level === 'error')], [true, []]);
   const { results } = validateFolder(path.join(WS, 'export'), { now: new Date().toISOString() });

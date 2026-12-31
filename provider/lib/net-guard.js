@@ -39,8 +39,9 @@ function isPublicAddress(ip) {
 const isLoopback = (ip) => ip === '::1' || /^127\./.test(ip) || ip === '::ffff:127.0.0.1';
 
 // GET a small file, or send one (method and send). Resolves to { status, body, bytes, headers } or rejects with a
-// plain reason. allowLoopback: development only, lets http://localhost apps be used.
-function guardedGet(address, { method = 'GET', headers = {}, send = null, maxBytes = 64 * 1024, timeoutMs = 5000, allowLoopback = false, accept = 'application/json', agent = 'OpenSerial-Provider/1.0' } = {}) {
+// plain reason. timeoutMs: the longest silence. totalMs: the longest it may take altogether, so a server that sends one
+// byte now and then can't keep us waiting. allowLoopback: development only, lets http://localhost apps be used.
+function guardedGet(address, { method = 'GET', headers = {}, send = null, maxBytes = 64 * 1024, timeoutMs = 5000, totalMs = timeoutMs * 3, allowLoopback = false, accept = 'application/json', agent = 'OpenSerial-Provider/1.0' } = {}) {
   return new Promise((resolve, reject) => {
     let u;
     try { u = new URL(address); } catch { return reject(new Error('not a web address')); }
@@ -61,7 +62,8 @@ function guardedGet(address, { method = 'GET', headers = {}, send = null, maxByt
     };
     const lib = u.protocol === 'https:' ? https : http;
     const req = lib.request(u, { method, lookup, headers: { Accept: accept, 'User-Agent': agent, ...(send ? { 'Content-Length': send.length } : {}), ...headers }, timeout: timeoutMs }, (res) => {
-      if (res.statusCode >= 300 && res.statusCode < 400) { res.resume(); return reject(new Error('redirects are not followed')); }
+      // 304 isn't a redirect: it says that nothing has changed.
+      if (res.statusCode >= 300 && res.statusCode < 400 && res.statusCode !== 304) { reject(new Error('redirects are not followed')); return req.destroy(); }
       const chunks = [];
       let size = 0;
       res.on('data', (c) => {
@@ -71,6 +73,8 @@ function guardedGet(address, { method = 'GET', headers = {}, send = null, maxByt
       res.on('end', () => { const bytes = Buffer.concat(chunks); resolve({ status: res.statusCode, body: bytes.toString('utf8'), bytes, headers: res.headers }); });
       res.on('error', reject);
     });
+    const late = setTimeout(() => { reject(new Error('no answer in time')); req.destroy(); }, totalMs);
+    req.on('close', () => clearTimeout(late));
     req.on('timeout', () => req.destroy(new Error('no answer in time')));
     req.on('error', reject);
     req.end(send || undefined);

@@ -13,7 +13,9 @@ One bridge serves many authors, so none of them needs a server. Nothing here is 
 3. The bridge looks at the novel file at the usual pace ([core 12.3](../spec/1-core.md#123-checking-for-updates)), and at once when the desk tells it that something was published.
 4. A new chapter becomes one post, sent once to each server where somebody follows.
 
-Switched off, hidden from lists or taken down: the account goes, and every server that has its posts is asked to delete them.
+Switched off, hidden from lists or taken down: the account goes, and every server that has its posts is asked to delete them. If the novel was sealed, the file that says so needs the same seal. So nobody can delete an account and its followers by getting hold of the novel's address.
+
+If the novel loses its rating, new chapters wait until it has one again.
 
 ## Run your own
 
@@ -54,6 +56,12 @@ Run one copy of the server for each file. With a database, several can run side 
 ## If a server doesn't answer
 
 Messages for one server wait together, and everybody else gets theirs. The wait grows from a minute to half a day, or to what the server asks for. A message is given up after eight tries or a week. A server that hasn't answered for a month has no followers here any more.
+
+No server can hold up the others: one that takes longer than 30 seconds is set aside for a minute, and its messages wait.
+
+## Very long novels
+
+The bridge reads all archives of a novel, up to 100 files and 40 MB together, and loads one again only when its fingerprint changed. What is beyond that is left out: new chapters are still posted, but a chapter deleted there keeps its post.
 
 ## What is kept about people
 

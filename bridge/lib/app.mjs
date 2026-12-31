@@ -19,8 +19,8 @@ const { ClubError } = require('../../clubs/lib/read-novel.js');
 
 // config: { url, reader, contact, ownerKey, cronSecret, trustProxy }
 // background(promise): lets work finish after the answer went out, on hosts that need telling.
-export function createApp({ config, store, reader, send, log = () => {}, background = (p) => p.catch(log), now }) {
-  const bridge = createBridge({ config, store, reader, send, log, now });
+export function createApp({ config, store, reader, send, log = () => {}, background = (p) => p.catch(log), now, patience }) {
+  const bridge = createBridge({ config, store, reader, send, log, now, patience });
   const base = config.url;
   const salt = crypto.randomBytes(8).toString('hex');
   // Visitors are counted for limits without keeping their address: a hash that can't be matched later.

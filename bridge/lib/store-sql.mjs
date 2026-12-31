@@ -31,6 +31,17 @@ export function sqlStore(query) {
   return {
     async add(n) { return Boolean(await one('INSERT INTO novels (id, name, address, state, next, doc) VALUES ($1,$2,$3,$4,$5::bigint,$6) ON CONFLICT DO NOTHING RETURNING id', row(n))); },
     async save(n) { await q('UPDATE novels SET name = $2, address = $3, state = $4, next = $5::bigint, doc = $6 WHERE id = $1', row(n)); },
+    async swap(old, n) {
+      const taken = () => one("SELECT id FROM novels WHERE state = 'on' AND id <> $1 AND (name = $2 OR address = $3) LIMIT 1", [old.id, n.name, n.address]);
+      if (await taken()) return false;
+      try {
+        return Boolean(await one(`WITH gone AS (UPDATE novels SET state = $1, doc = $2 WHERE id = $3 AND state = 'on' RETURNING id)
+          INSERT INTO novels (id, name, address, state, next, doc) SELECT $4::text, $5::text, $6::text, $7::text, $8::bigint, $9::text FROM gone RETURNING id`, [old.state, JSON.stringify(old), old.id, ...row(n)]));
+      } catch (e) {
+        if (await taken()) return false; // somebody was faster, and nothing has changed here
+        throw e;
+      }
+    },
     async novel(id) { return doc(await one('SELECT doc FROM novels WHERE id = $1', [id])); },
     async named(name) { return doc(await one("SELECT doc FROM novels WHERE state = 'on' AND name = $1", [name])); },
     async at(address) { return doc(await one("SELECT doc FROM novels WHERE state = 'on' AND address = $1", [address])); },
