@@ -46,6 +46,7 @@ Anyone can run these. Each one is a working example of a part of the standard.
 | Program | What it does | Where it stands |
 |---|---|---|
 | [Club service](../clubs/README.md) | Lists of stories that anyone starts and shares with a code | Running, and used by both apps |
+| [Bridge to Mastodon](../bridge/README.md) | People there follow a novel and get a short post for each new chapter | Works with a pretend Mastodon. Not tried with a real one, and not running in public yet |
 | [Author host](../host/README.md) | An author's own website that sells chapters and takes comments | Works, with a pretend payment service. A real one has to be connected and tested |
 | [Account service](../provider/README.md) | One sign-in for reading apps, a synced Library, reviews | Works. Not running in public yet |
 

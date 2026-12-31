@@ -110,6 +110,9 @@ A story sealed by you can't be replaced by one that isn't. Something with the sa
 **Can I keep my story out of clubs and Discover?**
 Yes: *Keep it out of clubs and Discover* in the Writing desk, or `"unlisted": true` in the novel file.
 
+**Can people follow my novel from Mastodon?**
+Not yet in public. The [bridge](../bridge/README.md) for it is built: you switch it on yourself, and followers get a short post with a link when a chapter comes out, never the chapter's text. It still needs an address of its own and a try with real servers.
+
 ## Privacy, safety and piracy
 
 **What stops piracy?**
@@ -127,7 +130,7 @@ If the author allows permanent copies, anyone can keep exact, checkable copies, 
 For one that opens any free novel, [one page of code](build-a-reader.md). A Library and buying are the next two levels ([app makers](app-makers.md)).
 
 **Why not RSS, EPUB or ActivityPub?**
-A feed doesn't know chapter 1 from chapter 300. An e-book is finished, a serial isn't. ActivityPub needs a running server for every author. [The longer answer](../spec/README.md#questions-this-standard-gets).
+A feed doesn't know chapter 1 from chapter 300. An e-book is finished, a serial isn't. ActivityPub needs a running server for every author; a shared [bridge](../bridge/README.md) can do that part for those who want it. [The longer answer](../spec/README.md#questions-this-standard-gets).
 
 **How does unlocking work technically?**
 The app opens the host's `connect.page` with an OAuth-style request (PKCE plus the app's client info). It gets a one-time code back and swaps it at `connect.token` for the reader's personal link: a small file listing their unlocked chapters ([monetization §7](../spec/5-monetization.md#7-the-connect-flow)).

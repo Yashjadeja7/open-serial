@@ -2,7 +2,7 @@
 
 Two bigger things we want to do next to the [next steps](next-steps.md), without holding them up: **comics** (manga, webtoons, web comics) and **following novels from Mastodon** and the other apps it talks to. This page is the plan, written so that anyone can pick it up later without asking.
 
-**None of this is part of the standard yet.** The format for comics that scroll is written down as a [draft](../spec/drafts.md#d10-comics), Serial Reader shows them, and the writing desk makes them. The other field names are suggestions.
+**None of this is part of the standard yet.** Both are written down as drafts, [comics](../spec/drafts.md#d10-comics) and [following from Mastodon](../spec/drafts.md#d11-following-from-mastodon), and both are built. What is left needs a decision by the owner, or a try with real phones, real storage and real Mastodon servers.
 
 *Last updated: 31 December 2026.*
 
@@ -108,7 +108,7 @@ Independent artists: they own their work and can decide by themselves. Big publi
 
 Mastodon and the apps it talks to (together: the fediverse) use a language called ActivityPub. The standard [leaves it out](../spec/README.md#questions-this-standard-gets) because every author would need a running server, and that stays true. So **one shared service does it for everybody who wants it**, like the [club service](../clubs/README.md). The standard doesn't change, and anyone can run a bridge of their own.
 
-### How it would work
+### How it works
 
 1. The author switches it on in the desk. The desk writes that into the novel file, in `extensions`. Only the author can change that file, so nobody can put somebody else's novel on Mastodon.
 2. The novel gets an address, such as `@salt-lantern@bridge.example`. Anyone on Mastodon can follow it.
@@ -127,14 +127,15 @@ Mastodon and the apps it talks to (together: the fediverse) use a language calle
 
 ### Steps
 
-- [ ] The lasting address. A new one later means moving every follower
+- [ ] The lasting address. A new one later means losing every follower. The [name of the extension](../spec/drafts.md#d11-following-from-mastodon) still has the placeholder `openserial.example` in it too, so it changes at the same time (`EXTENSION` in `bridge/lib/bridge.mjs` and in `lib/bridge.js` of the desk)
 - [ ] Try the easy way first: a WordPress site with [its ActivityPub plugin](https://wordpress.org/plugins/activitypub/), beside [our plugin](next-steps.md#3-a-wordpress-plugin). It has followers and brings replies back as comments. If that works, those authors need no bridge
-- [ ] A small bridge for one test novel: its address can be found, followed and unfollowed, and a new chapter arrives
+- [x] [A small bridge](../bridge/README.md): a novel's address can be found, followed and unfollowed, and a new chapter arrives. Tried only with a pretend Mastodon so far, which [checks names and signatures](../interop/ui/bridge.test.mjs) the same way
 - [ ] Tried on real Mastodon, then on at least one other app
-- [ ] Sending to many servers without getting stuck on one that doesn't answer
-- [ ] Blocking servers and people, and a contact address for complaints
-- [ ] The switch in the desk
-- [ ] The answers to "Why not ActivityPub?" in the [spec](../spec/README.md#questions-this-standard-gets) and the [FAQ](faq.md) mention the bridge
+- [x] Sending to many servers without getting stuck on one that doesn't answer
+- [x] Blocking servers and people, and a contact address for complaints
+- [x] The switch in the desk, on the Publish page. It isn't shown until the desk has a bridge in its settings (`BRIDGE_URL`)
+- [ ] **To decide:** where it runs. It needs a server that is always on, or one that is woken every few minutes, and one file or a Postgres database
+- [x] The answers to "Why not ActivityPub?" in the [spec](../spec/README.md#questions-this-standard-gets) and the [FAQ](faq.md) mention the bridge
 
 **Done when** somebody on Mastodon follows a novel, sees Sunday's chapter in their timeline, and lands on it with one tap.
 
@@ -148,7 +149,7 @@ Mastodon and the apps it talks to (together: the fediverse) use a language calle
 
 | Question | Our leaning |
 |---|---|
-| The names of the new fields | `layout`, `page_direction`, `pictures`. `layout` and `pictures` are settled in the [draft](../spec/drafts.md#d10-comics) |
+| The names of the new fields | Settled in the drafts for [comics](../spec/drafts.md#d10-comics) and [the bridge](../spec/drafts.md#d11-following-from-mastodon). They become part of the standard once two programs, written separately, use them together |
 | Do apps say "novel" for a comic? | No: "comic". The word comes from `layout` |
 | Where does a transcript live? | Decided: in the chapter's picture list, so there is one file less |
 | Is a comic its own shelf in Discover? | Yes, once there are enough of them |
@@ -157,20 +158,33 @@ Mastodon and the apps it talks to (together: the fediverse) use a language calle
 
 ## Where to start when you pick this up
 
-Next is the **end-to-end test** in [step 1](#step-1-comics-that-scroll), the last box there besides the issue. `interop/tests/host.test.mjs` already publishes, sells and opens a locked chapter of text, so a comic can follow the same way. For the scrolling itself, `interop/ui/` drives real browsers. These are the places in the code:
+Everything that could be built without a decision is built. Next, in this order:
+
+1. [The lasting name and address](next-steps.md#1-a-lasting-name-and-web-address). The bridge can't start without it.
+2. A try on real phones: a long webtoon, and a manga read by people who read manga.
+3. The bridge on a real server, with one test novel, followed from a real Mastodon account.
+4. The storage for pictures, who pays for it, and who answers reports.
+
+These are the places in the code:
 
 | What | Where |
 |---|---|
 | How the reader draws a picture | `buildBlocks` in `app/js/text-view.js` (reader) |
 | A comic's pictures: loading, checking, no gaps | `app/js/picture-loader.js`, and `.strip` in `app/styles.css` (reader) |
 | Which pictures a chapter has, with their sizes and words | `tools/lib/pictures.js`, and its test cases in `tests/vectors/pictures.json` |
-| Turning pages, right to left too | `app/js/pager.js` (reader) |
+| Turning pages, right to left too | `app/js/comic-pager.js` for comics, `app/js/pager.js` for text (reader) |
+| Which pages face each other | `sheetsOf` in `tools/lib/pictures.js`, and its test cases in `tests/vectors/comic-pages.json` |
 | Pictures kept for offline | `keepPictures` in `app/js/service.js` (reader) |
 | A comic's chapter in the desk: adding, cutting, arranging, words | `public/comic.js` and `lib/strip.js` (desk) |
 | Writing the picture lists | `pictureList` in `lib/build.js` (desk) |
 | Removing hidden details from pictures | `lib/images.js` (desk) |
 | Pictures of locked chapters, and their list | `lockedList` in `host/lib/novels.mjs`, `personalLink` in `host/lib/host.mjs`, tests in `host/tests/comics.test.mjs` |
+| Pictures of a deleted chapter, kept for its buyers | `host/lib/kept-pictures.mjs` |
+| Pictures no chapter uses any more | `lib/unused.js` (desk) |
+| Big files in file storage | `provider/lib/store-bucket.js` |
 | Room for each account | `space` in `provider/lib/config.js` |
-| A shared service to copy the bridge's shape from | `clubs/` |
+| The bridge: what it decides, what it posts, how it signs | `bridge/lib/bridge.mjs`, `words.mjs` and `signatures.mjs` |
+| The switch for the bridge | `public/bridge.js` and `lib/bridge.js` (desk) |
+| Everything clicked through in a browser | `interop/ui/comics.test.mjs`, `web-desk.test.mjs` and `bridge.test.mjs` |
 
 For comics, [Readium's Divina](https://readium.org/webpub-manifest/profiles/divina) is worth reading first. It is an existing format for finished comics, manga and webtoons, and it already has words for scrolling and for reading direction.

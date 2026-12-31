@@ -9,6 +9,7 @@ Serial Reader (for readers) and the Writing desk (for authors) are two separate 
 | Knows the other through | `authorApp` (and `authorApps`) in `config.json` | `readerAppUrl` in `config.json` |
 | Set when hosting | `AUTHOR_APP_URL`, `AUTHOR_APPS` | `READER_APP_URL` |
 | Both use | `CLUBS_URL`: the [club service](../clubs/README.md) | `CLUBS_URL`, the same one |
+| Only the desk uses | | `BRIDGE_URL`: a [bridge to Mastodon](../bridge/README.md). None is set yet |
 
 ## The path of a chapter
 
@@ -29,6 +30,7 @@ Serial Reader (for readers) and the Writing desk (for authors) are two separate 
 | A private preview | desk → reader | `open-serial/preview-*` window messages carrying the download copy | [publishing §10](../spec/9-publishing.md#10-previews-a-novel-in-a-reader-app-before-its-online) |
 | "Open in Serial Reader" | desk → reader | A link: `<reader app>#/open?link=<novel address>` | The reader opens it like any pasted link |
 | Clubs | desk → club service → reader | The desk sends the novel's address, nothing else; the service reads the novel from the author's site; the reader fetches the club's catalog | [discovery §10](../spec/8-discovery.md#10-clubs-lists-anyone-can-start-and-join) |
+| Following from Mastodon | desk → bridge → other servers | The switch is in the novel file. The desk sends the novel's address, nothing else; the bridge posts titles, teasers, covers and links | [draft D11](../spec/drafts.md#d11-following-from-mastodon) |
 | "Start writing" | reader → desk | A link to `authorApp` | Only a link; nothing about the reader is sent |
 | Locked chapters | desk → the author's host | The `private/` folder, never with the public files | [core 13.1.4](../spec/1-core.md#131-hosting) |
 | Buying, comments, sales figures | reader ↔ host ↔ desk | The host's connect pages, comments and author API | [monetization](../spec/5-monetization.md), [community](../spec/4-community.md) |

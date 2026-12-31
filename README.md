@@ -69,6 +69,7 @@ It all comes from a place of love, and nothing else.
 | **Servers you can run** | [`host/`](host/README.md) | An author's own website that sells chapters and takes comments |
 | | [`provider/`](provider/README.md) | An account service: one sign-in for apps, a synced Library, a saved desk, publishing, reviews |
 | | [`clubs/`](clubs/README.md) | Lists of stories that anyone starts and shares with a code. The main one is behind Discover |
+| | [`bridge/`](bridge/README.md) | Lets people follow a novel from Mastodon, if its author switches that on. Not running in public yet |
 | **The website** | [`docs/`](docs/), [`site/`](site/) | The guides, and what turns them and the spec into pages |
 | **Everything together** | [`interop/`](interop/README.md) | Both apps and all the servers, clicked through by a script |
 
@@ -86,6 +87,7 @@ npm test                                         # every test
 node tools/validate.js examples                  # check novels in a folder
 node tools/check-address.js https://you.example/ # check one that is online
 npm run clubs                                    # a club service (clubs/README.md)
+npm run bridge                                   # a bridge to Mastodon (bridge/README.md)
 npm run host -- --config host.config.json        # an author host (host/README.md)
 OPENSERIAL_ISSUER=http://localhost:7200 OPENSERIAL_DEV_LOCALHOST=1 npm run provider   # an account service (provider/README.md)
 node site/build.mjs --serve                      # this website, at http://localhost:4173/open-serial/

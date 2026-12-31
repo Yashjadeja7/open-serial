@@ -5,11 +5,12 @@
   "description": "An open standard for web novels: spec, JSON Schemas, reference tools and test suite.",
   "license": "Apache-2.0 AND CC-BY-4.0",
   "scripts": {
-    "test": "node --test \"tests/*.test.js\" \"host/tests/*.test.mjs\" \"clubs/tests/*.test.js\"",
+    "test": "node --test \"tests/*.test.js\" \"host/tests/*.test.mjs\" \"clubs/tests/*.test.js\" \"bridge/tests/*.test.mjs\"",
     "test:host": "node --test \"host/tests/*.test.mjs\"",
     "host": "node host/server.mjs",
     "host:pack": "node host/pack.mjs",
     "clubs": "node clubs/server.mjs",
+    "bridge": "node bridge/server.mjs",
     "provider": "node provider/server.mjs",
     "validate": "node tools/validate.js examples",
     "examples": "node tools/serve-examples.js",

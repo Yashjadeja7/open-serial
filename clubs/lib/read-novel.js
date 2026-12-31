@@ -32,17 +32,18 @@ function clean(item) {
   return JSON.parse(JSON.stringify(out));
 }
 
-function novelReader({ allowLoopback = false, get = guardedGet } = {}) {
-  const ask = (address, maxBytes) => get(address, { maxBytes, timeoutMs: 7000, allowLoopback, accept: 'application/json, text/plain, */*', agent: 'OpenSerial-Clubs/1.0' });
+function novelReader({ allowLoopback = false, get = guardedGet, agent = 'OpenSerial-Clubs/1.0' } = {}) {
+  const ask = (address, maxBytes, headers) => get(address, { headers, maxBytes, timeoutMs: 7000, allowLoopback, accept: 'application/json, text/plain, */*', agent });
 
-  async function file(address, maxBytes) {
+  async function file(address, maxBytes, headers) {
     let res;
     try {
-      res = await ask(address, maxBytes);
+      res = await ask(address, maxBytes, headers);
     } catch (err) {
       throw new ClubError(422, 'not-reachable', /private network|only https|not a web address|passwords/.test(err.message) ? 'That isn’t a public web address.' : 'Nothing answered at that address yet. Are the files online?');
     }
     if (res.status === 410) throw new ClubError(422, 'gone', 'The author has taken this novel down.', { drop: true });
+    if (res.status === 304 && headers) return res;
     if (res.status !== 200) throw new ClubError(422, 'not-reachable', 'There’s no novel at that address yet. Are the files online?');
     return res;
   }
@@ -101,15 +102,18 @@ function novelReader({ allowLoopback = false, get = guardedGet } = {}) {
     }
   }
 
-  // Resolves to { address, id, key, print, item } or rejects with a ClubError in plain words.
-  async function read(given) {
+  // Resolves to { address, id, key, print, item, novel, archives, tag } or rejects with a ClubError in plain words.
+  // unless: the { etag, modified } of the last answer. Nothing new since then: { unchanged: true }.
+  async function read(given, { unless = null } = {}) {
     let address = webAddress(String(given || '').trim());
     if (!address || String(given).length > 2000) throw new ClubError(400, 'not-a-link', 'That isn’t a web address.');
     const u = new URL(address);
     u.hash = '';
     if (u.pathname.endsWith('/')) u.pathname += 'novel.json'; // the author's page was given
     address = u.href;
-    const res = await file(address, MAX_NOVEL);
+    const ask = unless && unless.etag ? { 'If-None-Match': unless.etag } : unless && unless.modified ? { 'If-Modified-Since': unless.modified } : undefined;
+    const res = await file(address, MAX_NOVEL, ask);
+    if (res.status === 304) return { unchanged: true };
     const novel = parse(res.body);
     if (!novel || !NOVEL_KINDS.has(novel.kind) || !Array.isArray(novel.entries) || typeof novel.title !== 'string') throw new ClubError(422, 'not-a-novel', 'There’s no novel at that address.');
     if (!/^1\./.test(novel.spec || '')) throw new ClubError(422, 'needs-update', 'This novel uses a newer version of the standard.');
@@ -136,7 +140,7 @@ function novelReader({ allowLoopback = false, get = guardedGet } = {}) {
     // The first chapter's own hash: the same text under another title or name is recognised by it.
     const first = [...archives.flatMap((a) => (Array.isArray(a.entries) ? a.entries : [])), ...stories].filter((e) => e && (e.type || 'chapter') === 'chapter' && e.access === 'free').sort((a, b) => a.number - b.number)[0];
     const print = first && typeof first.content_hash === 'string' ? first.content_hash.slice(0, 200) : null;
-    return { address, id: item.id || null, key, print, practice: key === exampleKey().publicKeyB64, item };
+    return { address, id: item.id || null, key, print, practice: key === exampleKey().publicKeyB64, item, novel, archives, tag: { etag: (res.headers || {}).etag || null, modified: (res.headers || {})['last-modified'] || null } };
   }
 
   return { read, find, handover };

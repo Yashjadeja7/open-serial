@@ -18,6 +18,7 @@ Ideas that are written down but **not part of Open Serial 1.0**, because no two 
 | D8 | [Moods and music](#d8-moods-and-music) | A suggested feeling, or a track, for a scene |
 | D9 | [A chapter's history](#d9-a-chapters-history) | Which text a corrected chapter had before |
 | D10 | [Comics](#d10-comics) | Pictures to scroll through without gaps or jumps, or pages to turn, sealed, and with their words written down |
+| D11 | [Following from Mastodon](#d11-following-from-mastodon) | A shared service posts new chapters there, so no author needs a server |
 
 ---
 
@@ -190,3 +191,37 @@ A chapter can already be nothing but pictures ([text §5](2-text.md#5-pictures))
 **Seals.** The sealed novel file holds the list's fingerprint, and the list holds those of the pictures. A novel that is sealed and has picture lists needs all of them. A picture that doesn't fit counts as changed ([permanence 4.9](6-permanence.md#4-signatures-and-key-pinning) first), and the app says so in its place instead of showing it. Mirrors and bundles include the lists.
 
 **Writing tools** cut long pictures into slices of at most 4096 px and 2 MB, measure them after turning them upright, and take each picture's description in the text from its transcript, so nobody has to write both. They never cut a page: one that is too big is made smaller.
+
+---
+
+## D11. Following from Mastodon
+
+Mastodon and the apps it talks to send messages between servers. Authors here don't need a server, so a **bridge** does it for them: one service that gives a novel an account there and posts when a chapter comes out. It is an extension ([V5](README.md#versions-and-extensions)): only a bridge has to know it.
+
+```json
+"extensions": {
+  "https://openserial.example/ext/bridge/1": { "service": "https://bridge.example/", "name": "salt-lantern" }
+}
+```
+
+- **`service`** is the bridge the author chose, and the only one that may use this. Another bridge that finds the novel leaves it alone.
+- **`name`** is what the novel is called there: `@salt-lantern@bridge.example`. Small letters, numbers and dashes, 2 to 30 of them, with no dash at either end.
+
+**The novel file is the permission.** A bridge gives a novel an account only while the novel file at its own address (`self`) says so. Anybody may tell a bridge to look, because that alone changes nothing. If the novel was sealed, a file with another author's seal, or with none, posts nothing until it fits again ([permanence §4](6-permanence.md#4-signatures-and-key-pinning)).
+
+**Telling the bridge.** `POST <service>novels` with `{ "novel": "<address of novel.json>" }`, the way an app asks a club ([discovery §4](8-discovery.md#4-announcing-a-novel)). It answers `{ "state": "on", "handle", "name", "page", "followers" }`, or an `error` with a `message` for people. Apps do this after publishing. In between, the bridge looks at the usual pace ([core 12.3](1-core.md#123-checking-for-updates)).
+
+**What a bridge posts:**
+- One short post for each new chapter or extra: its name, its `summary`, the cover and a [share link](3-readers.md#10-sharing). **Never a chapter's text, locked or free.** For a locked chapter it says so, and when it becomes free.
+- **Nothing old.** What came out before the switch isn't posted, and neither is an old chapter that is added to the file later. Many at the same moment become one post.
+- A chapter with a date in the future waits for that date.
+- Novels rated above `teen`, and novels and chapters with `warnings`, go behind the content warning of the other network. A novel without a `rating` isn't taken.
+- When a title or a warning is corrected, the post is too. When a chapter leaves the novel file, the post is deleted.
+
+**What ends it.** The extension is gone, or the novel is `unlisted`, `private` or `gone`: the bridge deletes the account and its posts, and asks every server that has them to do the same. A novel that can't be reached isn't gone ([core 12.3.3](1-core.md#123-checking-for-updates)). A move is followed ([core 13.2](1-core.md#132-moving)), and the account and its followers stay.
+
+**Writing tools** leave it off until the author says yes, and say first that a post which has reached other servers can be asked back, but that nobody can make them delete it. They don't write the extension into an `unlisted` novel.
+
+**What a bridge keeps about followers** is what it needs to send them posts, and only while they follow. It shows how many there are, never who. It says where to complain, and can block servers and people.
+
+[`bridge/`](../bridge/README.md) follows these rules. It hasn't been tried with a real Mastodon server yet.
