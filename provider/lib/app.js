@@ -34,7 +34,7 @@ const answersJson = (path) => API_PATH.test(path) || path.startsWith('/admin/') 
 function createProvider(cfg, { store, fetchFile = guardedGet, now = Date.now, log = () => {}, mail = makeMail(cfg), background = () => {} } = {}) {
   const ctx = {
     cfg, now, log,
-    store: store || openStore(cfg),
+    store: store || openStore(cfg, { log }),
     signer: makeSigner(cfg.secrets.signing_keys),
     box: makeBox(cfg.secrets.encryption_keys),
     secrets: { cookie: Buffer.from(String(cfg.secrets.cookie_secret), 'base64') },

@@ -208,15 +208,17 @@ function startFakeRedis({ token = 'test-token' } = {}) {
       }
       if (script === SCRIPTS.delBlobs) {
         const there = hash(keys[0]);
+        const out = [];
         for (const [n, v] of [...there]) {
           const [size, at] = v.split(' ');
-          if (argv.slice(2).includes(n) || (argv[0] !== '' && Number(at) >= Number(argv[0]))) continue;
+          if (argv.slice(3).includes(n) || (argv[0] !== '' && Number(at) >= Number(argv[0]))) continue;
           there.delete(n);
+          if ((str(argv[1] + n) || '').length <= Number(argv[2])) out.push(str(argv[1] + n));
           data.delete(argv[1] + n);
           commands.SET([keys[1], String(Number(str(keys[1])) - Number(size))]);
         }
         if (!there.size) commands.DEL([keys[0], keys[1]]);
-        return 1;
+        return out;
       }
       if (script === SCRIPTS.take) { const v = str(keys[0]); if (v !== null) data.delete(keys[0]); return v; }
       throw new Error('unknown script');
@@ -326,4 +328,26 @@ function unzip(zip) {
   return out;
 }
 
-module.exports = { openTestPostgres, author, raw, unzip, hashInList, hashInAddress, fileList, sendFile, ISSUER, APP, testConfig, clock, startProvider, Browser, field, signUp, pkce, authorizePath, signInApp, api, startFakeRedis };
+// Pretend file storage: PUT, GET and DELETE under one bucket, checking the signature's shape and the fingerprint.
+async function startFakeBucket() {
+  const objects = new Map();
+  const log = [];
+  const control = { fail: [] }; // answers to give first, like [503, 503]
+  const server = http.createServer(async (req, res) => {
+    const chunks = [];
+    for await (const c of req) chunks.push(c);
+    const body = Buffer.concat(chunks);
+    log.push(`${req.method} ${req.url}`);
+    const answer = (status, bytes = '') => { res.writeHead(status); res.end(bytes); };
+    if (control.fail.length) return answer(control.fail.shift(), '<Error><Code>SlowDown</Code></Error>');
+    if (!/^AWS4-HMAC-SHA256 Credential=key-id\/\d{8}\/auto\/s3\/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=[0-9a-f]{64}$/.test(req.headers.authorization || '')) return answer(403, '<Error><Code>AccessDenied</Code></Error>');
+    if (req.headers['x-amz-content-sha256'] !== crypto.createHash('sha256').update(body).digest('hex')) return answer(400, '<Error><Code>XAmzContentSHA256Mismatch</Code></Error>');
+    if (req.method === 'PUT') { objects.set(req.url, body); return answer(200); }
+    if (req.method === 'DELETE') { objects.delete(req.url); return answer(204); }
+    return objects.has(req.url) ? answer(200, objects.get(req.url)) : answer(404, '<Error><Code>NoSuchKey</Code></Error>');
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  return { objects, log, control, settings: { url: `http://127.0.0.1:${server.address().port}/comics`, key_id: 'key-id', secret: 'secret', region: 'auto' }, close: () => new Promise((r) => server.close(r)) };
+}
+
+module.exports = { openTestPostgres, author, raw, unzip, hashInList, hashInAddress, fileList, sendFile, ISSUER, APP, testConfig, clock, startProvider, Browser, field, signUp, pkce, authorizePath, signInApp, api, startFakeRedis, startFakeBucket };

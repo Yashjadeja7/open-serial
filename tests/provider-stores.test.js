@@ -10,9 +10,10 @@ const http = require('http');
 const { FileStore } = require('../provider/lib/store-file');
 const { RedisRestStore } = require('../provider/lib/store-redis');
 const { newSecrets, secretsAsEnv, loadConfig } = require('../provider/lib/config');
+const { withBucket, Bucket, signed } = require('../provider/lib/store-bucket');
 const { nodeHandler, webHandler, restorePath } = require('../provider/lib/serverless');
 const { neonQuery } = require('../provider/lib/store-sql');
-const { startFakeRedis, testConfig, openTestPostgres } = require('../provider/test-support');
+const { startFakeRedis, startFakeBucket, testConfig, openTestPostgres } = require('../provider/test-support');
 const { check } = require('../provider/lib/schema-check');
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'osp-store-'));
@@ -335,4 +336,77 @@ test('the Netlify and Vercel entry files load and export the handler', async () 
     restorePath(odd);
     assert.equal(odd.url.replace('%40', '@'), '/@rhea/a%23b%20c.md', 'file names keep their odd characters');
   }
+});
+
+// ---------- big files in file storage ----------
+
+test('file storage: requests are signed as Amazon\'s own example says', () => {
+  // The "GET Object" example of Signature Version 4 in the S3 documentation.
+  const h = signed({ method: 'GET', url: 'https://examplebucket.s3.amazonaws.com/test.txt', keyId: 'AKIAIOSFODNN7EXAMPLE', secret: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY', region: 'us-east-1', at: new Date('2013-05-24T00:00:00Z'), headers: { range: 'bytes=0-9' } });
+  assert.match(h.Authorization, /Signature=f0e8bdb87c964420e857bd35b5d6ed310bd44f0170aba48dd91039c6036bdb41$/);
+  assert.equal(h.host, undefined, 'the browser or Node sends that one itself');
+});
+
+test('file storage behind each store: the shared behaviour, and nothing left behind', async () => {
+  const redis = await startFakeRedis();
+  const bucket = await startFakeBucket();
+  const pg = await openTestPostgres();
+  const stores = { file: new FileStore(tmp()), redis: new RedisRestStore({ url: redis.url, token: redis.token }), postgres: pg.store };
+  try {
+    for (const [name, inner] of Object.entries(stores)) {
+      await sameBehaviour(withBucket(inner, new Bucket(bucket.settings), { minBytes: 1 }));
+      assert.ok(bucket.log.length > 10, name);
+      assert.equal(bucket.objects.size, 0, `${name}: everything that was removed is gone there too`);
+      bucket.log.length = 0;
+    }
+  } finally { await redis.close(); await bucket.close(); await stores.file.close(); await pg.close(); }
+});
+
+test('file storage: small files stay in the database, older big ones still open, and trouble never loses a file', async () => {
+  const bucket = await startFakeBucket();
+  const inner = new FileStore(tmp());
+  const errors = [];
+  const store = withBucket(inner, new Bucket({ ...bucket.settings, wait: 1 }), { log: (level, err) => errors.push(err.message) });
+  const opts = { at: 1000, max: 1e6 };
+  const put = (name, bytes) => store.putBlob('u', name, bytes, { ...opts, size: bytes.length });
+  const big = Buffer.alloc(50000, 7);
+  try {
+    await inner.putBlob('u', 'before', big, { ...opts, size: big.length });
+    assert.deepEqual(await store.getBlob('u', 'before'), big, 'saved before file storage was turned on');
+    await put('text', Buffer.from('A chapter.'));
+    assert.equal(bucket.objects.size, 0);
+    assert.equal(await put('page', big), 'new');
+    assert.equal(bucket.objects.size, 1);
+    assert.ok(![...bucket.objects.keys()].some((k) => k.includes('page') || k.includes('/u')), 'its name there says nothing');
+    assert.ok((await inner.getBlob('u', 'page')).length < 200);
+    assert.equal(await store.blobSpace('u'), 100010, 'counted at its real size');
+    const sent = bucket.log.length;
+    assert.equal(await put('page', big), 'kept');
+    assert.equal(bucket.log.length, sent, 'and not sent again');
+    assert.equal(await store.putBlob('u', 'huge', big, { at: 1, size: 1e6, max: 1e6 }), 'full');
+    assert.equal(bucket.log.length, sent);
+
+    bucket.control.fail = [503, 429];
+    assert.deepEqual(await store.getBlob('u', 'page'), big, 'busy twice, then fine');
+    bucket.control.fail = [500, 500, 500];
+    await assert.rejects(put('page-2', big), /file storage \(PUT\): status 500 SlowDown/);
+    assert.equal((await store.holdBlobs('u', ['page-2'], { at: 1, stale: 0 })).size, 0, 'not there, so the desk sends it again');
+    assert.equal(await put('page-2', big), 'new');
+
+    bucket.control.fail = [403];
+    await store.delBlobs('u', { before: 5000, keep: ['page-2', 'before'] });
+    assert.deepEqual([await store.getBlob('u', 'page'), errors.length], [null, 1], 'a removal that fails is only noted');
+    await store.delBlobs('u');
+    assert.equal(bucket.objects.size, 1, 'the one that failed');
+  } finally { await bucket.close(); await inner.close(); }
+});
+
+test('file storage: settings', () => {
+  const secrets = Object.fromEntries(secretsAsEnv(newSecrets()).split('\n').map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
+  const env = { ...secrets, OPENSERIAL_ISSUER: 'https://accounts.example.org', OPENSERIAL_DATA_DIR: tmp() };
+  assert.equal(loadConfig({ env }).bucket, null, 'off by default');
+  const on = { ...env, OPENSERIAL_BUCKET_URL: 'https://abc.r2.cloudflarestorage.com/comics', OPENSERIAL_BUCKET_KEY_ID: 'a', OPENSERIAL_BUCKET_SECRET: 'b' };
+  assert.deepEqual(loadConfig({ env: on }).bucket, { region: 'auto', url: on.OPENSERIAL_BUCKET_URL, key_id: 'a', secret: 'b' });
+  assert.throws(() => loadConfig({ env: { ...on, OPENSERIAL_BUCKET_SECRET: '' } }), /needs OPENSERIAL_BUCKET_KEY_ID and OPENSERIAL_BUCKET_SECRET/);
+  for (const url of ['http://abc.example/comics', 'https://abc.example/', 'comics', 'https://a:b@abc.example/comics']) assert.throws(() => loadConfig({ env: { ...on, OPENSERIAL_BUCKET_URL: url } }), /OPENSERIAL_BUCKET_URL/);
 });

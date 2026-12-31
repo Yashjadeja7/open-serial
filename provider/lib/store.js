@@ -21,15 +21,22 @@
 //   holdBlobs(owner, names, { at, stale })   Map of name -> size for those that are there; ones last held
 //                                       before `stale` are marked as held `at`, so delBlobs leaves them alone
 //   delBlobs(owner, { before, keep })   removes files last held before `before` that aren't in `keep`;
-//                                       with neither, everything the account has
+//                                       with neither, everything the account has. { small: n } answers with the
+//                                       bytes of the removed ones up to n long (store-bucket.js)
 //   blobSpace(owner)                    bytes in use
 //
 // Values are anything JSON can hold. ttl is in seconds.
 const { FileStore } = require('./store-file');
 const { RedisRestStore } = require('./store-redis');
 const { SqlStore, neonQuery } = require('./store-sql');
+const { withBucket, Bucket } = require('./store-bucket');
 
-function openStore(config, { fetch } = {}) {
+function openStore(config, { fetch, log } = {}) {
+  const store = openRecords(config, { fetch });
+  return config.bucket ? withBucket(store, new Bucket({ ...config.bucket, fetch }), { log }) : store;
+}
+
+function openRecords(config, { fetch }) {
   const s = config.store;
   if (s.type === 'redis') return new RedisRestStore({ url: s.url, token: s.token, prefix: s.prefix, fetch });
   if (s.type === 'postgres') return new SqlStore(neonQuery(s.url, { fetch }));

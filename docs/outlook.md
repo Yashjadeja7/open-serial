@@ -93,11 +93,12 @@ All of this is solved now, for both kinds of comic.
 
 A novel's texts are tiny. A comic isn't. WEBTOON lets authors upload [up to 20 MB at a time](https://webtoons-static.pstatic.net/creator101/en/pdf/Creators-Resource-Handbook-Updated.pdf). At that size, the 200 MB an account has today would hold 10 chapters.
 
-- [ ] Pictures in file storage instead of the account service's database. [Cloudflare R2](https://developers.cloudflare.com/r2/pricing/) is one choice: about $0.015 for each GB a month, and nothing for downloads. 100 chapters of 20 MB are 2 GB, about 3 cents a month
-- [ ] **Desk:** take out pictures that no chapter uses any more, and don't keep every picture in the browser's memory
+- [x] The account service can [keep big files in file storage](../provider/README.md) instead of its database. Off until it's set up, and tried only with pretend storage so far
+- [ ] **To decide:** which storage. [Cloudflare R2](https://developers.cloudflare.com/r2/pricing/) is one choice: about $0.015 for each GB a month, and nothing for downloads. 100 chapters of 20 MB are 2 GB, about 3 cents a month
+- [x] **Desk:** take out pictures that no chapter uses any more (novel details, *More options*), and don't keep every picture in the browser's memory. Publishing still needs them all at once for a moment, so a very big comic is better made in the desk on a computer
 - [x] **Host:** [keeps the pictures of a deleted chapter](../host/lib/kept-pictures.mjs) for those who bought it. Not yet where the records are in Redis: there it needs the same file storage
-- [ ] More room for comic authors, and a decision on who pays for it
-- [ ] Someone who answers reports about pictures. Stolen and forbidden pictures are a bigger risk than texts
+- [ ] **To decide:** more room for comic authors (one setting, `OPENSERIAL_SPACE_MB`), and who pays for it
+- [ ] **To decide:** who answers reports. The [form and the list](../provider/README.md#moderation) are there, and an author's address can be stopped. Stolen and forbidden pictures are a bigger risk than texts
 
 ### Who to win first
 
