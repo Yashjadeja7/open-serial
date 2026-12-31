@@ -66,7 +66,11 @@
     },
     "layout": {
       "$ref": "#/$defs/word",
-      "description": "A draft (spec/drafts.md D10). Known: strip (pictures to scroll through). Reserved: pages. Missing or unknown: a text, as always."
+      "description": "A draft (spec/drafts.md D10). Known: strip (pictures to scroll through), pages (pictures to turn). Missing or unknown: a text, as always."
+    },
+    "page_direction": {
+      "$ref": "#/$defs/word",
+      "description": "A draft (spec/drafts.md D10). Which way a comic's pages turn. Known: ltr, rtl. Missing or unknown: as the text runs."
     },
     "authors": {
       "type": "array",

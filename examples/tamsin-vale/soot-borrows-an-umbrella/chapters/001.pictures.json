@@ -1,0 +1,106 @@
+{
+  "spec": "1.0",
+  "kind": "pictures",
+  "items": [
+    {
+      "url": "001/01.webp",
+      "width": 800,
+      "height": 1200,
+      "transcript": [
+        {
+          "text": "Soot Borrows an Umbrella. A black cat sits in the rain above the roofs of a town, under a white umbrella."
+        }
+      ],
+      "hash": "sha256-Kspu1vXfFmTT3jT4tM/j98goMbeI619N2PzByTZm4go="
+    },
+    {
+      "url": "001/02.webp",
+      "width": 800,
+      "height": 1200,
+      "transcript": [
+        {
+          "text": "Soot, a black cat, waits under a porch and glares at the rain."
+        },
+        {
+          "who": "Soot",
+          "text": "Rain."
+        },
+        {
+          "text": "A shut umbrella leans beside a door."
+        },
+        {
+          "who": "Soot",
+          "text": "Nobody’s using it."
+        },
+        {
+          "text": "Fwump! It opens. Soot smiles."
+        }
+      ],
+      "hash": "sha256-Wdt16ZQbJNXcLW/aMjGPCIGNsPzeUDJ+1GgwC9C10VU="
+    },
+    {
+      "url": "001/03.webp",
+      "width": 800,
+      "height": 1200,
+      "transcript": [
+        {
+          "text": "Whoosh! The wind pulls at the umbrella. Soot holds on and leaves the ground."
+        },
+        {
+          "who": "Soot",
+          "text": "This was not the plan."
+        }
+      ],
+      "hash": "sha256-o3+6xnnbk1Ch48aT8iNwVyh7jzVNgUhFWbTe2IT4pTI="
+    },
+    {
+      "url": "001/04.webp",
+      "width": 1600,
+      "height": 1200,
+      "transcript": [
+        {
+          "text": "Soot hangs from the umbrella, high above the roofs of the whole town."
+        },
+        {
+          "who": "Soot",
+          "text": "Oh. The whole town is wet."
+        }
+      ],
+      "hash": "sha256-l4CZgAVRnUZQQECptvwXevMGiSnFEnIDvknJqqBtSK8="
+    },
+    {
+      "url": "001/05.webp",
+      "width": 800,
+      "height": 1200,
+      "transcript": [
+        {
+          "text": "A girl waits for the bus in the rain, without an umbrella. Soot looks at her."
+        },
+        {
+          "who": "Soot",
+          "text": "Hm."
+        },
+        {
+          "who": "Soot",
+          "text": "Here. It’s borrowed."
+        }
+      ],
+      "hash": "sha256-mrTS8f1vwKoklBww/w4FMVA14zOL/UFznxAo3TfF0aA="
+    },
+    {
+      "url": "001/06.webp",
+      "width": 800,
+      "height": 1200,
+      "transcript": [
+        {
+          "who": "The girl",
+          "text": "You’re a good thief."
+        },
+        {
+          "text": "Later, the umbrella leans beside its door again, with a note: “Thank you for the umbrella. Slightly wet. S.”"
+        }
+      ],
+      "hash": "sha256-qT0XkJP73Wa1LbEmMOif49tabuloo6/2dUCG+45coZE="
+    }
+  ]
+}

@@ -187,11 +187,11 @@ function copyExamples() {
   return dir;
 }
 
-test('validator: all examples pass and all four novels are verified', () => {
+test('validator: all examples pass and all five novels are verified', () => {
   const { results, verified } = validateFolder(EX, { now: '2026-11-29T00:00:00Z' });
   const errors = results.flatMap((r) => r.problems.filter((p) => p.level === 'error').map((p) => `${r.file}: ${p.message}`));
   assert.deepEqual(errors, []);
-  assert.equal(verified.length, 4);
+  assert.equal(verified.length, 5);
 });
 
 test('validator: missing chapter file, missing image, broken JSON', () => {

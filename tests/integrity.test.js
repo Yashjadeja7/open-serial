@@ -34,9 +34,9 @@ test('sign and verify: right key passes, changed bytes or wrong key fail', () =>
   assert.equal(verify(Buffer.from('x'), 'not-a-signature', k.publicKeyB64), false);
 });
 
-test('the example novel and the example comic are signed by their author', () => {
+test('the example novel and the example comics are signed by their author', () => {
   const { signed, results } = validateFolder(EX);
-  assert.deepEqual(signed.map((s) => s.novel).sort(), ['https://saltlantern.example/novel.json', 'https://tamsinvale.example/star-that-slipped/novel.json']);
+  assert.deepEqual(signed.map((s) => s.novel).sort(), ['https://saltlantern.example/novel.json', 'https://tamsinvale.example/soot-borrows-an-umbrella/novel.json', 'https://tamsinvale.example/star-that-slipped/novel.json']);
   assert.ok(!results.some((r) => r.problems.some((p) => p.level === 'error')));
 });
 
@@ -98,9 +98,10 @@ test('seal tool: an author with a new key seals their novels and they verify', (
     fs.appendFileSync(path.join(dir, 'the-salt-lantern/chapters/003-what-ilse-kept.md'), '\nA new last line.\n');
     seal(path.join(dir, 'the-salt-lantern/novel.json'), { key, keyId: 'k2026' });
     seal(path.join(dir, 'tamsin-vale/star-that-slipped/novel.json'), { key, keyId: 'k2026' });
+    seal(path.join(dir, 'tamsin-vale/soot-borrows-an-umbrella/novel.json'), { key, keyId: 'k2026' });
     const { results, signed } = validateFolder(dir);
     assert.deepEqual(results.flatMap((r) => r.problems.filter((p) => p.level === 'error').map((p) => p.message)), []);
-    assert.equal(signed.length, 2);
+    assert.equal(signed.length, 3);
   });
 });
 

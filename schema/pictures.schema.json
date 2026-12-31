@@ -21,6 +21,7 @@
           "width": { "type": "integer", "minimum": 1, "maximum": 65535, "description": "In pixels, as the picture is shown (after turning it upright)." },
           "height": { "type": "integer", "minimum": 1, "maximum": 65535 },
           "hash": { "$ref": "novel.schema.json#/$defs/hash", "description": "The fingerprint of the picture file. Not needed in a private copy." },
+          "page": { "$ref": "novel.schema.json#/$defs/word", "description": "In a comic with pages: the side it is on where two are shown. Known: left, right, center (alone). Missing or unknown: apps work it out." },
           "transcript": {
             "type": "array",
             "maxItems": 100,

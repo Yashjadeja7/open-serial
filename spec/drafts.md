@@ -17,7 +17,7 @@ Ideas that are written down but **not part of Open Serial 1.0**, because no two 
 | D7 | [Peer-to-peer links](#d7-peer-to-peer-links) | Copies that need no website |
 | D8 | [Moods and music](#d8-moods-and-music) | A suggested feeling, or a track, for a scene |
 | D9 | [A chapter's history](#d9-a-chapters-history) | Which text a corrected chapter had before |
-| D10 | [Comics](#d10-comics) | Pictures to scroll through without gaps or jumps, sealed, and with their words written down |
+| D10 | [Comics](#d10-comics) | Pictures to scroll through without gaps or jumps, or pages to turn, sealed, and with their words written down |
 
 ---
 
@@ -130,7 +130,7 @@ A price in coins names the wallet that issued them, because "10 coins" means not
 
 ## D10. Comics
 
-A chapter can already be nothing but pictures ([text §5](2-text.md#5-pictures)). A webtoon is one long drawing cut into slices, and three things are missing for it: apps leave gaps between pictures, the page jumps while they load, and no seal covers them. Example: [The Star That Slipped](../examples/tamsin-vale/star-that-slipped/).
+A chapter can already be nothing but pictures ([text §5](2-text.md#5-pictures)). A webtoon is one long drawing cut into slices, and three things are missing for it: apps leave gaps between pictures, the page jumps while they load, and no seal covers them. Examples: [The Star That Slipped](../examples/tamsin-vale/star-that-slipped/) scrolls, and [Soot Borrows an Umbrella](../examples/tamsin-vale/soot-borrows-an-umbrella/) has pages that turn from right to left.
 
 ```json
 { "kind": "novel", "layout": "strip",
@@ -139,7 +139,11 @@ A chapter can already be nothing but pictures ([text §5](2-text.md#5-pictures))
     "pictures": { "url": "chapters/001.pictures.json", "hash": "sha256-…", "size": 380308 } } ] }
 ```
 
-**`layout`**, on the novel: `strip` means pictures to scroll through. Missing or unknown: a text, as always. `pages` and `page_direction` are reserved for comics with pages to turn.
+**`layout`**, on the novel: `strip` means pictures to scroll through, like a webtoon. `pages` means pages to turn, like a manga; each picture is one page. Missing or unknown: a text, as always.
+
+**`page_direction`**, on the novel: which way the pages turn, `ltr` or `rtl`. Missing or unknown: the way the text runs.
+
+*Why not `direction`?* That one is about the text. English manga reads left to right, but its pages go right to left.
 
 *Why not a `kind` of its own?* Apps skip a file whose `kind` they don't know. This way, an app that has never heard of comics still shows every picture.
 
@@ -169,8 +173,20 @@ A chapter can already be nothing but pictures ([text §5](2-text.md#5-pictures))
 - Space is kept from `width` and `height` before a picture loads. If the real picture has another shape, the real one counts, and is never stretched.
 - With pictures turned off ([text 5.5](2-text.md#5-pictures)), the transcript stands in their place.
 
+**Apps that show pages:**
+- One picture fills the screen, whole, and in its own shape. Where the screen is wider than tall, two go side by side, with no gap between them.
+- **A drawing over two pages** is one picture, wider than tall. It is never split and never shares the screen.
+- **The first picture of a chapter is a cover** and stands alone. The others go two by two.
+- **`page`**, on a picture in the list, says otherwise: `left`, `right`, or `center` for alone. A chapter that starts with a pair gives its first picture the side where reading starts: `left` for `ltr`, `right` for `rtl`. *Example:* `{ "url": "001/01.webp", "width": 1200, "height": 1800, "page": "right" }`.
+- A picture of unknown size stands alone: it could be a wide one.
+- Text between pictures gets a place of its own.
+- Swipes, taps and arrow keys follow `page_direction`. The app's own buttons and the text don't.
+- Readers can zoom, and can choose one page at a time.
+
+[`tests/vectors/comic-pages.json`](../tests/vectors/comic-pages.json) has a case for each of these rules, and `sheetsOf` in [`tools/lib/pictures.js`](../tools/lib/pictures.js) follows them.
+
 **Locked chapters.** A transcript tells the story. So a public file MUST NOT have `pictures` on a locked entry, and never on an `upcoming` one. The reader's private copy has it, and the list and its pictures load from the private address like the text. A host that keeps a removed chapter for its owners ([monetization 6.9](5-monetization.md#6-private-copies)) keeps the list with it. No `hash` is needed there ([permanence 3.2](6-permanence.md#3-fingerprints-hashes)).
 
 **Seals.** The sealed novel file holds the list's fingerprint, and the list holds those of the pictures. A novel that is sealed and has picture lists needs all of them. A picture that doesn't fit counts as changed ([permanence 4.9](6-permanence.md#4-signatures-and-key-pinning) first), and the app says so in its place instead of showing it. Mirrors and bundles include the lists.
 
-**Writing tools** cut long pictures into slices of at most 4096 px and 2 MB, measure them after turning them upright, and take each picture's description in the text from its transcript, so nobody has to write both.
+**Writing tools** cut long pictures into slices of at most 4096 px and 2 MB, measure them after turning them upright, and take each picture's description in the text from its transcript, so nobody has to write both. They never cut a page: one that is too big is made smaller.

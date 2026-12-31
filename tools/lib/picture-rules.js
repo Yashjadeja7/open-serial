@@ -16,6 +16,7 @@ const some = (names) => `${names.slice(0, 3).join(', ')}${names.length > 3 ? ` a
 function checkPictures(novel, { archives = new Map(), texts = new Map(), lists = new Map(), bytesAt = () => null, base = novel.self, signed = false } = {}) {
   const out = [];
   if (novel.layout !== undefined && !LAYOUTS.includes(novel.layout)) out.push(problem('warning', 'W_UNKNOWN_VALUE', `layout: "${novel.layout}" is not a known value, so apps show the novel as a text`));
+  if (novel.page_direction !== undefined && !['ltr', 'rtl'].includes(novel.page_direction)) out.push(problem('warning', 'W_UNKNOWN_VALUE', `page_direction: "${novel.page_direction}" is not a known value, so apps turn the pages the way the text runs`));
   const all = novel.entries.map((e) => [e, base]);
   for (const [address, archive] of archives) for (const e of archive.entries) all.push([e, address]);
 
@@ -54,7 +55,8 @@ function checkPictures(novel, { archives = new Map(), texts = new Map(), lists =
       const bytes = bytesAt(i.address);
       size += bytes ? bytes.length : NaN;
       if (bytes && i.hash && hash(bytes) !== i.hash) out.push(problem('error', 'E_HASH_MISMATCH', `${name}: picture ${i.url} does not match its hash (changed or corrupted copy)`));
-      if (i.width > MAX_SIDE || i.height > MAX_SIDE || (bytes && bytes.length > MAX_BYTES)) out.push(problem('warning', 'W_PICTURE_SIZE', `${name}: ${i.url} is over ${MAX_SIDE} px or 2 MB, and some phones can't show it. Cut it into slices`));
+      if (i.width > MAX_SIDE || i.height > MAX_SIDE || (bytes && bytes.length > MAX_BYTES)) out.push(problem('warning', 'W_PICTURE_SIZE', `${name}: ${i.url} is over ${MAX_SIDE} px or 2 MB, and some phones can't show it. ${novel.layout === 'pages' ? 'Make it smaller' : 'Cut it into slices'}`));
+      if (i.page !== undefined && !['left', 'right', 'center'].includes(i.page)) out.push(problem('warning', 'W_UNKNOWN_VALUE', `${name}: page "${i.page}" of ${i.url} is not a known value, so apps work out its place`));
     }
     if (e.pictures.size !== undefined && !Number.isNaN(size) && size !== e.pictures.size) out.push(problem('warning', 'W_PICTURES_TOTAL', `${name}: its pictures are ${size} bytes together, not ${e.pictures.size}`));
     const bare = items.filter((i) => !i.hash).map((i) => i.url);

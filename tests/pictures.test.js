@@ -1,18 +1,19 @@
 'use strict';
-// Comics that scroll (a draft: spec/drafts.md D10): the picture list, its checks, and a seal that covers the pictures.
+// Comics (a draft: spec/drafts.md D10): the picture list, its checks, and a seal that covers the pictures.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { validate } = require('../tools/lib/schemas');
-const { picturesOf, wordsOf } = require('../tools/lib/pictures');
+const { picturesOf, wordsOf, pageDirection, sheetsOf } = require('../tools/lib/pictures');
 const { checkPictures } = require('../tools/lib/picture-rules');
 const { exampleKey } = require('../tools/lib/integrity');
 const { validateFolder } = require('../tools/validate');
 const { seal } = require('../tools/seal');
 const { EX, readJson, clone, codes } = require('./helpers');
 const vectors = require('./vectors/pictures.json');
+const pages = require('./vectors/comic-pages.json');
 
 const COMIC = 'tamsin-vale/star-that-slipped/';
 const LIST = 'chapters/001.pictures.json';
@@ -25,6 +26,33 @@ for (const c of vectors.cases) {
     assert.deepEqual(got.map(wordsOf), c.say);
   });
 }
+
+for (const c of pages.cases) test(`pages side by side: ${c.name}`, () => assert.deepEqual(sheetsOf(c.items, c.direction), c.expect));
+
+test('which way the pages turn', () => {
+  for (const c of pages.directions) assert.equal(pageDirection(c.novel), c.expect, JSON.stringify(c.novel));
+});
+
+test('the example with pages: English text, pages from right to left, one drawing over two pages', () => {
+  const at = 'tamsin-vale/soot-borrows-an-umbrella/';
+  const novel = readJson(at + 'novel.json');
+  assert.deepEqual([novel.layout, novel.language, novel.direction, pageDirection(novel)], ['pages', 'en', undefined, 'rtl']);
+  const text = fs.readFileSync(path.join(EX, at, 'chapters/001.md'), 'utf8');
+  const pictures = picturesOf(text, novel.self.replace('novel.json', 'chapters/001.md'), readJson(at + LIST), novel.self.replace('novel.json', LIST));
+  assert.deepEqual(sheetsOf(pictures, pageDirection(novel)), [[0], [1, 2], [3], [4, 5]]);
+  const { results, signed } = validateFolder(path.join(EX, 'tamsin-vale'), { now });
+  assert.deepEqual(results.find((r) => r.file === 'soot-borrows-an-umbrella/novel.json').problems, []);
+  assert.equal(signed.length, 2);
+});
+
+test('new words for the direction and for a page are warnings, not errors', () => {
+  const novel = { self: 'https://a.example/novel.json', layout: 'pages', page_direction: 'upwards', entries: [{ id: 'a', access: 'free', content: 'a.md', pictures: { url: 'a.pictures.json' } }] };
+  const list = { spec: '1.0', kind: 'pictures', items: [{ url: '1.webp', width: 800, height: 5000, page: 'middle', transcript: [] }] };
+  assert.deepEqual(validate(list, 'pictures'), []);
+  const said = checkPictures(novel, { texts: new Map([['https://a.example/a.md', '![A](1.webp)\n']]), lists: new Map([['https://a.example/a.pictures.json', { list, bytes: Buffer.from('x') }]]) });
+  assert.deepEqual(said.map((p) => p.code), ['W_UNKNOWN_VALUE', 'W_PICTURE_SIZE', 'W_UNKNOWN_VALUE']);
+  assert.match(said[1].message, /Make it smaller/);
+});
 
 // A copy of the author's folder, changed by a test, and what the validator says about the comic then.
 function changed(t, change, { reseal = false } = {}) {
@@ -42,7 +70,7 @@ function changed(t, change, { reseal = false } = {}) {
 test('the example comic has no errors, no warnings, and a seal that fits', (t) => {
   const { problems, signed } = changed(t, () => {});
   assert.deepEqual(problems, []);
-  assert.equal(signed.length, 1);
+  assert.equal(signed.length, 2);
 });
 
 test('the sizes in the example are the real ones, so nothing jumps', () => {
@@ -92,7 +120,7 @@ test('sealing again after an edit fills in every fingerprint, the size and a lat
     edit('novel.json', (n) => { delete n.entries[0].pictures.hash; delete n.entries[0].pictures.size; });
   }, { reseal: true });
   assert.deepEqual(problems, []);
-  assert.equal(signed.length, 1);
+  assert.equal(signed.length, 2);
   const after = JSON.parse(fs.readFileSync(at('novel.json'), 'utf8'));
   assert.ok(Date.parse(after.updated) > Date.parse(before.updated));
   assert.notEqual(after.entries[0].pictures.size, before.entries[0].pictures.size);
