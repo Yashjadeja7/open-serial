@@ -26,7 +26,7 @@ Chapters, volumes, release dates, following, clubs, prices and personal links do
 
 ### What was missing
 
-All but the one about `direction` are solved for comics that scroll.
+All of this is solved now, for both kinds of comic.
 
 | Before | Why it hurts a comic |
 |---|---|
@@ -73,16 +73,19 @@ All but the one about `direction` are solved for comics that scroll.
 - [x] **Desk:** "Start a comic". Drop many pictures at once, sort them by file name, move them by dragging
 - [x] **Desk:** cut long pictures into slices of at most 4096 px and 2 MB, and write sizes, fingerprints and the transcript file
 - [x] **Host:** the picture list of a locked chapter goes only to its buyers, like its text. The account service has no part in this: it only keeps public files and doesn't sell chapters
-- [ ] An end-to-end test: made in the desk, read in the reader, one locked chapter included
+- [x] [An end-to-end test](../interop/ui/comics.test.mjs): made in the desk, read in the reader, one locked chapter included
 
 **Done when** a chapter with 60 slices, made in the desk, scrolls on an ordinary phone without a gap or a jump, and an older app still opens it.
 
 ### Step 2: Comics with pages
 
-- [ ] `page_direction`, with taps and swipes that follow it
-- [ ] One page on a phone, two side by side on a wide screen. A cover stands alone, and a drawing over two pages is never split
-- [ ] Zoom with two fingers and by double tap
-- [ ] **Desk:** import a comic from a ZIP or CBZ file
+- [x] The [draft](../spec/drafts.md#d10-comics): `page_direction`, and which pages face each other. Test cases, and [a small example manga](../examples/tamsin-vale/soot-borrows-an-umbrella/)
+- [x] **Reader:** taps, swipes and arrow keys follow `page_direction`
+- [x] **Reader:** one page on a phone, two side by side on a wide screen. A cover stands alone, and a drawing over two pages is never split
+- [x] **Reader:** zoom with two fingers and by double tap
+- [x] **Desk:** import a comic from a ZIP or CBZ file, and see which pages face each other
+- [x] [An end-to-end test](../interop/ui/comics.test.mjs), one locked chapter included
+- [ ] A try on real phones, by people who read manga
 
 **Done when** an English manga reads right to left, with its text and the app's buttons still left to right.
 
