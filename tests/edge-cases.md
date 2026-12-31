@@ -369,6 +369,26 @@ Cross-app checks (the author app publishes, the reader app reads) are in [`inter
 | Locked seal handed over as another author's | Doesn't open | publishing 8.2, 8.5 | publishing |
 | Desk or publish address on another site than the sign-in | Error | readers 6.2 | new-fields `E_PROVIDER_ORIGIN` |
 
+## Comics (a draft)
+
+[Drafts D10](../spec/drafts.md#d10-comics). "Vectors" here is [`pictures.json`](vectors/pictures.json).
+
+| Case | What should happen | Rule | Tested by |
+|---|---|---|---|
+| An app that knows nothing about comics opens one | It's a novel with pictures in it | drafts D10 | pictures (same file without the new fields) |
+| `layout` from a later version | Shown as a text; warning | drafts D10 | pictures `W_UNKNOWN_VALUE` |
+| Picture list missing, broken or not loaded yet | The chapter opens, without known sizes | drafts D10 | Vectors |
+| Picture in the text but not in the list; only in the list | Shown as today; not shown. Warnings | drafts D10 | Vectors, pictures `W_PICTURE_UNLISTED`, `W_PICTURE_UNUSED` |
+| The list is in another folder than the text | Each link counts from its own file, and full addresses are compared | core 1.4 | Vectors |
+| Picture from another host, also when the list has it | Plain text | text 5.3 | Vectors |
+| Nothing is said in a picture / nobody wrote it down | Read-aloud skips it / says the description | drafts D10 | Vectors, pictures `W_NO_TRANSCRIPT` |
+| Somebody swaps one picture of a sealed comic, or changes a line of the transcript | Error | drafts D10 | pictures `E_HASH_MISMATCH` |
+| Sealed comic whose list or picture has no fingerprint | Error | drafts D10 | pictures `E_SIGNED_NO_HASH` |
+| Picture list on a locked or planned chapter in the public file | Error: the transcript tells the story | drafts D10 | pictures (schemas) |
+| Picture list on another host; a picture listed twice | Error | drafts D10 | pictures `E_PICTURES_ORIGIN`, `E_DUP_PICTURE` |
+| Uncut webtoon, 800 × 20,000 px | Warning: some phones can't show it | text 5.4 | pictures `W_PICTURE_SIZE` |
+| Comic without a picture list; wrong `size` | Warning | drafts D10 | pictures `W_NO_PICTURE_LIST`, `W_PICTURES_TOTAL` |
+
 ## A live address
 
 `node tools/check-address.js https://…` looks at a novel the way a web app does. All rows are tested in `check-address`.

@@ -77,7 +77,7 @@ Apart from these, a website can have a server that sells chapters, takes comment
 | Comments, reviews, replies, popularity | [`comments`](../schema/comments.schema.json), [`reviews`](../schema/reviews.schema.json), [`review-replies`](../schema/review-replies.schema.json), [`stats`](../schema/stats.schema.json) |
 | An author's numbers | [`analytics`](../schema/analytics.schema.json) |
 | An author's account | [`desk`](../schema/desk.schema.json), [`site`](../schema/site.schema.json), [`publish-status`](../schema/publish-status.schema.json), [`locked-key`](../schema/locked-key.schema.json) |
-| [Drafts](drafts.md) | [`signals`](../schema/signals.schema.json), [`comment-counts`](../schema/comment-counts.schema.json) |
+| [Drafts](drafts.md) | [`signals`](../schema/signals.schema.json), [`comment-counts`](../schema/comment-counts.schema.json), [`pictures`](../schema/pictures.schema.json) |
 
 The schemas' `$id` addresses (`https://openserial.example/…`) are names, not pages: load them from the [`schema/`](../schema/) folder and keep them together.
 

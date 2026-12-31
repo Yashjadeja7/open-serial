@@ -63,7 +63,7 @@ It all comes from a place of love, and nothing else.
 |---|---|---|
 | **The standard** | [`spec/`](spec/README.md) | The rules |
 | | [`schema/`](schema/) | The same rules in a form programs can check, one file for each kind |
-| | [`examples/`](examples/) | The [smallest novel](examples/smallest/), a complete one with everything in it, an author with three novels, a Library, and more |
+| | [`examples/`](examples/) | The [smallest novel](examples/smallest/), a complete one with everything in it, an author with three novels and a [comic](examples/tamsin-vale/star-that-slipped/), a Library, and more |
 | | [`tools/`](tools/) | Two checkers (a folder, and a live address), the sealing tool, and [code to use or to read](tools/lib/) |
 | | [`tests/`](tests/) | [Test cases for apps in any language](tests/vectors/), and the tests |
 | **Servers you can run** | [`host/`](host/README.md) | An author's own website that sells chapters and takes comments |

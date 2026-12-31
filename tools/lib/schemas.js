@@ -30,6 +30,7 @@ const KIND_TO_FILE = {
   site: 'site.schema.json',
   'publish-status': 'publish-status.schema.json', // an answer without its own "kind": name it when validating
   'locked-key': 'locked-key.schema.json',
+  pictures: 'pictures.schema.json', // a draft (drafts D10)
 };
 
 let cache;
@@ -71,6 +72,7 @@ function plainWords(data) {
     if (e.type !== 'notice' && e.number === undefined) out.push(`${where} has no "number": its place in the story, like 1`);
     if (e.access === 'free' && e.content === undefined) out.push(`${where} is free but has no "content": the link to its text`);
     if (e.access === 'locked' && e.content !== undefined) out.push(`${where} is locked, so this public file must not link to its text: remove "content"`);
+    if (e.access === 'locked' && e.pictures !== undefined) out.push(`${where} is locked, so this public file must not link to its picture list, which tells the story: remove "pictures"`);
   }
   return out;
 }

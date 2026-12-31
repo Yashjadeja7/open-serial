@@ -10,6 +10,7 @@ const path = require('path');
 const { validate, isSerialKind, KINDS } = require('./lib/schemas');
 const rules = require('./lib/rules');
 const { fieldProblems } = require('./lib/fields');
+const { checkPictures } = require('./lib/picture-rules');
 const { hash, verifySignatureFile } = require('./lib/integrity');
 const { isRelativeLink } = require('./lib/serial-markdown');
 
@@ -69,6 +70,7 @@ function validateFolder(root, { now } = {}) {
     if (isSerialKind(data.kind) && valid) {
       const archives = new Map();
       const texts = new Map();
+      const lists = new Map(); // picture lists (drafts D10)
       const base = baseOf(file, data);
       const missingFiles = [];
       for (const a of data.archives || []) {
@@ -83,10 +85,20 @@ function validateFolder(root, { now } = {}) {
       }
       const entryBases = [...data.entries.map((e) => [e, base])];
       for (const [url, arch] of archives) for (const e of arch.entries) entryBases.push([e, url]);
+      const onDisk = (url) => url && (url.startsWith('https://local.invalid/') ? path.join(root, url.slice(22)) : localFile(url));
+      const bytesAt = (url) => { const p = onDisk(url); return p && fs.existsSync(p) ? fs.readFileSync(p) : null; };
       for (const [e, b] of entryBases) {
+        if (e.pictures) {
+          const url = rules.resolveUrl(e.pictures.url, b);
+          const p = onDisk(url);
+          const list = p && readJson(p);
+          if (p && !fs.existsSync(p)) missingFiles.push(e.pictures.url);
+          // A list with mistakes in it is reported as a file of its own.
+          else if (list && !validate(list, 'pictures').length) lists.set(url, { list, bytes: fs.readFileSync(p) });
+        }
         if (!e.content) continue;
         const url = rules.resolveUrl(e.content, b);
-        const p = url && (url.startsWith('https://local.invalid/') ? path.join(root, url.slice(22)) : localFile(url));
+        const p = onDisk(url);
         if (!p) continue;
         const text = readText(p);
         if (text === null) missingFiles.push(e.content);
@@ -100,7 +112,7 @@ function validateFolder(root, { now } = {}) {
         }
       }
       const res = rules.checkNovel(data, { archives, texts, now, requireArchives: false, signed: fs.existsSync(file + '.sig') });
-      problems.push(...res.problems);
+      problems.push(...res.problems, ...checkPictures(data, { archives, texts, lists, bytesAt, base, signed: fs.existsSync(file + '.sig') }));
       for (const f of missingFiles) problems.push({ level: 'error', code: 'E_MISSING_FILE', message: `Linked file not found: ${f}` });
       if (data.glossary) {
         const g = readJson(toLocal(data.glossary, file, data) || '');

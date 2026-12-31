@@ -2,9 +2,9 @@
 
 Two bigger things we want to do next to the [next steps](next-steps.md), without holding them up: **comics** (manga, webtoons, web comics) and **following novels from Mastodon** and the other apps it talks to. This page is the plan, written so that anyone can pick it up later without asking.
 
-**Nothing on this page works yet, and none of it is part of the standard.** The field names are suggestions.
+**No app shows a comic as one yet, and none of this is part of the standard.** The format for comics that scroll is written down as a [draft](../spec/drafts.md#d10-comics). The other field names are suggestions.
 
-*Last updated: 29 December 2026.*
+*Last updated: 31 December 2026.*
 
 ## The plan in short
 
@@ -64,12 +64,13 @@ Chapters, volumes, release dates, following, clubs, prices and personal links do
 ### Step 1: Comics that scroll
 
 - [ ] An issue that says what goes wrong today, as [contributing](../CONTRIBUTING.md) asks
-- [ ] A draft in [`spec/drafts.md`](../spec/drafts.md): `layout`, `pictures`, the transcript. Schemas, test cases and one small example comic that we have the rights to
+- [x] A draft in [`spec/drafts.md`](../spec/drafts.md#d10-comics): `layout`, `pictures`, the transcript. Schemas, test cases and [one small example comic](../examples/tamsin-vale/star-that-slipped/) that we have the rights to
 - [ ] **Reader:** pictures edge to edge without gaps, space kept from the known sizes, the next few loaded early, the saved place right after coming back
 - [ ] **Reader:** saved for offline as real picture files, with the size shown before saving a whole comic
 - [ ] **Reader:** hide what is meant for text (letters, line spacing) in a comic
 - [ ] **Desk:** "Start a comic". Drop many pictures at once, sort them by file name, move them by dragging
 - [ ] **Desk:** cut long pictures into slices of at most 4096 px and 2 MB, and write sizes, fingerprints and the transcript file
+- [ ] **Host and account service:** the picture list of a locked chapter goes only to its buyers, like its text
 - [ ] An end-to-end test: made in the desk, read in the reader, one locked chapter included
 
 **Done when** a chapter with 60 slices, made in the desk, scrolls on an ordinary phone without a gap or a jump, and an older app still opens it.
@@ -139,21 +140,22 @@ Mastodon and the apps it talks to (together: the fediverse) use a language calle
 
 | Question | Our leaning |
 |---|---|
-| The names of the new fields | `layout`, `page_direction`, `pictures`. Settle them in the draft, before anyone uses them |
+| The names of the new fields | `layout`, `page_direction`, `pictures`. `layout` and `pictures` are settled in the [draft](../spec/drafts.md#d10-comics) |
 | Do apps say "novel" for a comic? | No: "comic". The word comes from `layout` |
-| Where does a transcript live? | In the chapter's picture list, so there is one file less |
+| Where does a transcript live? | Decided: in the chapter's picture list, so there is one file less |
 | Is a comic its own shelf in Discover? | Yes, once there are enough of them |
 | Who runs the bridge, and who answers complaints? | Whoever runs the account service |
 | Who pays for storage? | Open. Free up to a limit, then the author, is the simplest |
 
 ## Where to start when you pick this up
 
-Start with [step 1](#step-1-comics-that-scroll) and one example comic, by hand, without the desk. These are the places in the code:
+Next is the **reader** in [step 1](#step-1-comics-that-scroll), with the [example comic](../examples/tamsin-vale/star-that-slipped/), without the desk. These are the places in the code:
 
 | What | Where |
 |---|---|
 | How the reader draws a picture | `buildBlocks` in `app/js/text-view.js` (reader) |
 | Gaps and the height limit | `.chapter-text img` in `app/styles.css`, in two places (reader) |
+| Which pictures a chapter has, with their sizes and words | `tools/lib/pictures.js`, and its test cases in `tests/vectors/pictures.json` |
 | Turning pages, right to left too | `app/js/pager.js` (reader) |
 | Pictures kept for offline | `app/js/pictures.js` (reader) |
 | Adding a picture to a chapter | `pickPicture` in `public/editor.js` (desk) |

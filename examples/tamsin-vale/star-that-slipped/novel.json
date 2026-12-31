@@ -1,0 +1,52 @@
+{
+  "spec": "1.0",
+  "kind": "novel",
+  "id": "urn:uuid:3f1d8a52-6b7e-4c19-9d04-a1c2e5f7b803",
+  "self": "https://tamsinvale.example/star-that-slipped/novel.json",
+  "page": "https://tamsinvale.example/star-that-slipped/",
+  "title": "The Star That Slipped",
+  "summary": "Pim was told not to lean over the edge of the sky. A short comic to scroll through, from the moon to the bottom of a lake.",
+  "language": "en",
+  "layout": "strip",
+  "authors": [
+    {
+      "name": "Tamsin Vale",
+      "profile": "https://tamsinvale.example/author.json"
+    }
+  ],
+  "cover": "cover.svg",
+  "cover_alt": "A frightened yellow star falls from a night sky. Above it, the moon frowns under a purple nightcap.",
+  "tags": [
+    "comic",
+    "fantasy",
+    "funny"
+  ],
+  "status": "ongoing",
+  "rating": "all",
+  "rights": "© 2026 Tamsin Vale. Licensed CC BY 4.0 as an example for the Open Serial project.",
+  "license": {
+    "id": "CC-BY-4.0"
+  },
+  "made": {
+    "text": "ai",
+    "cover": "ai",
+    "note": "An example, drawn with code for the Open Serial project."
+  },
+  "updated": "2026-12-31T13:08:10Z",
+  "entries": [
+    {
+      "id": "the-edge",
+      "number": 1,
+      "title": "The Edge",
+      "published": "2026-11-28T12:00:00Z",
+      "access": "free",
+      "content": "chapters/001.md",
+      "pictures": {
+        "url": "chapters/001.pictures.json",
+        "hash": "sha256-+LLtUTwCt0J55Pqea9d2geH1H2V/DO2fLlJCRPPudrQ=",
+        "size": 380308
+      },
+      "content_hash": "sha256-IcbwlcZmzhVis1cGkXirybbfG/miFschbdUtQ0fqil4="
+    }
+  ]
+}

@@ -17,6 +17,7 @@ Ideas that are written down but **not part of Open Serial 1.0**, because no two 
 | D7 | [Peer-to-peer links](#d7-peer-to-peer-links) | Copies that need no website |
 | D8 | [Moods and music](#d8-moods-and-music) | A suggested feeling, or a track, for a scene |
 | D9 | [A chapter's history](#d9-a-chapters-history) | Which text a corrected chapter had before |
+| D10 | [Comics](#d10-comics) | Pictures to scroll through without gaps or jumps, sealed, and with their words written down |
 
 ---
 
@@ -124,3 +125,52 @@ A price in coins names the wallet that issued them, because "10 coins" means not
 ## D9. A chapter's history
 
 `revision.previous_hash` is the fingerprint of the text a chapter had before its last edit. Together with a seal it says that the old and the new version come from the same author, so nobody can pass an old text off as the current one, or the other way round. It holds one step back, not the whole history.
+
+---
+
+## D10. Comics
+
+A chapter can already be nothing but pictures ([text §5](2-text.md#5-pictures)). A webtoon is one long drawing cut into slices, and three things are missing for it: apps leave gaps between pictures, the page jumps while they load, and no seal covers them. Example: [The Star That Slipped](../examples/tamsin-vale/star-that-slipped/).
+
+```json
+{ "kind": "novel", "layout": "strip",
+  "entries": [ { "id": "the-edge", "number": 1, "title": "The Edge", "access": "free", "published": "…",
+    "content": "chapters/001.md", "content_hash": "sha256-…",
+    "pictures": { "url": "chapters/001.pictures.json", "hash": "sha256-…", "size": 380308 } } ] }
+```
+
+**`layout`**, on the novel: `strip` means pictures to scroll through. Missing or unknown: a text, as always. `pages` and `page_direction` are reserved for comics with pages to turn.
+
+*Why not a `kind` of its own?* Apps skip a file whose `kind` they don't know. This way, an app that has never heard of comics still shows every picture.
+
+**`pictures`**, on an entry, names the chapter's **picture list**, on the same host ([schema](../schema/pictures.schema.json)). `size` is all its pictures together, in bytes, so an app can say what a download takes.
+
+```json
+{ "spec": "1.0", "kind": "pictures",
+  "items": [
+    { "url": "001/03.webp", "width": 800, "height": 1280, "hash": "sha256-…",
+      "transcript": [ { "who": "Pim", "text": "Sorry! Sorry!" }, { "text": "Three geese fly by." } ] },
+    { "url": "001/04.webp", "width": 800, "height": 1280, "hash": "sha256-…", "transcript": [] }
+  ] }
+```
+
+*Why a file of its own?* Every app downloads the novel file to look for news. 200 chapters of 60 pictures would be 12,000 more lines in it.
+
+**The text still decides.** The chapter's text has every picture on a line of its own, and says which ones are shown and in which order. The list only adds to it, and each picture is in it once. An app finds a picture's place in the list by its full address ([core 1.4.1](1-core.md#1-shared-rules-for-every-file)). One that isn't in the list is shown like any picture today. One that is only in the list isn't shown. If the list doesn't load, the chapter opens without it.
+
+**`transcript`** is what is said and what happens, in reading order and in the novel's language. One text serves blind readers, read-aloud, search and translation.
+- `who` says it. Without `who`, it's a sound, a caption, or what the picture shows.
+- A speech bubble that runs across a cut belongs to the picture it starts in.
+- An empty list means that there is nothing to say: apps read nothing aloud there. Missing means that nobody has written it, and apps use the picture's description.
+- It's plain text. Nothing in it is a style.
+
+**Apps that show a strip:**
+- Pictures fill the width of the reading column and touch each other: no gap, no frame, no round corners, no limit to their height. Text between them is shown as text.
+- Space is kept from `width` and `height` before a picture loads. If the real picture has another shape, the real one counts, and is never stretched.
+- With pictures turned off ([text 5.5](2-text.md#5-pictures)), the transcript stands in their place.
+
+**Locked chapters.** A transcript tells the story. So a public file MUST NOT have `pictures` on a locked entry, and never on an `upcoming` one. The reader's private copy has it, and the list and its pictures load from the private address like the text. No `hash` is needed there ([permanence 3.2](6-permanence.md#3-fingerprints-hashes)).
+
+**Seals.** The sealed novel file holds the list's fingerprint, and the list holds those of the pictures. A novel that is sealed and has picture lists needs all of them. A picture that doesn't fit counts as changed ([permanence 4.9](6-permanence.md#4-signatures-and-key-pinning) first), and the app says so in its place instead of showing it. Mirrors and bundles include the lists.
+
+**Writing tools** cut long pictures into slices of at most 4096 px and 2 MB, measure them after turning them upright, and take each picture's description in the text from its transcript, so nobody has to write both.

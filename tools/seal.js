@@ -24,10 +24,33 @@ const { hash, sign, verify, exampleKey, keyFromSeed, readSeed } = require('./lib
 const now = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z');
 const isLocal = (link) => link && !/^[a-z][a-z0-9+.-]*:/i.test(link) && !link.startsWith('//');
 
+// A chapter's picture list (drafts D10): fill in the fingerprint of every picture, then of the list itself.
+function hashPictures(pictures, fileDir) {
+  const listPath = path.join(fileDir, pictures.url);
+  if (!isLocal(pictures.url) || !fs.existsSync(listPath)) return false;
+  const before = fs.readFileSync(listPath);
+  const list = JSON.parse(before);
+  let size = 0;
+  for (const item of list.items) {
+    const p = path.join(path.dirname(listPath), item.url);
+    if (!isLocal(item.url) || !fs.existsSync(p)) { size = NaN; continue; }
+    const bytes = fs.readFileSync(p);
+    item.hash = hash(bytes);
+    size += bytes.length;
+  }
+  const bytes = Buffer.from(JSON.stringify(list, null, 2) + '\n');
+  if (!bytes.equals(before)) fs.writeFileSync(listPath, bytes);
+  const next = { ...pictures, hash: hash(bytes), ...(size ? { size } : {}) };
+  if (JSON.stringify(next) === JSON.stringify(pictures)) return false;
+  Object.assign(pictures, next);
+  return true;
+}
+
 // Fill content_hash for entries whose text file is local. Links are relative to the file that lists them.
 function hashEntries(entries, fileDir) {
   let changed = false;
   for (const e of entries) {
+    if (e.pictures && hashPictures(e.pictures, fileDir)) changed = true;
     if (!isLocal(e.content)) continue;
     const p = path.join(fileDir, e.content);
     if (!fs.existsSync(p)) continue;
