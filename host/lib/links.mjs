@@ -27,7 +27,7 @@
 //   kept:<novel key>                  { entries: { <entry id>: { entry, hash, kept, pictures? } } }
 //   ktext:<novel key>:<entry id>      { hash, text, list? }
 // A comic's picture list is kept with the text: `pictures` is { size } then, and `list` the list itself. The picture
-// files are not kept: they open for as long as the private folder has them.
+// files are kept beside the records (kept-pictures.mjs).
 import { randomSecret, sha256, seal, unseal, newRecoveryCode, normalizeRecoveryCode, hmac } from './secure.mjs';
 import { accessibleEntries, supporterLevel, waitNext, grantActive, ownsEntries, recordedEntries } from './access.mjs';
 import { iso } from './durations.mjs';
@@ -54,7 +54,8 @@ const addUnique = (list, items) => {
 };
 
 export class Links {
-  constructor({ store, now, hostSecret }) {
+  constructor({ store, now, hostSecret, pictures = null }) {
+    this.pictures = pictures; // copies of the pictures in chapters somebody owns (kept-pictures.mjs)
     this.store = store;
     this.now = now;
     this.hostSecret = hostSecret;
@@ -324,6 +325,7 @@ export class Links {
       const text = e && e.access === 'locked' ? catalog.lockedTextInfo(novel, id) : null;
       if (!text) continue;
       const l = catalog.lockedList(novel, id);
+      this.keepPictures(novel, id, text, l, catalog);
       const t = l ? { text: text.text, hash: `${text.hash}+${l.hash}`, list: l.list, pictures: { size: l.size } } : text;
       const entry = keptEntry(e);
       const sig = `${t.hash}:${sha256(JSON.stringify(entry))}`;
@@ -351,6 +353,16 @@ export class Links {
     if (!catalog || !grants.some(ownsEntries)) return;
     const access = accessibleEntries(novel, grants, this.now());
     await this.keepOwned(novel, [...access].filter(([, a]) => a.owned).map(([id]) => id), catalog);
+  }
+
+  keepPictures(novel, id, text, list, catalog) {
+    const urls = this.pictures && this.pictures.dir ? catalog.lockedPictures(novel, id) : null;
+    if (!urls || !urls.size) return;
+    this.pictures.keep(novelKey(novel.self), id, { from: novel.settings.pictures, urls, version: list ? `${text.hash}+${list.hash}+${list.size}` : text.hash });
+  }
+
+  keptPicture(novel, entryId, url) {
+    return this.pictures ? this.pictures.find(novelKey(novel.self), entryId, url) : null;
   }
 
   // Owned entries the public copy no longer lists, that the host kept: Map(id -> access, with the

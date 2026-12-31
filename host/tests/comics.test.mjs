@@ -157,3 +157,49 @@ test('a packed host takes the lists along, in its private folder only', () => {
   assert.ok(fs.existsSync(path.join(dest, 'private', 'texts', 'c2.pictures.json')));
   assert.ok(!fs.readdirSync(path.join(dest, 'site'), { recursive: true }).some((f) => String(f).includes('.pictures.json')));
 });
+
+test('the drawings of a deleted chapter stay with those who bought it', async () => {
+  const c = comicSite();
+  const h = await H.startHost({ site: c.site });
+  try {
+    const owner = await buy(h, new Browser(h), { entry: 'c2' });
+    const other = await buy(h, new Browser(h), { entry: 'c3' });
+    const reader = await buy(h, new Browser(h), { offer: 'sub1' });
+    await h.host.pictures.idle();
+    const first = c.lists.c2.items[0].url;
+    const bytes = fs.readFileSync(path.join(c.site.priv, first));
+    removeChapter(c, 'c2');
+    assert.ok(!fs.existsSync(path.join(c.site.priv, first)));
+
+    for (const x of c.lists.c2.items) assert.equal((await get(h, at(owner.privateUrl, x.url))).status, 200, x.url);
+    const res = await fetch(h.url(at(owner.privateUrl, first)));
+    assert.deepEqual(Buffer.from(await res.arrayBuffer()), bytes);
+    assert.equal(res.headers.get('content-type'), 'image/png');
+    for (const who of [other, reader]) assert.equal((await get(h, at(who.privateUrl, first))).status, 404, 'not theirs');
+    assert.equal((await get(h, at(owner.privateUrl, 'images/..%2f..%2flink.json'))).status, 404);
+    assert.equal((await get(h, `${ORIGIN}/pictures/`)).status, 404, 'never on the public site');
+  } finally { await h.close(); }
+});
+
+test('kept pictures follow the chapter while it changes, and a missing one is fetched later', async () => {
+  const c = comicSite();
+  const late = path.join(c.site.priv, c.lists.c3.items[1].url);
+  fs.renameSync(late, `${late}.away`);
+  const h = await H.startHost({ site: c.site });
+  try {
+    const { privateUrl } = await buy(h, new Browser(h), { entry: 'c3' });
+    const kept = () => fs.readdirSync(path.join(h.config.data, 'pictures'), { recursive: true }).filter((f) => String(f).endsWith('.png')).length;
+    await h.host.pictures.idle();
+    assert.equal(kept(), 1, 'the other one wasn’t there yet');
+    fs.renameSync(`${late}.away`, late);
+    await json(h, privateUrl);
+    await h.host.pictures.idle();
+    assert.equal(kept(), 2);
+
+    write(path.join(c.site.priv, 'texts', 'c3.md'), `![One](${c.lists.c3.items[0].url})\n`);
+    write(path.join(c.site.priv, 'texts', 'c3.pictures.json'), { ...c.lists.c3, items: c.lists.c3.items.slice(0, 1) });
+    await json(h, privateUrl);
+    await h.host.pictures.idle();
+    assert.equal(kept(), 1, 'the author took one out');
+  } finally { await h.close(); }
+});

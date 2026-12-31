@@ -95,7 +95,7 @@ A novel's texts are tiny. A comic isn't. WEBTOON lets authors upload [up to 20 M
 
 - [ ] Pictures in file storage instead of the account service's database. [Cloudflare R2](https://developers.cloudflare.com/r2/pricing/) is one choice: about $0.015 for each GB a month, and nothing for downloads. 100 chapters of 20 MB are 2 GB, about 3 cents a month
 - [ ] **Desk:** take out pictures that no chapter uses any more, and don't keep every picture in the browser's memory
-- [ ] **Host:** keep the pictures of a deleted chapter for those who bought it. Today it keeps the text and the picture list, so the drawings are only on the devices that saved them
+- [x] **Host:** [keeps the pictures of a deleted chapter](../host/lib/kept-pictures.mjs) for those who bought it. Not yet where the records are in Redis: there it needs the same file storage
 - [ ] More room for comic authors, and a decision on who pays for it
 - [ ] Someone who answers reports about pictures. Stolen and forbidden pictures are a bigger risk than texts
 

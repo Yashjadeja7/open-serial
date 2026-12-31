@@ -11,9 +11,11 @@
 //   /healthz                      "I'm up" for load balancers and containers
 //   anything else                 the author's public files (static.mjs)
 import crypto from 'node:crypto';
+import path from 'node:path';
 import { CORS, HttpError, sendJson, sendJsonCached, sendError, parseCookies, clientIp } from './http.mjs';
 import { serveSite, resolveInside, sendFile } from './static.mjs';
 import { openStore } from './store.mjs';
+import { KeptPictures } from './kept-pictures.mjs';
 import { Catalog, isId } from './novels.mjs';
 import { Accounts } from './accounts.mjs';
 import { Links } from './links.mjs';
@@ -43,7 +45,8 @@ export async function createHost({ config, store = null, now = () => Date.now(),
   const hostSecret = await hostSecretFrom(store, env);
   const host = { config, store, now, hostSecret };
   host.accounts = new Accounts({ store, config, now });
-  host.links = new Links({ store, now, hostSecret });
+  host.pictures = new KeptPictures(store.kind === 'file' && config.data ? path.join(config.data, 'pictures') : null);
+  host.links = new Links({ store, now, hostSecret, pictures: host.pictures });
   host.catalogs = new Map(config.sites.map((s) => [s.origin, new Catalog(s)]));
   host.analytics = new Analytics(host);
   host.sales = new Sales({ store, links: host.links, accounts: host.accounts, now, hostSecret, config, catalogs: host.catalogs, analytics: host.analytics });
@@ -54,7 +57,10 @@ export async function createHost({ config, store = null, now = () => Date.now(),
   host.comments = new Comments(host);
   host.admin = new Admin(host);
   host.handle = (req, res) => handle(host, req, res);
-  host.close = () => store.close();
+  host.close = async () => {
+    await host.pictures.idle();
+    await store.close();
+  };
   return host;
 }
 
@@ -225,16 +231,18 @@ async function personalLink(host, ctx) {
     if (!file || file.name !== `${audio[1]}.${audio[2]}`) return notFound(res);
     return sendFile(ctx.req, res, file.file, { headers: priv, cache: 'private, max-age=0, must-revalidate' }) || notFound(res);
   }
-  if (parsed.rest.startsWith('images/') && novel.settings.pictures) {
+  if (parsed.rest.startsWith('images/')) {
     // Only pictures used by a locked chapter this reader may open (text 5.6).
     const want = parsed.rest;
     let allowed = false;
+    let kept = null; // the host's own copy, for a chapter the author deleted
     for (const [id, a] of access) {
       if (allowed) break;
       if (!a.includes.has('text')) continue;
       allowed = (a.removed ? Catalog.picturesIn(await host.links.textFor(novel, id, a, ctx.catalog)) : ctx.catalog.lockedPictures(novel, id)).has(want);
+      if (allowed && a.removed) kept = host.links.keptPicture(novel, id, want);
     }
-    const found = allowed && resolveInside(novel.settings.pictures, '/' + want);
+    const found = kept ? { file: kept } : allowed && novel.settings.pictures && resolveInside(novel.settings.pictures, '/' + want);
     if (!found || found.missing) return notFound(res);
     return sendFile(ctx.req, res, found.file, { headers: priv, cache: 'private, max-age=3600' }) || notFound(res);
   }

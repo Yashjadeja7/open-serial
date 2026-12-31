@@ -26,7 +26,7 @@ No domain yet? Add `"dev": {}` to the configuration, and every site is also at `
 
 The desk writes the private folder once you give it the host's address under **Readers & money**. Inside are `<novel folder>/texts/<entry id>.md`, for a [comic](../spec/drafts.md#d10-comics) also `texts/<entry id>.pictures.json` (how big each picture is, and what is said in it), the pictures of locked chapters in `images/`, and paid narration in `audio/<entry id>.mp3` (which the desk can't make yet). They only come out through a reader's personal link. A private folder inside the public one is refused.
 
-A chapter somebody bought stays theirs after you delete it: the host keeps its own copy of the text (not of its pictures). For a comic that is what was said in it, but not the drawings, so think twice before you delete a chapter people paid for. Reading apps save a bought comic on the reader's device.
+A chapter somebody bought stays theirs after you delete it: the host keeps its own copy of the text and the pictures, in its `data` folder. A sold chapter's pictures take their space twice, then. Chapters sold before the host did this are copied when a buyer next opens their link. With Redis there is no folder to keep them in: there, the pictures go with the chapter, so think twice before you delete a comic's chapter that people paid for.
 
 ## Set up your novel
 
@@ -84,7 +84,7 @@ my-novel.example {
 }
 ```
 
-Back up the `data` folder: it has every sale and every personal link.
+Back up the `data` folder: it has every sale, every personal link, and the pictures of sold chapters (`data/pictures`).
 
 ### Deploy your host on Vercel
 
