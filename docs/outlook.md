@@ -1,0 +1,165 @@
+# Outlook: comics and Mastodon
+
+Two bigger things we want to do next to the [next steps](next-steps.md), without holding them up: **comics** (manga, webtoons, web comics) and **following novels from Mastodon** and the other apps it talks to. This page is the plan, written so that anyone can pick it up later without asking.
+
+**Nothing on this page works yet, and none of it is part of the standard.** The field names are suggestions.
+
+*Last updated: 29 December 2026.*
+
+## The plan in short
+
+| Order | What | Waits for |
+|---|---|---|
+| 1 | [A lasting name and web address](next-steps.md#1-a-lasting-name-and-web-address) | The owner's decision |
+| 2 | [Comics that scroll](#step-1-comics-that-scroll) (webtoons) | Nothing. It can start before the name is chosen |
+| 3 | [Comics with pages](#step-2-comics-with-pages) (manga) | Comics that scroll |
+| 4 | [Room for the pictures](#step-3-room-for-the-pictures) | [Accounts](next-steps.md#2-accounts). Not needed by authors with a website of their own |
+| 5 | [The bridge to Mastodon](#the-bridge-to-mastodon) | The name: followers are tied to the address |
+
+[Payments](next-steps.md#4-real-payments) can go on beside all of this. Comics are sold in the same way as novels, so they need nothing of their own.
+
+## Comics
+
+### What already works for them
+
+Chapters, volumes, release dates, following, clubs, prices and personal links don't care what is inside a chapter. A chapter can already be nothing but pictures ([text §5](../spec/2-text.md#5-pictures)). Pictures count as paragraphs, so readers can comment on a single one, and in a locked chapter only buyers get them.
+
+### What is missing
+
+| Today | Why it hurts a comic |
+|---|---|
+| Serial Reader leaves a gap between pictures, and makes tall ones smaller (at most 70% of the screen, and never above 36rem) | A webtoon is one long drawing cut into slices. It must fill the width, with no gap |
+| A picture's size is known only once it has loaded | The page jumps while reading |
+| `direction` is about the text | English manga is written left to right, but its pages go right to left |
+| The [seal](../spec/6-permanence.md#4-signatures-and-key-pinning) doesn't cover pictures (4.7) | In a comic, the pictures are the story. Somebody could swap one and the seal would still look fine |
+| The desk adds one picture at a time | A chapter has 20 to 100 |
+| Every picture needs a description | Nobody writes 60 of them, and "Picture 14" helps no one |
+| Pictures saved for offline are stored as text, which makes them a third bigger | Comics are big already |
+
+### How it should look in the files
+
+```json
+{
+  "spec": "1.0",
+  "kind": "novel",
+  "layout": "pages",
+  "page_direction": "rtl",
+  "entries": [
+    { "id": "ch-1", "number": 1, "access": "free",
+      "content": "chapters/001.md", "content_hash": "sha256-…",
+      "pictures": { "url": "chapters/001.pictures.json", "hash": "sha256-…" } }
+  ]
+}
+```
+
+| Idea | Why this way |
+|---|---|
+| `kind` stays `novel` | Apps skip a file whose `kind` they don't know. A new word such as `comic` would hide every comic from older apps. This way they show it as a chapter with pictures |
+| `layout` is `strip` (scroll) or `pages` (turn). Missing: a text, as today | One new word tells an app how to show it |
+| `page_direction` is a field of its own, `ltr` or `rtl` | `direction: "rtl"` would also turn English sentences around |
+| The chapter's text still lists the pictures, one per line | Older apps, comments and highlights go on working |
+| Sizes and fingerprints are in a small file for each chapter, and the novel file holds only that file's fingerprint | A novel file must stay under 1 MB. 200 chapters with 60 pictures would be 12,000 lines in it. The seal then covers the pictures too: novel file → picture list → picture |
+| A **transcript** for each chapter: who says what, picture by picture | One text serves blind readers, read-aloud, search and translation. The desk can take the picture descriptions from it |
+
+### Step 1: Comics that scroll
+
+- [ ] An issue that says what goes wrong today, as [contributing](../CONTRIBUTING.md) asks
+- [ ] A draft in [`spec/drafts.md`](../spec/drafts.md): `layout`, `pictures`, the transcript. Schemas, test cases and one small example comic that we have the rights to
+- [ ] **Reader:** pictures edge to edge without gaps, space kept from the known sizes, the next few loaded early, the saved place right after coming back
+- [ ] **Reader:** saved for offline as real picture files, with the size shown before saving a whole comic
+- [ ] **Reader:** hide what is meant for text (letters, line spacing) in a comic
+- [ ] **Desk:** "Start a comic". Drop many pictures at once, sort them by file name, move them by dragging
+- [ ] **Desk:** cut long pictures into slices of at most 4096 px and 2 MB, and write sizes, fingerprints and the transcript file
+- [ ] An end-to-end test: made in the desk, read in the reader, one locked chapter included
+
+**Done when** a chapter with 60 slices, made in the desk, scrolls on an ordinary phone without a gap or a jump, and an older app still opens it.
+
+### Step 2: Comics with pages
+
+- [ ] `page_direction`, with taps and swipes that follow it
+- [ ] One page on a phone, two side by side on a wide screen. A cover stands alone, and a drawing over two pages is never split
+- [ ] Zoom with two fingers and by double tap
+- [ ] **Desk:** import a comic from a ZIP or CBZ file
+
+**Done when** an English manga reads right to left, with its text and the app's buttons still left to right.
+
+### Step 3: Room for the pictures
+
+A novel's texts are tiny. A comic isn't. WEBTOON lets authors upload [up to 20 MB at a time](https://webtoons-static.pstatic.net/creator101/en/pdf/Creators-Resource-Handbook-Updated.pdf). At that size, the 200 MB an account has today would hold 10 chapters.
+
+- [ ] Pictures in file storage instead of the account service's database. [Cloudflare R2](https://developers.cloudflare.com/r2/pricing/) is one choice: about $0.015 for each GB a month, and nothing for downloads. 100 chapters of 20 MB are 2 GB, about 3 cents a month
+- [ ] More room for comic authors, and a decision on who pays for it
+- [ ] Someone who answers reports about pictures. Stolen and forbidden pictures are a bigger risk than texts
+
+### Who to win first
+
+Independent artists: they own their work and can decide by themselves. Big publishers usually hold the rights to their titles, so they come later, if at all. The promise is the same as for novels: your readers and your income stay yours, wherever you move. Scanned or translated copies without the artist's permission have no place here.
+
+## The bridge to Mastodon
+
+Mastodon and the apps it talks to (together: the fediverse) use a language called ActivityPub. The standard [leaves it out](../spec/README.md#questions-this-standard-gets) because every author would need a running server, and that stays true. So **one shared service does it for everybody who wants it**, like the [club service](../clubs/README.md). The standard doesn't change, and anyone can run a bridge of their own.
+
+### How it would work
+
+1. The author switches it on in the desk. The desk writes that into the novel file, in `extensions`. Only the author can change that file, so nobody can put somebody else's novel on Mastodon.
+2. The novel gets an address, such as `@salt-lantern@bridge.example`. Anyone on Mastodon can follow it.
+3. The bridge checks the novel file at the usual pace ([core 12.3](../spec/1-core.md#123-checking-for-updates)).
+4. For a new chapter, it sends followers a short post: title, teaser, cover, link.
+
+### Rules it must keep
+
+- **Off until the author says yes.** Never for a novel that is `unlisted`, `private` or `gone`.
+- **Never the text of a locked chapter.** Only the title and teaser.
+- **Short posts with a link, not whole chapters.** Mastodon [often shortens or garbles long texts](https://socialwebfoundation.org/2025/05/01/steps-forward-in-long-form-text/).
+- **No flood.** Switching it on doesn't post 300 old chapters.
+- **Adult novels and warnings** go behind Mastodon's own content warning.
+- **Say it before switching on:** a post that has reached other servers can be asked back, but nobody can make them delete it.
+- **Few traces.** It keeps the list of followers it needs for sending, and nothing else about them.
+
+### Steps
+
+- [ ] The lasting address. A new one later means moving every follower
+- [ ] Try the easy way first: a WordPress site with [its ActivityPub plugin](https://wordpress.org/plugins/activitypub/), beside [our plugin](next-steps.md#3-a-wordpress-plugin). It has followers and brings replies back as comments. If that works, those authors need no bridge
+- [ ] A small bridge for one test novel: its address can be found, followed and unfollowed, and a new chapter arrives
+- [ ] Tried on real Mastodon, then on at least one other app
+- [ ] Sending to many servers without getting stuck on one that doesn't answer
+- [ ] Blocking servers and people, and a contact address for complaints
+- [ ] The switch in the desk
+- [ ] The answers to "Why not ActivityPub?" in the [spec](../spec/README.md#questions-this-standard-gets) and the [FAQ](faq.md) mention the bridge
+
+**Done when** somebody on Mastodon follows a novel, sees Sunday's chapter in their timeline, and lands on it with one tap.
+
+### Later, maybe
+
+- **Replies as comments.** They would need the author's yes, a way to hide and block, and a rule for links, which our comments don't allow.
+- **Reviews** shared with book apps in the fediverse, such as BookWyrm. Nobody has looked into it yet.
+- **Other networks.** Only once the bridge has proved useful.
+
+## Still to decide
+
+| Question | Our leaning |
+|---|---|
+| The names of the new fields | `layout`, `page_direction`, `pictures`. Settle them in the draft, before anyone uses them |
+| Do apps say "novel" for a comic? | No: "comic". The word comes from `layout` |
+| Where does a transcript live? | In the chapter's picture list, so there is one file less |
+| Is a comic its own shelf in Discover? | Yes, once there are enough of them |
+| Who runs the bridge, and who answers complaints? | Whoever runs the account service |
+| Who pays for storage? | Open. Free up to a limit, then the author, is the simplest |
+
+## Where to start when you pick this up
+
+Start with [step 1](#step-1-comics-that-scroll) and one example comic, by hand, without the desk. These are the places in the code:
+
+| What | Where |
+|---|---|
+| How the reader draws a picture | `buildBlocks` in `app/js/text-view.js` (reader) |
+| Gaps and the height limit | `.chapter-text img` in `app/styles.css`, in two places (reader) |
+| Turning pages, right to left too | `app/js/pager.js` (reader) |
+| Pictures kept for offline | `app/js/pictures.js` (reader) |
+| Adding a picture to a chapter | `pickPicture` in `public/editor.js` (desk) |
+| Removing hidden details from pictures | `lib/images.js` (desk) |
+| Pictures of locked chapters | `host/lib/novels.mjs`, `host/lib/host.mjs` |
+| Room for each account | `space` in `provider/lib/config.js` |
+| A shared service to copy the bridge's shape from | `clubs/` |
+
+For comics, [Readium's Divina](https://readium.org/webpub-manifest/profiles/divina) is worth reading first. It is an existing format for finished comics, manga and webtoons, and it already has words for scrolling and for reading direction.

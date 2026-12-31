@@ -78,4 +78,4 @@ Coins that work with every author need legal advice first, so they aren't in thi
 - [ ] Try the set-ups for Netlify, Cloudflare Pages and Docker on the real services
 - [ ] Run the W3C's e-book checker on every change
 
-Ideas with no date are in [ideas for later](ideas.md). What success would break is in [what if it succeeds](when-it-works.md).
+Two bigger things are planned in the [outlook](outlook.md): comics, and following novels from Mastodon. Ideas with no date are in [ideas for later](ideas.md). What success would break is in [what if it succeeds](when-it-works.md).
