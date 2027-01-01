@@ -36,6 +36,16 @@ test('formatting, scenes and picture lines are untouched', () => {
   assert.deepEqual(pictures(copy), pictures(chapter));
 });
 
+test('a picture keeps its address and its description, even with a word pair or an ellipsis in it', () => {
+  const line = '![Pim: “It’s far…”](images/walking-towards-gray….webp)';
+  const text = `${line}\n\nShe went towards it... "Far," he said.\n\n${line}\n`;
+  for (const reader of readers) {
+    const copy = mark(text, opts({ reader }));
+    assert.deepEqual(copy.split('\n').filter((l) => l.startsWith('![')), [line, line]);
+    assert.equal(canonical(copy, PAIRS), canonical(text, PAIRS));
+  }
+});
+
 test('a whole leaked chapter is traced to the right reader, among 50', () => {
   const leaked = mark(chapter, opts({ reader: readers[17] }));
   const res = identify(leaked, opts({ original: chapter, candidates: readers }));

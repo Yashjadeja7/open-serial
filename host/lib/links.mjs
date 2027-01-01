@@ -8,6 +8,7 @@
 //   novel.json           the reader's private copy: an overlay listing only the locked entries they
 //                        may open, with their `content` links and paid audio (6.1-6.2)
 //   <entry id>.md        the locked chapter text, with this reader's tracing marks (9.2)
+//   <entry id>.pictures.json  a comic's picture list for that chapter (a draft: spec/drafts.md D10)
 //   audio/<file>         paid narration
 //   images/<file>        pictures used by locked chapters the reader may open (text 5.6)
 //
@@ -23,8 +24,10 @@
 // on each publish, so a deleted chapter's text goes from there too. To keep the promise of §8, the
 // host keeps its own copy of each locked chapter that someone owns, as the public copy last listed
 // it, and lists it in its owners' private copies marked "removed" once the public copy drops it:
-//   kept:<novel key>                  { entries: { <entry id>: { entry, hash, kept } } }
-//   ktext:<novel key>:<entry id>      { hash, text }
+//   kept:<novel key>                  { entries: { <entry id>: { entry, hash, kept, pictures? } } }
+//   ktext:<novel key>:<entry id>      { hash, text, list? }
+// A comic's picture list is kept with the text: `pictures` is { size } then, and `list` the list itself. The picture
+// files are kept beside the records (kept-pictures.mjs).
 import { randomSecret, sha256, seal, unseal, newRecoveryCode, normalizeRecoveryCode, hmac } from './secure.mjs';
 import { accessibleEntries, supporterLevel, waitNext, grantActive, ownsEntries, recordedEntries } from './access.mjs';
 import { iso } from './durations.mjs';
@@ -41,6 +44,7 @@ const keptEntry = (e) => {
   const out = structuredClone(e);
   delete out.content;
   delete out.content_hash;
+  delete out.pictures;
   return out;
 };
 
@@ -50,7 +54,8 @@ const addUnique = (list, items) => {
 };
 
 export class Links {
-  constructor({ store, now, hostSecret }) {
+  constructor({ store, now, hostSecret, pictures = null }) {
+    this.pictures = pictures; // copies of the pictures in chapters somebody owns (kept-pictures.mjs)
     this.store = store;
     this.now = now;
     this.hostSecret = hostSecret;
@@ -248,10 +253,12 @@ export class Links {
     const entries = [];
     // Everything else about a chapter is in the public copy (6.1), so a book of 3,000 chapters stays small.
     const add = (e, a, removed) => {
-      const { extras, content_hash: _, content: __, ...rest } = structuredClone(e); // each reader's text differs (tracing marks), so there is no shared fingerprint
+      const { extras, content_hash: _, content: __, pictures: ___, ...rest } = structuredClone(e); // each reader's text differs (tracing marks), so there is no shared fingerprint
       const out = removed ? { ...rest, removed: true } : { id: e.id, access: e.access };
       if (a.owned) out.owned = true;
       out.content = `${e.id}.md`;
+      const pictures = removed ? a.pictures : catalog.lockedList(novel, e.id);
+      if (pictures) out.pictures = { url: `${e.id}.pictures.json`, ...(pictures.size ? { size: pictures.size } : {}) };
       const audio = extras && extras.narration && extras.narration.access === 'locked' && a.includes.has('audio') && catalog.lockedAudio(novel, e.id);
       if (audio) out.extras = { narration: { ...extras.narration, url: `audio/${audio.name}` } };
       entries.push(out);
@@ -315,8 +322,11 @@ export class Links {
     const fresh = [];
     for (const id of ids) {
       const e = novel.byId.get(id);
-      const t = e && e.access === 'locked' ? catalog.lockedTextInfo(novel, id) : null;
-      if (!t) continue;
+      const text = e && e.access === 'locked' ? catalog.lockedTextInfo(novel, id) : null;
+      if (!text) continue;
+      const l = catalog.lockedList(novel, id);
+      this.keepPictures(novel, id, text, l, catalog);
+      const t = l ? { text: text.text, hash: `${text.hash}+${l.hash}`, list: l.list, pictures: { size: l.size } } : text;
       const entry = keptEntry(e);
       const sig = `${t.hash}:${sha256(JSON.stringify(entry))}`;
       if (this.keptMemo.get(`${nk}:${id}`) !== sig) fresh.push({ id, entry, t, sig });
@@ -325,11 +335,11 @@ export class Links {
     const index = await this.store.get(`kept:${nk}`);
     const known = (index && index.entries) || {};
     const changed = fresh.filter((f) => !known[f.id] || known[f.id].hash !== f.t.hash || JSON.stringify(known[f.id].entry) !== JSON.stringify(f.entry));
-    for (const f of changed) if (!known[f.id] || known[f.id].hash !== f.t.hash) await this.store.put(`ktext:${nk}:${f.id}`, { hash: f.t.hash, text: f.t.text });
+    for (const f of changed) if (!known[f.id] || known[f.id].hash !== f.t.hash) await this.store.put(`ktext:${nk}:${f.id}`, { hash: f.t.hash, text: f.t.text, ...(f.t.list ? { list: f.t.list } : {}) });
     if (changed.length) {
       await this.store.update(`kept:${nk}`, (cur) => {
         const out = cur && cur.entries ? cur : { entries: {} };
-        for (const f of changed) out.entries[f.id] = { entry: f.entry, hash: f.t.hash, kept: iso(this.now()) };
+        for (const f of changed) out.entries[f.id] = { entry: f.entry, hash: f.t.hash, kept: iso(this.now()), ...(f.t.list ? { pictures: f.t.pictures } : {}) };
         return out;
       });
     }
@@ -343,6 +353,16 @@ export class Links {
     if (!catalog || !grants.some(ownsEntries)) return;
     const access = accessibleEntries(novel, grants, this.now());
     await this.keepOwned(novel, [...access].filter(([, a]) => a.owned).map(([id]) => id), catalog);
+  }
+
+  keepPictures(novel, id, text, list, catalog) {
+    const urls = this.pictures && this.pictures.dir ? catalog.lockedPictures(novel, id) : null;
+    if (!urls || !urls.size) return;
+    this.pictures.keep(novelKey(novel.self), id, { from: novel.settings.pictures, urls, version: list ? `${text.hash}+${list.hash}+${list.size}` : text.hash });
+  }
+
+  keptPicture(novel, entryId, url) {
+    return this.pictures ? this.pictures.find(novelKey(novel.self), entryId, url) : null;
   }
 
   // Owned entries the public copy no longer lists, that the host kept: Map(id -> access, with the
@@ -360,7 +380,7 @@ export class Links {
       const k = index && index.entries && index.entries[id];
       if (!k) continue;
       const includes = new Set(gs.flatMap((g) => (g.kind === 'entry' ? g.includes : g.offer.includes) || ['text']));
-      out.set(id, { owned: true, removed: true, entry: k.entry, includes, grants: gs.map((g) => g.id) });
+      out.set(id, { owned: true, removed: true, entry: k.entry, pictures: k.pictures, includes, grants: gs.map((g) => g.id) });
     }
     return out;
   }
@@ -374,6 +394,14 @@ export class Links {
   // or the host's kept copy for a removed one.
   async textFor(novel, entryId, a, catalog) {
     return a && a.removed ? this.keptText(novel, entryId) : catalog.lockedText(novel, entryId);
+  }
+
+  // The picture list of a comic chapter this reader may open, or null. The same for every reader: only text has
+  // tracing marks.
+  async listFor(novel, entryId, a, catalog) {
+    if (!a || !a.removed) return (catalog.lockedList(novel, entryId) || { list: null }).list;
+    const k = a.pictures ? await this.store.get(`ktext:${novelKey(novel.self)}:${entryId}`) : null;
+    return (k && k.list) || null;
   }
 
   // The locked text for this reader, with their tracing marks (monetization 9.2). The marks come from

@@ -19,6 +19,7 @@ const DEFAULTS = {
   // An author's files: the largest one (Vercel takes requests up to 4.5 MB), all of them together per
   // account, the largest file list, and how many dated versions of a site can wait their turn.
   space: { file_bytes: 4000000, total_bytes: 200000000, list_bytes: 12000000, versions: 60 },
+  bucket: null, // { url, key_id, secret, region }: big files go to S3-style file storage instead of the database
   email: null, // { resend_key, from }: lets people who lost their recovery code get a link by email
   contact: null, // the owner's public email address: shown on "How it works", and told about reports
   reviews: { min_account_age_hours: 24, per_hour: 5, per_day: 20, verified_after_hours: 24, page_size: 20, max_page_size: 100 },
@@ -128,6 +129,9 @@ function loadConfig({ file = null, env = process.env, overrides = {}, generateSe
     c.store = { type: 'file', dir: env.OPENSERIAL_DATA_DIR ? path.resolve(env.OPENSERIAL_DATA_DIR) : rel((c.store && c.store.dir) || c.data_dir || './provider-data') };
   }
 
+  if (env.OPENSERIAL_BUCKET_URL) c.bucket = { ...c.bucket, url: env.OPENSERIAL_BUCKET_URL };
+  if (c.bucket) c.bucket = { region: env.OPENSERIAL_BUCKET_REGION || 'auto', ...c.bucket, key_id: env.OPENSERIAL_BUCKET_KEY_ID || c.bucket.key_id, secret: env.OPENSERIAL_BUCKET_SECRET || c.bucket.secret };
+
   // ---------- secrets ----------
   let secrets = {};
   // Where keys live on a server: the secrets file, by default next to the data (made on first run).
@@ -174,6 +178,12 @@ function check(c) {
   if (!(c.library.max_bytes >= 5 * 1024 * 1024)) problems.push('"library.max_bytes" must be at least 5 MB (readers 7.2)');
   const { file_bytes: file, total_bytes: total, versions } = c.space;
   if (!(file > 0 && total >= file && Number.isInteger(versions) && versions >= 1)) problems.push('"space" must allow at least one file ("total_bytes", or OPENSERIAL_SPACE_MB) and one version');
+  if (c.bucket) {
+    let u = null;
+    try { u = new URL(c.bucket.url); } catch { /* said below */ }
+    if (!u || !(u.protocol === 'https:' || isLocalhost(u)) || !/^\/[\w.-]+\/?$/.test(u.pathname) || u.search || u.username) problems.push('"bucket.url" (OPENSERIAL_BUCKET_URL) must be the bucket\'s https address, like https://<account>.r2.cloudflarestorage.com/<bucket>');
+    if (!c.bucket.key_id || !c.bucket.secret) problems.push('File storage needs OPENSERIAL_BUCKET_KEY_ID and OPENSERIAL_BUCKET_SECRET');
+  }
   if (c.contact && !/^[^\s@]+@[^\s@]+$/.test(c.contact)) problems.push('"contact" (OPENSERIAL_CONTACT) must be an email address');
   if (problems.length) throw new Error(`Provider settings:\n  - ${problems.join('\n  - ')}`);
   return c;

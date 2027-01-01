@@ -54,7 +54,7 @@ It all comes from a place of love, and nothing else.
 | [Publishing a novel](docs/authors.md) | [Build a reader in one page of code](docs/build-a-reader.md) | [What works today](docs/status.md) |
 | [Publish from your own website](docs/publish-from-your-site.md) | [Building a reader app, the whole path](docs/app-makers.md) | [Questions](docs/faq.md) |
 | [Copyright and your seal](docs/copyright.md) | [How the two apps work together](docs/connected-apps.md) | [What we learned](docs/learnings.md) |
-| [How money works](docs/earning.md) | | [**Next steps**](docs/next-steps.md) · [Ideas for later](docs/ideas.md) |
+| [How money works](docs/earning.md) | | [**Next steps**](docs/next-steps.md) · [Outlook: comics and Mastodon](docs/outlook.md) · [Ideas for later](docs/ideas.md) |
 | [What you can learn about your readers](docs/analytics.md) | | [What if it succeeds?](docs/when-it-works.md) |
 
 ## What's in this repository
@@ -63,12 +63,13 @@ It all comes from a place of love, and nothing else.
 |---|---|---|
 | **The standard** | [`spec/`](spec/README.md) | The rules |
 | | [`schema/`](schema/) | The same rules in a form programs can check, one file for each kind |
-| | [`examples/`](examples/) | The [smallest novel](examples/smallest/), a complete one with everything in it, an author with three novels, a Library, and more |
+| | [`examples/`](examples/) | The [smallest novel](examples/smallest/), a complete one with everything in it, an author with three novels and two comics ([to scroll](examples/tamsin-vale/star-that-slipped/), [with pages](examples/tamsin-vale/soot-borrows-an-umbrella/)), a Library, and more |
 | | [`tools/`](tools/) | Two checkers (a folder, and a live address), the sealing tool, and [code to use or to read](tools/lib/) |
 | | [`tests/`](tests/) | [Test cases for apps in any language](tests/vectors/), and the tests |
 | **Servers you can run** | [`host/`](host/README.md) | An author's own website that sells chapters and takes comments |
 | | [`provider/`](provider/README.md) | An account service: one sign-in for apps, a synced Library, a saved desk, publishing, reviews |
 | | [`clubs/`](clubs/README.md) | Lists of stories that anyone starts and shares with a code. The main one is behind Discover |
+| | [`bridge/`](bridge/README.md) | Lets people follow a novel from Mastodon, if its author switches that on. Not running in public yet |
 | **The website** | [`docs/`](docs/), [`site/`](site/) | The guides, and what turns them and the spec into pages |
 | **Everything together** | [`interop/`](interop/README.md) | Both apps and all the servers, clicked through by a script |
 
@@ -86,6 +87,7 @@ npm test                                         # every test
 node tools/validate.js examples                  # check novels in a folder
 node tools/check-address.js https://you.example/ # check one that is online
 npm run clubs                                    # a club service (clubs/README.md)
+npm run bridge                                   # a bridge to Mastodon (bridge/README.md)
 npm run host -- --config host.config.json        # an author host (host/README.md)
 OPENSERIAL_ISSUER=http://localhost:7200 OPENSERIAL_DEV_LOCALHOST=1 npm run provider   # an account service (provider/README.md)
 node site/build.mjs --serve                      # this website, at http://localhost:4173/open-serial/

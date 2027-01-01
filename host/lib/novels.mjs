@@ -42,6 +42,7 @@ export class Catalog {
     this.site = site;
     this.cache = new Map();
     this.texts = new Map();
+    this.lists = new WeakMap(); // a picture list -> what lockedList() says about it
     this.textPaths = new WeakMap(); // a novel or archive file -> where its chapters' texts are
   }
 
@@ -197,6 +198,40 @@ export class Catalog {
   hasLockedText(novel, entryId) {
     const dir = novel.settings.locked;
     return Boolean(dir && isId(entryId) && fs.existsSync(path.join(dir, `${entryId}.md`)));
+  }
+
+  // The picture list of a locked comic chapter (a draft: spec/drafts.md D10), next to its text: how big each picture
+  // is, and what is said in it. That tells the story, so it goes the same way as the text.
+  // { list, hash, size }: size is all its pictures together in bytes, or null if one of them isn't here.
+  // null without a list, or with one that can't be used: the chapter opens without it.
+  lockedList(novel, entryId) {
+    const dir = novel.settings.locked;
+    if (!dir || !isId(entryId)) return null;
+    const list = readJsonCached(this.cache, path.join(dir, `${entryId}.pictures.json`));
+    if (!list || list.kind !== 'pictures' || !Array.isArray(list.items) || !list.items.length) return null;
+    let info = this.lists.get(list);
+    if (!info || info.size === null) { // a new list, or pictures that were still being copied
+      info = { list, hash: crypto.createHash('sha256').update(JSON.stringify(list)).digest('base64url'), size: this.sizeOf(novel, list.items) };
+      this.lists.set(list, info);
+    }
+    return info;
+  }
+
+  sizeOf(novel, items) {
+    let size = 0;
+    for (const url of new Set(items.map((i) => i && i.url))) {
+      const found = typeof url === 'string' && novel.settings.pictures ? resolveInside(novel.settings.pictures, '/' + url.replace(/^\.\//, '')) : null;
+      if (!found || found.missing) return null;
+      size += fs.statSync(found.file).size;
+    }
+    return size;
+  }
+
+  // The same as picturesIn for a locked chapter that is still here. A comic asks this for each of its pictures.
+  lockedPictures(novel, entryId) {
+    const t = this.lockedTextInfo(novel, entryId);
+    if (!t) return new Set();
+    return (t.pictures ||= Catalog.picturesIn(t.text));
   }
 
   // Pictures a chapter text uses ("images/map.png"), for serving them to readers who can open it (text 5.6).

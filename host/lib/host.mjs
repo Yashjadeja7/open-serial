@@ -11,9 +11,11 @@
 //   /healthz                      "I'm up" for load balancers and containers
 //   anything else                 the author's public files (static.mjs)
 import crypto from 'node:crypto';
+import path from 'node:path';
 import { CORS, HttpError, sendJson, sendJsonCached, sendError, parseCookies, clientIp } from './http.mjs';
 import { serveSite, resolveInside, sendFile } from './static.mjs';
 import { openStore } from './store.mjs';
+import { KeptPictures } from './kept-pictures.mjs';
 import { Catalog, isId } from './novels.mjs';
 import { Accounts } from './accounts.mjs';
 import { Links } from './links.mjs';
@@ -43,7 +45,8 @@ export async function createHost({ config, store = null, now = () => Date.now(),
   const hostSecret = await hostSecretFrom(store, env);
   const host = { config, store, now, hostSecret };
   host.accounts = new Accounts({ store, config, now });
-  host.links = new Links({ store, now, hostSecret });
+  host.pictures = new KeptPictures(store.kind === 'file' && config.data ? path.join(config.data, 'pictures') : null);
+  host.links = new Links({ store, now, hostSecret, pictures: host.pictures });
   host.catalogs = new Map(config.sites.map((s) => [s.origin, new Catalog(s)]));
   host.analytics = new Analytics(host);
   host.sales = new Sales({ store, links: host.links, accounts: host.accounts, now, hostSecret, config, catalogs: host.catalogs, analytics: host.analytics });
@@ -54,7 +57,10 @@ export async function createHost({ config, store = null, now = () => Date.now(),
   host.comments = new Comments(host);
   host.admin = new Admin(host);
   host.handle = (req, res) => handle(host, req, res);
-  host.close = () => store.close();
+  host.close = async () => {
+    await host.pictures.idle();
+    await store.close();
+  };
   return host;
 }
 
@@ -163,7 +169,7 @@ async function publicFile(host, ctx) {
   if (/(?:\/|\.html|\.md)$/.test(ctx.path)) await host.analytics.served(ctx, novelForPath(ctx.catalog, ctx.path));
 }
 
-// Personal links: /r/<secret>/novel.json, /r/<secret>/<entry>.md, …/audio/<file>, …/images/<file>.
+// Personal links: /r/<secret>/novel.json, /r/<secret>/<entry>.md, …/<entry>.pictures.json, …/audio/<file>, …/images/<file>.
 async function personalLink(host, ctx) {
   const { res, site } = ctx;
   const parsed = Links.parsePath(ctx.path);
@@ -176,7 +182,9 @@ async function personalLink(host, ctx) {
     return res.end();
   }
   if (!parsed) return notFound(res);
-  await host.limiter.check('plink', ctx.ip, 600, 60 * 1000);
+  // A comic's chapter is 20 to 100 pictures, so an app that saves a whole comic asks for thousands of them.
+  if (parsed.rest.startsWith('images/')) await host.limiter.check('plinkpic', ctx.ip, 6000, 60 * 1000);
+  else await host.limiter.check('plink', ctx.ip, 600, 60 * 1000);
   const link = await host.links.bySecret(site, parsed.secret);
   if (!link) return notFound(res);
   if (link.status === 'merged') {
@@ -210,6 +218,12 @@ async function personalLink(host, ctx) {
     sendText(ctx, body, priv);
     return await host.analytics.opened(ctx, novel, a.removed ? a.entry : novel.byId.get(id), { locked: true });
   }
+  const list = /^([A-Za-z0-9._-]{1,64})\.pictures\.json$/.exec(parsed.rest);
+  if (list) {
+    const a = access.get(list[1]);
+    const body = a && a.includes.has('text') ? await host.links.listFor(novel, list[1], a, ctx.catalog) : null;
+    return body ? sendJsonCached(ctx.req, res, body, priv) : notFound(res);
+  }
   const audio = /^audio\/([A-Za-z0-9._-]{1,64})\.(mp3|m4a|ogg|opus)$/.exec(parsed.rest);
   if (audio) {
     const a = access.get(audio[1]);
@@ -217,15 +231,18 @@ async function personalLink(host, ctx) {
     if (!file || file.name !== `${audio[1]}.${audio[2]}`) return notFound(res);
     return sendFile(ctx.req, res, file.file, { headers: priv, cache: 'private, max-age=0, must-revalidate' }) || notFound(res);
   }
-  if (parsed.rest.startsWith('images/') && novel.settings.pictures) {
+  if (parsed.rest.startsWith('images/')) {
     // Only pictures used by a locked chapter this reader may open (text 5.6).
     const want = parsed.rest;
     let allowed = false;
+    let kept = null; // the host's own copy, for a chapter the author deleted
     for (const [id, a] of access) {
-      if (allowed || !a.includes.has('text')) continue;
-      allowed = Catalog.picturesIn(await host.links.textFor(novel, id, a, ctx.catalog)).has(want);
+      if (allowed) break;
+      if (!a.includes.has('text')) continue;
+      allowed = (a.removed ? Catalog.picturesIn(await host.links.textFor(novel, id, a, ctx.catalog)) : ctx.catalog.lockedPictures(novel, id)).has(want);
+      if (allowed && a.removed) kept = host.links.keptPicture(novel, id, want);
     }
-    const found = allowed && resolveInside(novel.settings.pictures, '/' + want);
+    const found = kept ? { file: kept } : allowed && novel.settings.pictures && resolveInside(novel.settings.pictures, '/' + want);
     if (!found || found.missing) return notFound(res);
     return sendFile(ctx.req, res, found.file, { headers: priv, cache: 'private, max-age=3600' }) || notFound(res);
   }

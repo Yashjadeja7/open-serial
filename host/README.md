@@ -24,9 +24,9 @@ No domain yet? Add `"dev": {}` to the configuration, and every site is also at `
 | Public files, one folder for each web address | `workspace/export/<host>/` | `public` |
 | **Locked chapters**, which are never in the export | `workspace/private/<host>/` (in the web version, a second ZIP) | `private` |
 
-The desk writes the private folder once you give it the host's address under **Readers & money**. Inside are `<novel folder>/texts/<entry id>.md`, the pictures of locked chapters in `images/`, and paid narration in `audio/<entry id>.mp3` (which the desk can't make yet). They only come out through a reader's personal link. A private folder inside the public one is refused.
+The desk writes the private folder once you give it the host's address under **Readers & money**. Inside are `<novel folder>/texts/<entry id>.md`, for a [comic](../spec/drafts.md#d10-comics) also `texts/<entry id>.pictures.json` (how big each picture is, and what is said in it), the pictures of locked chapters in `images/`, and paid narration in `audio/<entry id>.mp3` (which the desk can't make yet). They only come out through a reader's personal link. A private folder inside the public one is refused.
 
-A chapter somebody bought stays theirs after you delete it: the host keeps its own copy of the text (not of its pictures).
+A chapter somebody bought stays theirs after you delete it: the host keeps its own copy of the text and the pictures, in its `data` folder. A sold chapter's pictures take their space twice, then. Chapters sold before the host did this are copied when a buyer next opens their link. With Redis there is no folder to keep them in: there, the pictures go with the chapter, so think twice before you delete a comic's chapter that people paid for.
 
 ## Set up your novel
 
@@ -84,7 +84,7 @@ my-novel.example {
 }
 ```
 
-Back up the `data` folder: it has every sale and every personal link.
+Back up the `data` folder: it has every sale, every personal link, and the pictures of sold chapters (`data/pictures`).
 
 ### Deploy your host on Vercel
 
@@ -194,7 +194,8 @@ and you get the same link back (7.4). A gift link opens the connect page; add yo
 copy (entries the reader may open, each with `content: "<id>.md"`; owned chapters the author
 deleted, marked `"removed": true` (6.9), after the others; and `reader` with `level`, `label`,
 `since`, `subscription { offer, until }`, `wait_until`). `GET /r/<secret>/<id>.md` is the
-text, `…/audio/<id>.mp3` the narration, `…/images/…` pictures. A stopped link answers `410
+text, `…/<id>.pictures.json` a comic chapter's picture list (named in the entry's `pictures`, a draft),
+`…/audio/<id>.mp3` the narration, `…/images/…` pictures. A stopped link answers `410
 { "error": "link_stopped" }` (offer Restore); a link that was joined into another answers `301` to
 the new one.
 

@@ -135,7 +135,7 @@ A private copy is an **overlay**: a small file that adds this reader's access on
 - **6.6** Locked text and paid audio MUST only be sent through a private address, after payment is confirmed. Hosts send private files with `Cache-Control: private, no-cache`.
 - **6.7** Apps MUST NOT show, share or send a private address anywhere except the reader's own Library, export and (with permission) sync.
 - **6.8** Private copies need a host with a server. Free novels stay plain files.
-- **6.9 Owned entries the author removed.** A host keeps them in their owners' private copies, marked `"removed": true`, with their title, number and date. Apps show them only to that reader ("Removed by the author. You keep it because you bought it."), never as a new chapter. Public files never have `removed`.
+- **6.9 Owned entries the author removed.** A host keeps them in their owners' private copies, marked `"removed": true`, with their title, number and date, and with the pictures of their text. Apps show them only to that reader ("Removed by the author. You keep it because you bought it."), never as a new chapter. Public files never have `removed`.
 
 *Why an overlay?* A new free chapter changes one public file, not thousands of private ones.
 

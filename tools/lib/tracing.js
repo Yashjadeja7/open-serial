@@ -10,7 +10,7 @@
 //   - apostrophes inside words: don't / don’t
 //   - "..." or "…"
 //   - author-approved word pairs, such as ['toward', 'towards']
-// Picture lines are untouched. secret: the host's own secret (never published).
+// Picture lines are untouched: they hold the address of a file. secret: the host's own secret (never published).
 // reader: the personal link's secret part. chapter: the entry id (so each chapter's pattern differs).
 const crypto = require('crypto');
 
@@ -66,7 +66,8 @@ function mark(text, { secret, reader, chapter = '', pairs = [] }) {
   });
   let out = canon;
   for (const [pos, len, rep] of edits.sort((a, b) => b[0] - a[0])) out = out.slice(0, pos) + rep + out.slice(pos + len);
-  return out;
+  const lines = text.split('\n');
+  return out.split('\n').map((line, i) => (isPictureLine(lines[i]) ? lines[i] : line)).join('\n');
 }
 
 const squash = (s) => s.replace(/\s+/g, ' ');

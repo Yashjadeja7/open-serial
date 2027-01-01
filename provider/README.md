@@ -77,6 +77,8 @@ Everything is one function, `handle(req, res)` in [`lib/app.js`](lib/app.js). On
 
 **Space.** Neon's free plan holds about half a gigabyte in all. With 200 MB for each account, a few heavy ones can fill it: lower `OPENSERIAL_SPACE_MB` or take a paid plan before everybody can sign up. A full database refuses saves and loses nothing.
 
+**File storage for pictures** (optional). Comics need far more room than novels: about 20 MB for a chapter. Files over 32 KB can go to any storage that speaks the S3 language, such as [Cloudflare R2](https://developers.cloudflare.com/r2/pricing/): make a private bucket and a key that can read and write only that bucket, and set `OPENSERIAL_BUCKET_URL`, `OPENSERIAL_BUCKET_KEY_ID` and `OPENSERIAL_BUCKET_SECRET`. They're encrypted before they go there, under random names. Files saved earlier stay in the database and still open. Once it's on, leave it on: the database only knows where those files are. Then raise `OPENSERIAL_SPACE_MB` if you want to give authors more room.
+
 **Redis instead** (Upstash): connect it and `KV_REST_API_URL` and `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`) are used. If both are set, Redis wins, so adding a database never swaps the storage under a running provider; `OPENSERIAL_STORE=postgres` changes that. Nothing is copied from one to the other. Files count towards Redis's memory, so Postgres suits authors better.
 
 ## Settings
@@ -97,6 +99,8 @@ Environment variables win over the config file. Every setting in the file has a 
 | `store.type` | `OPENSERIAL_STORE` (`file`, `postgres`, `redis`) | `redis` if a Redis URL is set, else `postgres` if a database URL is, else `file` | Storage. |
 | `store.url` | `DATABASE_URL` or `POSTGRES_URL` | – | Postgres database on Neon (spoken to over HTTPS). |
 | `store.url`, `store.token` | `KV_REST_API_URL` + `KV_REST_API_TOKEN`, or `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` | – | Redis REST database. |
+| `bucket.url`, `bucket.key_id`, `bucket.secret` | `OPENSERIAL_BUCKET_URL`, `OPENSERIAL_BUCKET_KEY_ID`, `OPENSERIAL_BUCKET_SECRET` | off | S3-style file storage for files over 32 KB. The address ends in the bucket's name. |
+| `bucket.region` | `OPENSERIAL_BUCKET_REGION` | `auto` | Its region. `auto` is right for Cloudflare R2; Amazon needs the real one. |
 | `store.prefix` | `OPENSERIAL_KV_PREFIX` | `osp:` | Redis key prefix. |
 | `secrets_file` | `OPENSERIAL_SECRETS_FILE` | `<data dir>/secrets.json` (file store) | Keys, made on first run by `server.mjs`. |
 | – | `OPENSERIAL_SIGNING_KEY` | – | Comma-separated base64 private JWKs. The first signs; the others are still published and accepted. |

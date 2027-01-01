@@ -289,15 +289,22 @@ class FileStore {
     if (changed) await this.set(`files:${owner}`, it);
     return out;
   }
-  async delBlobs(owner, { before = Infinity, keep = [] } = {}) {
+  async delBlobs(owner, { before = Infinity, keep = [], small = 0 } = {}) {
     const it = this.item(`files:${owner}`);
-    if (!it) return;
+    if (!it) return [];
     const keeping = new Set(keep);
     const gone = Object.entries(it.v).filter(([n, [, at]]) => at < before && !keeping.has(n));
-    if (!gone.length) return;
+    if (!gone.length) return [];
+    const answer = [];
+    for (const [, [, , file]] of small ? gone : []) {
+      const at = this.blobFile(owner, file);
+      const st = await fs.promises.stat(at).catch(() => null);
+      if (st && st.size <= small) answer.push(await fs.promises.readFile(at));
+    }
     for (const [n] of gone) delete it.v[n];
     await this.set(`files:${owner}`, Object.keys(it.v).length ? it : null); // forgotten first, then removed
     await Promise.all(gone.map(([, [, , file]]) => fs.promises.rm(this.blobFile(owner, file), { force: true })));
+    return answer;
   }
   space(owner) {
     const it = this.item(`files:${owner}`);

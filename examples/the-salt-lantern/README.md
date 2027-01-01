@@ -1,6 +1,6 @@
 # Example novel: *The Salt Lantern*
 
-A short original story showing every part of the standard, and the [drafts](../../spec/drafts.md) too, so you can see that your app copes with fields it doesn't know. The author, "Tamsin Vale", is made up. Her profile and two other novels are in [`../tamsin-vale/`](../tamsin-vale/). Pretend this folder is hosted at `https://saltlantern.example/` (`.example` domains are reserved for examples).
+A short original story showing every part of the standard, and the [drafts](../../spec/drafts.md) too, so you can see that your app copes with fields it doesn't know. The author, "Tamsin Vale", is made up. Her profile, two other novels and a comic are in [`../tamsin-vale/`](../tamsin-vale/). Pretend this folder is hosted at `https://saltlantern.example/` (`.example` domains are reserved for examples).
 
 | File | Shows |
 |---|---|

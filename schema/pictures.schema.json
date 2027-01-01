@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openserial.example/schema/1/pictures.schema.json",
+  "title": "Open Serial picture list (draft)",
+  "description": "The pictures of one chapter: how big each one is, its fingerprint, and what is said in it. A draft, see spec/drafts.md D10.",
+  "type": "object",
+  "required": ["spec", "kind", "items"],
+  "properties": {
+    "spec": { "$ref": "novel.schema.json#/$defs/specVersion" },
+    "kind": { "const": "pictures" },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1000,
+      "description": "Each picture of the chapter once. The chapter's text decides which pictures are shown, and in which order.",
+      "items": {
+        "type": "object",
+        "required": ["url", "width", "height"],
+        "properties": {
+          "url": { "$ref": "novel.schema.json#/$defs/link", "description": "The picture. Counts from the address of this file." },
+          "width": { "type": "integer", "minimum": 1, "maximum": 65535, "description": "In pixels, as the picture is shown (after turning it upright)." },
+          "height": { "type": "integer", "minimum": 1, "maximum": 65535 },
+          "hash": { "$ref": "novel.schema.json#/$defs/hash", "description": "The fingerprint of the picture file. Not needed in a private copy." },
+          "page": { "$ref": "novel.schema.json#/$defs/word", "description": "In a comic with pages: the side it is on where two are shown. Known: left, right, center (alone). Missing or unknown: apps work it out." },
+          "transcript": {
+            "type": "array",
+            "maxItems": 100,
+            "description": "What is said and what happens, in reading order. Empty: nothing to say about this one. Missing: nobody has written it yet.",
+            "items": {
+              "type": "object",
+              "required": ["text"],
+              "properties": {
+                "who": { "type": "string", "minLength": 1, "maxLength": 100, "description": "Who says it. Missing: a sound, a caption, or what the picture shows." },
+                "text": { "type": "string", "minLength": 1, "maxLength": 2000 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

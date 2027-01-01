@@ -180,6 +180,21 @@ test('client info is fetched safely: https only, never private network addresses
   assert.equal(cspSourceFor('testreader://signed-in'), 'testreader:');
 });
 
+test('a server that sends a little now and then can’t keep us waiting, and "nothing new" is an answer', async (t) => {
+  const server = http.createServer((req, res) => {
+    if (req.url === '/same') { res.statusCode = 304; return res.end(); }
+    if (req.url === '/away') { res.writeHead(302, { Location: '/same' }); return res.end(); }
+    const drip = setInterval(() => res.write('x'), 20);
+    return res.on('close', () => clearInterval(drip));
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  t.after(() => { server.close(); server.closeAllConnections(); });
+  const at = `http://127.0.0.1:${server.address().port}`;
+  await assert.rejects(guardedGet(`${at}/drip`, { allowLoopback: true, timeoutMs: 100 }), /no answer in time/);
+  assert.equal((await guardedGet(`${at}/same`, { allowLoopback: true })).status, 304);
+  await assert.rejects(guardedGet(`${at}/away`, { allowLoopback: true }), /redirects/);
+});
+
 test('testing on localhost: valid files on both sides in development mode, refused on a real deployment (core 1.3.1)', async (t) => {
   // A reader app under development, serving its client info from a real local server.
   const files = http.createServer((req, res) => {

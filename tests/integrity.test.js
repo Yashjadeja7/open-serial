@@ -34,10 +34,9 @@ test('sign and verify: right key passes, changed bytes or wrong key fail', () =>
   assert.equal(verify(Buffer.from('x'), 'not-a-signature', k.publicKeyB64), false);
 });
 
-test('the example novel is signed by its author', () => {
+test('the example novel and the example comics are signed by their author', () => {
   const { signed, results } = validateFolder(EX);
-  assert.equal(signed.length, 1);
-  assert.equal(signed[0].novel, 'https://saltlantern.example/novel.json');
+  assert.deepEqual(signed.map((s) => s.novel).sort(), ['https://saltlantern.example/novel.json', 'https://tamsinvale.example/soot-borrows-an-umbrella/novel.json', 'https://tamsinvale.example/star-that-slipped/novel.json']);
   assert.ok(!results.some((r) => r.problems.some((p) => p.level === 'error')));
 });
 
@@ -88,7 +87,7 @@ test('signature from someone who is not the novel\'s author is rejected', () => 
   assert.equal(verifySignatureFile(bytes, sig, impostor).ok, false);
 });
 
-test('seal tool: an author with a new key seals their novel and it verifies', () => {
+test('seal tool: an author with a new key seals their novels and they verify', () => {
   withCopy((dir) => {
     const key = newKey();
     const authorFile = path.join(dir, 'tamsin-vale/author.json');
@@ -98,9 +97,11 @@ test('seal tool: an author with a new key seals their novel and it verifies', ()
     // Edit a chapter, then re-seal: hashes and signature are refreshed.
     fs.appendFileSync(path.join(dir, 'the-salt-lantern/chapters/003-what-ilse-kept.md'), '\nA new last line.\n');
     seal(path.join(dir, 'the-salt-lantern/novel.json'), { key, keyId: 'k2026' });
+    seal(path.join(dir, 'tamsin-vale/star-that-slipped/novel.json'), { key, keyId: 'k2026' });
+    seal(path.join(dir, 'tamsin-vale/soot-borrows-an-umbrella/novel.json'), { key, keyId: 'k2026' });
     const { results, signed } = validateFolder(dir);
     assert.deepEqual(results.flatMap((r) => r.problems.filter((p) => p.level === 'error').map((p) => p.message)), []);
-    assert.equal(signed.length, 1);
+    assert.equal(signed.length, 3);
   });
 });
 

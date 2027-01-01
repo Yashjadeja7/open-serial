@@ -27,6 +27,7 @@ If the two apps disagree, either one of them has a bug or the spec is unclear. E
 | `ui/two-apps.test.mjs` | In a real browser: author sets up a profile and seal, writes and publishes; reader opens the author's page, follows, reads, gets new chapters, sees "Revised", early access with a price, scheduled chapters stay hidden, side stories and news, deletion, hostile text shown safely, Library export/import, no page errors |
 | `ui/whole-loop.test.mjs` | In a real browser, both apps and both reference servers (`host/`, `provider/`) running on this computer: the author publishes a novel with a paid early-access chapter and gives it a host; the reader buys the chapter on the host's connect pages with its test card and comes back to it unlocked; signs in on the author's site from the app and posts a comment; signs up at the account provider and syncs the Library; a second browser signs in to the same account, gets the same Library and reads the bought chapter |
 | `ui/clubs.test.mjs` | In a real browser, with the club service (`clubs/`): one reader starts a club, another joins with its link, an author publishes a novel into it and into Discover, a copy of that novel waits and is turned away, the owner runs the club from a second device and closes it |
+| `ui/bridge.test.mjs` | In a real browser, with the bridge (`bridge/`) and a pretend Mastodon: an author switches it on, somebody follows, the next chapter arrives, and all of it goes when it's switched off |
 
 ## Run them
 

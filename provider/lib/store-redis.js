@@ -55,20 +55,23 @@ for i = 3, #ARGV do
   end
 end
 return out`,
-  // KEYS: what's there, bytes in use. ARGV: held before, start of the files' keys, names to keep…
+  // KEYS: what's there, bytes in use. ARGV: held before, start of the files' keys, the longest to answer with, names to
+  // keep… Returns the removed files that are no longer than that (base64).
   delBlobs: `local keep = {}
-for i = 3, #ARGV do keep[ARGV[i]] = true end
+local out = {}
+for i = 4, #ARGV do keep[ARGV[i]] = true end
 local all = redis.call('HGETALL', KEYS[1])
 for i = 1, #all, 2 do
   local size, at = string.match(all[i + 1], '^(%d+) (%d+)$')
   if not keep[all[i]] and (ARGV[1] == '' or tonumber(at) < tonumber(ARGV[1])) then
     redis.call('HDEL', KEYS[1], all[i])
+    if redis.call('STRLEN', ARGV[2]..all[i]) <= tonumber(ARGV[3]) then out[#out + 1] = redis.call('GET', ARGV[2]..all[i]) end
     redis.call('DEL', ARGV[2]..all[i])
     redis.call('DECRBY', KEYS[2], size)
   end
 end
 if redis.call('EXISTS', KEYS[1]) == 0 then redis.call('DEL', KEYS[2]) end
-return 1`,
+return out`,
 };
 
 class RedisRestStore {
@@ -177,9 +180,10 @@ class RedisRestStore {
     for (let i = 0; i < flat.length; i += 2) out.set(flat[i], Number(flat[i + 1]));
     return out;
   }
-  async delBlobs(owner, { before = '', keep = [] } = {}) {
+  async delBlobs(owner, { before = '', keep = [], small = 0 } = {}) {
     const [there, used, file] = this.blobKeys(owner);
-    await this.cmd('EVAL', SCRIPTS.delBlobs, 2, there, used, before, file, ...keep);
+    const answer = await this.cmd('EVAL', SCRIPTS.delBlobs, 2, there, used, before, file, Math.ceil(small / 3) * 4, ...keep);
+    return answer.filter(Boolean).map((b) => Buffer.from(b, 'base64'));
   }
   async blobSpace(owner) { return Number((await this.cmd('GET', this.blobKeys(owner)[1])) || 0); }
 

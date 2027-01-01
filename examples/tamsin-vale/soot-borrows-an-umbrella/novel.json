@@ -1,0 +1,53 @@
+{
+  "spec": "1.0",
+  "kind": "novel",
+  "id": "urn:uuid:8b0c5d17-2e94-4f3a-b6a1-5d7e9c40f2a6",
+  "self": "https://tamsinvale.example/soot-borrows-an-umbrella/novel.json",
+  "page": "https://tamsinvale.example/soot-borrows-an-umbrella/",
+  "title": "Soot Borrows an Umbrella",
+  "summary": "A cat finds an umbrella that nobody is using. A short comic with pages that turn from right to left, like a manga.",
+  "language": "en",
+  "layout": "pages",
+  "page_direction": "rtl",
+  "authors": [
+    {
+      "name": "Tamsin Vale",
+      "profile": "https://tamsinvale.example/author.json"
+    }
+  ],
+  "cover": "cover.webp",
+  "cover_alt": "A black cat sits in the rain above the roofs of a town, under a white umbrella.",
+  "tags": [
+    "comic",
+    "funny",
+    "cats"
+  ],
+  "status": "completed",
+  "rating": "all",
+  "rights": "© 2026 Tamsin Vale. Licensed CC BY 4.0 as an example for the Open Serial project.",
+  "license": {
+    "id": "CC-BY-4.0"
+  },
+  "made": {
+    "text": "ai",
+    "cover": "ai",
+    "note": "An example, drawn with code for the Open Serial project."
+  },
+  "updated": "2026-12-31T18:00:01Z",
+  "entries": [
+    {
+      "id": "the-umbrella",
+      "number": 1,
+      "title": "The Umbrella",
+      "published": "2026-11-28T12:00:00Z",
+      "access": "free",
+      "content": "chapters/001.md",
+      "pictures": {
+        "url": "chapters/001.pictures.json",
+        "hash": "sha256-WZH8Lm5M1py0UQsQMgt0a1I0Nln/u0QPpPZXQVFvA4s=",
+        "size": 257008
+      },
+      "content_hash": "sha256-ZC0rSVUq3ioSUpjVACJ4tn0NVXO9D2id7yUiNUodDEE="
+    }
+  ]
+}

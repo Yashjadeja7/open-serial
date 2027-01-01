@@ -77,7 +77,7 @@ Apart from these, a website can have a server that sells chapters, takes comment
 | Comments, reviews, replies, popularity | [`comments`](../schema/comments.schema.json), [`reviews`](../schema/reviews.schema.json), [`review-replies`](../schema/review-replies.schema.json), [`stats`](../schema/stats.schema.json) |
 | An author's numbers | [`analytics`](../schema/analytics.schema.json) |
 | An author's account | [`desk`](../schema/desk.schema.json), [`site`](../schema/site.schema.json), [`publish-status`](../schema/publish-status.schema.json), [`locked-key`](../schema/locked-key.schema.json) |
-| [Drafts](drafts.md) | [`signals`](../schema/signals.schema.json), [`comment-counts`](../schema/comment-counts.schema.json) |
+| [Drafts](drafts.md) | [`signals`](../schema/signals.schema.json), [`comment-counts`](../schema/comment-counts.schema.json), [`pictures`](../schema/pictures.schema.json) |
 
 The schemas' `$id` addresses (`https://openserial.example/…`) are names, not pages: load them from the [`schema/`](../schema/) folder and keep them together.
 
@@ -137,7 +137,7 @@ All of these programs were written by the same people. So before 1.0 is final we
 |---|---|
 | **Why not RSS?** | A feed lists what's new. It doesn't know chapter 1 from chapter 300, volumes, locked chapters, or where a reader is. Anyone can still make a feed from a novel file. |
 | **Why not EPUB?** | An EPUB is a finished book in one file. A serial grows every week, and readers would download the whole book each time. Apps can make an EPUB from a novel file, and Serial Reader does. |
-| **Why not ActivityPub?** | It sends messages between servers, so every author needs a running server. Here, two files on any web host are enough. |
+| **Why not ActivityPub?** | It sends messages between servers, so every author would need a running server. Here, two files on any web host are enough. For authors who want readers there, one shared [bridge](drafts.md#d11-following-from-mastodon) does it for them (a draft). |
 | **What if this project dies?** | The files are plain JSON and text on the author's own address. They stay readable without us. |
 | **Who decides?** | Today the project owner. [How changes are made](../CONTRIBUTING.md), and what happens after 1.0. |
 | **What if the author's website dies?** | Apps keep what they saved, and the author can [move](1-core.md#132-moving). If they allowed copies, a [mirror](6-permanence.md#5-permanent-copies) goes on. |

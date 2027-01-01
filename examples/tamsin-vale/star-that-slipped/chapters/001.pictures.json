@@ -1,0 +1,147 @@
+{
+  "spec": "1.0",
+  "kind": "pictures",
+  "items": [
+    {
+      "url": "001/01.webp",
+      "width": 800,
+      "height": 1280,
+      "transcript": [
+        {
+          "text": "Small stars hang from the night sky on threads. One of them, Pim, leans to one side."
+        },
+        {
+          "who": "Pim",
+          "text": "What’s down there?"
+        }
+      ],
+      "hash": "sha256-nU+l1ACJvhtc5PMfqno266gm/cJ9kNS9uWvix1mwJYo="
+    },
+    {
+      "url": "001/02.webp",
+      "width": 800,
+      "height": 1280,
+      "transcript": [
+        {
+          "text": "The moon wears a nightcap and frowns."
+        },
+        {
+          "who": "The moon",
+          "text": "Pim. Don’t lean over the edge."
+        },
+        {
+          "who": "Pim",
+          "text": "I’m not lean—"
+        },
+        {
+          "text": "Fwip! Pim falls."
+        }
+      ],
+      "hash": "sha256-fnB+yYnVHCA88GPimpkyZ/RXKpbdjRIb+psF395esnI="
+    },
+    {
+      "url": "001/03.webp",
+      "width": 800,
+      "height": 1280,
+      "transcript": [
+        {
+          "who": "Pim",
+          "text": "Sorry! Sorry!"
+        },
+        {
+          "text": "Three geese fly by."
+        },
+        {
+          "who": "A goose",
+          "text": "Wrong way, kid."
+        }
+      ],
+      "hash": "sha256-2qNRXT0hkvbgX8YF7tCFqB8iMllGMOiLXpvOCF7GnYQ="
+    },
+    {
+      "url": "001/04.webp",
+      "width": 800,
+      "height": 1280,
+      "transcript": [],
+      "hash": "sha256-l9wbiS9+mR+EKFiOXGNHFXWVcso4nLzkEHxWqSoGEL4="
+    },
+    {
+      "url": "001/05.webp",
+      "width": 800,
+      "height": 1280,
+      "transcript": [
+        {
+          "text": "Below are the roofs of a town. A black cat sits on a chimney."
+        },
+        {
+          "who": "The cat",
+          "text": "Ooh. Dinner?"
+        },
+        {
+          "who": "Pim",
+          "text": "NO."
+        }
+      ],
+      "hash": "sha256-307GkQdp3BeTTk794vFEYTYGatQP3QExHUQMQV05PXc="
+    },
+    {
+      "url": "001/06.webp",
+      "width": 800,
+      "height": 1280,
+      "transcript": [
+        {
+          "text": "Ploosh! Pim lands in a lake."
+        }
+      ],
+      "hash": "sha256-cITE45Yh1jphHE3bWs3zkGy1eQjKc5AlwxLLDDvYsRA="
+    },
+    {
+      "url": "001/07.webp",
+      "width": 800,
+      "height": 1280,
+      "transcript": [
+        {
+          "text": "A girl in a red raincoat sits in a boat. Pim hangs on her fishing line, dripping."
+        },
+        {
+          "who": "The girl",
+          "text": "You’re not a fish."
+        },
+        {
+          "who": "Pim",
+          "text": "You’re not the sky."
+        },
+        {
+          "text": "Later, Pim glows in a jar that hangs in the boat like a lantern."
+        },
+        {
+          "who": "The girl",
+          "text": "Stay until morning?"
+        },
+        {
+          "who": "Pim",
+          "text": "Is it far, morning?"
+        }
+      ],
+      "hash": "sha256-QhLM4YatCazI8F7oH/LAjSqdza2pDhqOPCWTpjZZyG4="
+    },
+    {
+      "url": "001/08.webp",
+      "width": 800,
+      "height": 1280,
+      "transcript": [
+        {
+          "text": "The moon’s reflection frowns up from the water."
+        },
+        {
+          "who": "The moon",
+          "text": "I did say."
+        },
+        {
+          "text": "End of chapter one."
+        }
+      ],
+      "hash": "sha256-E2A+7RhOgmWFZBl+ZQ1PXeddHy+evCrFm+M+wNFm1BM="
+    }
+  ]
+}

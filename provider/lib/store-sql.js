@@ -172,11 +172,13 @@ class SqlStore {
     const rows = await this.q(`SELECT name, size FROM osp_files WHERE owner = $1 AND name IN (${inList(2)})`, [owner, wanted]);
     return new Map(rows.map((r) => [r.name, Number(r.size)]));
   }
-  async delBlobs(owner, { before = null, keep = [] } = {}) {
-    await this.q(`WITH gone AS (
-        DELETE FROM osp_files WHERE owner = $1 AND ($2::bigint IS NULL OR at < $2::bigint) AND name NOT IN (${inList(3)}) RETURNING size)
-      UPDATE osp_space SET used = used - (SELECT coalesce(sum(size), 0) FROM gone) WHERE owner = $1`, [owner, before, list(keep)]);
+  async delBlobs(owner, { before = null, keep = [], small = 0 } = {}) {
+    const rows = await this.q(`WITH gone AS (
+        DELETE FROM osp_files WHERE owner = $1 AND ($2::bigint IS NULL OR at < $2::bigint) AND name NOT IN (${inList(3)}) RETURNING size, bytes),
+        room AS (UPDATE osp_space SET used = used - (SELECT coalesce(sum(size), 0) FROM gone) WHERE owner = $1)
+      SELECT encode(bytes, 'base64') AS bytes FROM gone WHERE length(bytes) <= $4::int`, [owner, before, list(keep), small]);
     if (before === null) await this.q('DELETE FROM osp_space WHERE owner = $1 AND used = 0', [owner]);
+    return rows.map((r) => Buffer.from(r.bytes, 'base64'));
   }
   async blobSpace(owner) {
     const [row] = await this.q('SELECT used FROM osp_space WHERE owner = $1', [owner]);

@@ -139,6 +139,7 @@ What the seal is good for, and what it can't show, is in [your seal](copyright.m
 ## 16. Being found
 
 - **Discover and clubs:** in the Writing desk, *Publish* has *Show it in Discover* and a box for a club's code. By hand: `POST {"novel": "<address of novel.json>"}` to the club's `submit` address ([discovery §10](../spec/8-discovery.md#10-clubs-lists-anyone-can-start-and-join)). You need a seal, an age rating and one chapter anyone can read to be in Discover.
+- **Mastodon:** if your Writing desk has a [bridge](../bridge/README.md), *Publish* has *Let people follow it from Mastodon*. By hand: the two lines in [draft D11](../spec/drafts.md#d11-following-from-mastodon).
 - **Set a rating.** Readers don't see unrated novels unless they've asked for stories for adults.
 - **Not being found:** `"unlisted": true` in `novel.json`. People with the link can still read it.
 

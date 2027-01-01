@@ -64,6 +64,14 @@
       "$ref": "#/$defs/word",
       "description": "Known: ltr, rtl. Unknown: work it out from language."
     },
+    "layout": {
+      "$ref": "#/$defs/word",
+      "description": "A draft (spec/drafts.md D10). Known: strip (pictures to scroll through), pages (pictures to turn). Missing or unknown: a text, as always."
+    },
+    "page_direction": {
+      "$ref": "#/$defs/word",
+      "description": "A draft (spec/drafts.md D10). Which way a comic's pages turn. Known: ltr, rtl. Missing or unknown: as the text runs."
+    },
     "authors": {
       "type": "array",
       "minItems": 1,
@@ -303,6 +311,11 @@
             {
               "required": [
                 "content_hash"
+              ]
+            },
+            {
+              "required": [
+                "pictures"
               ]
             },
             {
@@ -756,7 +769,7 @@
       ]
     },
     "publicEntryRule": {
-      "description": "What an entry in a public file needs, and what it never has: drafts (core 3.6.2), entries kept only for their owners (monetization 6.9), marks of ownership, or a link to locked text.",
+      "description": "What an entry in a public file needs, and what it never has: drafts (core 3.6.2), entries kept only for their owners (monetization 6.9), marks of ownership, or a link to locked text or to its picture list.",
       "not": {
         "anyOf": [
           {
@@ -790,8 +803,17 @@
       },
       "then": {
         "not": {
-          "required": [
-            "content"
+          "anyOf": [
+            {
+              "required": [
+                "content"
+              ]
+            },
+            {
+              "required": [
+                "pictures"
+              ]
+            }
           ]
         }
       },
@@ -1147,6 +1169,9 @@
         "content_hash": {
           "$ref": "#/$defs/hash"
         },
+        "pictures": {
+          "$ref": "#/$defs/pictures"
+        },
         "page": {
           "$ref": "#/$defs/url",
           "description": "This entry as an ordinary web page. A locked entry with a page and no price or offer is read there, on the author's own website (monetization 2.3)."
@@ -1222,6 +1247,28 @@
           }
         }
       ]
+    },
+    "pictures": {
+      "type": "object",
+      "description": "A draft (spec/drafts.md D10): the file that lists this chapter's pictures.",
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "$ref": "#/$defs/link",
+          "description": "The picture list (pictures.schema.json), on the same host as the chapter."
+        },
+        "hash": {
+          "$ref": "#/$defs/hash",
+          "description": "The fingerprint of the picture list. The list holds those of the pictures."
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "All pictures of the chapter together, in bytes, so an app can say how much a download takes."
+        }
+      }
     },
     "audio": {
       "type": "object",
